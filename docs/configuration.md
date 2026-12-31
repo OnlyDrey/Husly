@@ -80,8 +80,8 @@ Explained in [Energy](energy.md).
 | Option | Default | Description |
 | --- | --- | --- |
 | `electricity_price` | automatic | Price sensor |
-| `power` | none | Power for the whole house, in watts |
-| `meter` | none | Start of the sensor names from a meter reader |
+| `power` | automatic | Power for the whole house, in W or kW |
+| `meter` | automatic | Start of the sensor names from a meter reader |
 | `devices` | automatic | List of devices with `name`, `icon`, `switch`, `power`, `watt` and `confirm` |
 | `grid_tariffs` | none | List with `from`, `name`, `energy` and `tiers` |
 | `price_override` | none | Automation that controls devices by price |

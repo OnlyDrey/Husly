@@ -632,6 +632,13 @@ export const styles = css`
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
+  .meterbox .facts.three {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+  .facts button {
+    text-align: left;
+  }
   .meterbox .facts b {
     font-size: 19px;
     letter-spacing: -0.02em;
@@ -4404,6 +4411,15 @@ export const styles = css`
   .avis .avl .row {
     padding-left: 0;
     padding-right: 0;
+  }
+  .dlg.pick .res p.hint {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    margin: 10px 0;
+  }
+  .card.list + .hint {
+    margin-bottom: 10px;
   }
   .toast button + button {
     margin-left: 6px;

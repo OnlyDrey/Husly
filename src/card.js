@@ -188,6 +188,7 @@ class HuslyDashboard extends LitElement {
   // What is changed in Edit is stored in Home Assistant, not in the browser.
   // Administrators change the shared setup. Others only store what they have made different, on their own user.
   async _loadPref() {
+    this._loadGrid();
     const C = this._hass.connection,
       set = (t, v) => {
         this[t === "system" ? "_shared" : "_own"] = v ?? {};
@@ -215,7 +216,7 @@ class HuslyDashboard extends LitElement {
     if (JSON.stringify(merged) === JSON.stringify(this._pref ?? {})) return;
     const before = this._pref ?? {};
     this._pref = merged;
-    if (["overrides", "hidden", "hiddenRooms", "roomIcons"].some((k) => JSON.stringify(before[k]) !== JSON.stringify(merged[k]))) this._rebuild();
+    if (["overrides", "hidden", "hiddenRooms", "roomIcons", "power"].some((k) => JSON.stringify(before[k]) !== JSON.stringify(merged[k]))) this._rebuild();
     else this._c = this._full = { ...this._full, rooms: this._order(arr(this._full?.rooms)) };
     this.requestUpdate();
   }
@@ -266,6 +267,7 @@ class HuslyDashboard extends LitElement {
                     : ["media_player", "vacuum"].includes(d)
                       ? ["home"]
                       : [];
+    if (!l.includes("energy") && this._measured().some((x) => [x.id, x.power].includes(e))) l.push("energy");
     return this.areaName(e) && !["scene", "alarm_control_panel"].includes(d) && c !== "battery" ? [...l, "room"] : l;
   }
   _placeName(p, e) {
@@ -831,6 +833,7 @@ class HuslyDashboard extends LitElement {
       main_climate: b.main_climate ?? first("climate.", (a) => arr(a.hvac_modes).includes("cool")),
       garage_door: b.garage_door ?? first("cover.", (a) => a.device_class === "garage"),
       electricity_price: b.electricity_price ?? first("sensor.", (a) => Array.isArray(a.raw_today)),
+      ...this._house(h, b),
       mail: b.mail ?? first("sensor.", (_, e) => /posten.*_next_relative$/.test(e)),
     };
     b = { ...b, ...Object.fromEntries(Object.entries(found).filter(([, v]) => v != null)) };
@@ -2642,7 +2645,7 @@ class HuslyDashboard extends LitElement {
   }
   power(link) {
     const x = this.priceNow(),
-      w = this.val(this._c.power),
+      w = this._w(this._c.power),
       hs = this.mine("raw_today"),
       o = this.scheme();
     if (!x && w == null) return nothing;
@@ -3403,7 +3406,7 @@ class HuslyDashboard extends LitElement {
     }
     if (this.val(c.electricity_price) != null) {
       const l = this.priceLevel(),
-        W = this.val(c.power),
+        W = this._w(c.power),
         v = num(this.priceNow().v, 2);
       card(
         l ? "p-" + l[0] : "",
@@ -3466,14 +3469,149 @@ class HuslyDashboard extends LitElement {
       };
     return TABS.filter(([k]) => !has[k] || has[k]());
   }
-  // Devices with a power sensor. Found in the rooms when "devices" is not configured.
+  // Usage for the whole house: chosen in Edit, configured, from a meter reader, or from the Energy settings in Home Assistant
+  _house(h, b) {
+    const meter =
+      b.meter ??
+      Object.keys(h.states)
+        .find((e) => /^sensor\..+_monthuse$/.test(e) && h.states[e.replace(/_monthuse$/, "_dayuse")] && !h.entities[e]?.hidden)
+        ?.replace(/_monthuse$/, "");
+    return { meter, power: this._pref?.power ?? b.power ?? [meter && `${meter}_w`, this._gridPower].find((e) => e && h.states[e]) };
+  }
+  async _loadGrid() {
+    try {
+      const p = await this._hass.callWS({ type: "energy/get_prefs" }),
+        grid = arr(p?.energy_sources).filter((x) => x.type === "grid"),
+        found = { rate: [], from: [] },
+        walk = (x) =>
+          x &&
+          typeof x === "object" &&
+          Object.entries(x).forEach(([k, v]) =>
+            typeof v === "string" ? (k === "stat_rate" ? found.rate.push(v) : k === "stat_energy_from" ? found.from.push(v) : 0) : walk(v),
+          );
+      walk(grid);
+      const H = this._hass,
+        ids = found.from.map((e) => H.entities?.[e]?.device_id).filter(Boolean),
+        e = found.rate.find((q) => H.states[q]) ?? Object.keys(H.states).find((q) => this._isPower(q) && ids.includes(H.entities?.[q]?.device_id));
+      if (!e || e === this._gridPower) return;
+      this._gridPower = e;
+      this._rebuild();
+      this.requestUpdate();
+    } catch {
+      // The Energy settings have not been set up
+    }
+  }
+  _isPower(e) {
+    const a = this._hass.states[e]?.attributes;
+    return e.startsWith("sensor.") && (a?.device_class === "power" || a?.device_class === undefined) && ["W", "kW"].includes(a?.unit_of_measurement);
+  }
+  _w(e) {
+    const v = this.val(e);
+    return v == null ? undefined : v * (this.st(e).attributes.unit_of_measurement === "kW" ? 1000 : 1);
+  }
+  // Everything that both measures power and can be controlled: plugs, heaters, heating cables, lights and so on
+  _measured() {
+    const h = this._hass,
+      n = Object.keys(h.states).length,
+      M = this._measuredC;
+    if (M && M.e === h.entities && M.d === h.devices && M.n === n) return M.l;
+    const root = (e) => {
+        let d = h.devices?.[h.entities?.[e]?.device_id];
+        for (let i = 0; d && h.devices[d.parent_device_id] && i < 5; i++) d = h.devices[d.parent_device_id];
+        return d;
+      },
+      groups = new Map(),
+      order = ["climate", "water_heater", "humidifier", "fan", "switch", "light"];
+    for (const e of Object.keys(h.states)) {
+      const x = h.entities?.[e],
+        d = e.split(".")[0];
+      if (!x || x.hidden || x.entity_category || (d !== "sensor" && !order.includes(d))) continue;
+      const r = root(e);
+      if (!r) continue;
+      const g = groups.get(r.id) ?? groups.set(r.id, { name: r.name_by_user || r.name, power: [], control: [] }).get(r.id);
+      if (this._isPower(e)) g.power.push(e);
+      else if (d !== "sensor" && !/child_?lock|barnesikring|_led|indicat|do_not_disturb/.test(e)) g.control.push(e);
+    }
+    const l = [...groups.values()]
+      .filter((g) => g.power.length)
+      .map((g) => {
+        const rank = (e) => (DEAD.includes(h.states[e].state) ? 10 : 0) + order.indexOf(e.split(".")[0]),
+          id = g.control.sort((a, b) => rank(a) - rank(b))[0];
+        // A power strip has one sensor for each outlet, and they are kept apart
+        const pairs = g.control.filter((c) => c.startsWith("switch.")).map((c) => [c, g.power.find((q) => q.split(".")[1].startsWith(c.split(".")[1] + "_"))]);
+        return pairs.length > 1 && pairs.every(([, q]) => q)
+          ? pairs.map(([c, q]) => ({ id: c, switch: c, power: q }))
+          : [{ id: id ?? g.power[0], switch: id, power: g.power[0], sensors: g.power, name: g.name }];
+      })
+      .flat();
+    this._measuredC = { e: h.entities, d: h.devices, n, l };
+    return l;
+  }
+  // The list under Usage. "devices" in the configuration replaces what is found, and the ones added in Edit come in addition.
   _energyDevices() {
-    if (this._base?.devices) return arr(this._c.devices);
-    return arr(this._c.rooms).flatMap((r) =>
-      arr(r.auto?.appliances)
-        .filter((e) => r.auto.info[e]?.c?.switch)
-        .map((e) => ({ name: this._roomName(r, e), icon: r.auto.info[e].icon, ...r.auto.info[e].c })),
-    );
+    const c = this._c,
+      house = this._hass.entities?.[c.power]?.device_id,
+      nice = (x) => {
+        const o = this._pref?.overrides?.[x.id] ?? {},
+          d = (x.switch ?? x.id).split(".")[0],
+          name = o.name || this._base?.names?.[x.id] || x.name || this.short(x.id);
+        return {
+          ...x,
+          name,
+          icon:
+            this._ownIcon(x.id) ??
+            this._hass.states[x.id]?.attributes.icon ??
+            appIcon(
+              name,
+              { climate: "mdi:radiator", light: "mdi:lightbulb-outline", sensor: "mdi:flash", fan: "mdi:fan", water_heater: "mdi:water-boiler" }[d] ??
+                "mdi:power-plug",
+            ),
+        };
+      },
+      M = this._measured(),
+      out = this._base?.devices
+        ? arr(c.devices).map((d) => ({ ...d, id: d.switch }))
+        : M.filter((x) => x.switch && x.power !== c.power && !(house && this._hass.entities?.[x.power]?.device_id === house)).map(nice);
+    for (const e of arr(this._pref?.lister?.["usage-own"])) {
+      if (!this._hass.states[e] || out.some((x) => x.id === e || x.power === e)) continue;
+      const m = M.find((x) => x.id === e || x.power === e),
+        sensor = e.startsWith("sensor.");
+      out.push({
+        ...nice(m && !out.some((x) => x.id === m.id) ? { ...m, id: e } : { id: e, switch: sensor ? undefined : e, power: sensor ? e : undefined }),
+        own: true,
+      });
+    }
+    return out.filter((x) => !hit(x.id, c.hide) && !(x.power && hit(x.power, c.hide)));
+  }
+  _addUsage() {
+    const have = new Set(this._energyDevices().flatMap((x) => [x.id, x.switch, x.power]));
+    this._pick = {
+      title: msg("Add to Usage"),
+      ids: (q) =>
+        Object.keys(this._hass.states).filter(
+          (e) =>
+            !have.has(e) && e !== this._c.power && (this._isPower(e) || (q && /^(switch|climate|light|fan|water_heater|humidifier|input_boolean)\./.test(e))),
+        ),
+      hint: msg("Power sensors are listed. Search to find other devices too."),
+      run: (e) => {
+        have.add(e);
+        const H = this._pref?.hidden ?? {},
+          m = this._measured().find((x) => x.power === e || x.id === e),
+          shown = [e, m?.id].filter((x) => x && H[x]);
+        // What was hidden before is shown again instead of being added twice
+        if (shown.length) this._setPref({ hidden: { ...H, ...Object.fromEntries(shown.map((x) => [x, false])) } });
+        if (!this._energyDevices().some((x) => x.id === e || x.power === e)) this._saveList("usage-own", [...arr(this._pref?.lister?.["usage-own"]), e]);
+      },
+    };
+  }
+  _pickHouse() {
+    this._pick = {
+      title: msg("Whole house"),
+      ids: () => Object.keys(this._hass.states).filter((e) => this._isPower(e) && e !== this._c.power),
+      hint: msg("Choose the sensor that measures the whole house."),
+      single: true,
+      run: (e) => this._setPref({ power: e }),
+    };
   }
   subs(title, list) {
     const l = list.filter((x) => x && x[2]),
@@ -4504,17 +4642,21 @@ class HuslyDashboard extends LitElement {
           : this._tagged(p.label),
     );
     const add = (e) =>
-      p.section ? this._setSection(p.section, { items: [...arr(this._pref?.sections?.[p.section]?.items), e] }) : this._label(e, p.label, true);
-    const all = Object.keys(p.section ? h.states : h.entities)
+      p.run
+        ? (p.run(e), (this._pick = p.single ? null : { ...this._pick }))
+        : p.section
+          ? this._setSection(p.section, { items: [...arr(this._pref?.sections?.[p.section]?.items), e] })
+          : this._label(e, p.label, true);
+    const all = (p.ids ? p.ids(q) : Object.keys(p.section ? h.states : h.entities))
       .filter(
         (e) =>
           h.states[e] &&
           !h.entities[e]?.hidden &&
-          !taken.has(e) &&
+          (p.ids || !taken.has(e)) &&
           (!r || arr(r.areaIds).includes(areaOf(e))) &&
           (q
             ? `${this.name(e)} ${h.states[e].attributes.friendly_name ?? ""} ${this.areaName(e) ?? ""} ${e}`.toLowerCase().includes(q)
-            : !h.entities[e]?.entity_category),
+            : p.ids || !h.entities[e]?.entity_category),
       )
       .sort((a, b) => this.name(a).localeCompare(this.name(b), locale()));
     const shut = () => (this._pick = null);
@@ -4533,13 +4675,17 @@ class HuslyDashboard extends LitElement {
             @input=${(e) => (this._pick = { ...p, q: e.target.value })}
         /></label>
         <div class="res">
+          ${p.hint && !q ? html`<p class="hint">${p.hint}</p>` : nothing}
           ${all.slice(0, 60).map(
             (e) =>
               html`<div class="row">
-                <div class="grow"><b>${this.name(e)}</b><span>${[this.areaName(e), e].filter(Boolean).join(", ")}</span></div>
+                <div class="grow">
+                  <b>${this.name(e)}</b
+                  ><span>${[this.areaName(e), p.ids && this._isPower(e) && `${num(this._w(e) ?? 0, 0)} W`, e].filter(Boolean).join(", ")}</span>
+                </div>
                 <button class="pill" aria-label="${msg("Add {0}", this.name(e))}" @click=${() => add(e)}>${this.ic("mdi:plus")}${msg("Add")}</button>
               </div>`,
-          )}${all.length > 60 ? html`<p class="hint">${msg("Showing 60 of {0}. Search to find more.", all.length)}</p>` : all.length ? nothing : this.empty(q ? msg("No matches.") : msg("Everything in this room is already shown."))}
+          )}${all.length > 60 ? html`<p class="hint">${msg("Showing 60 of {0}. Search to find more.", all.length)}</p>` : all.length ? nothing : this.empty(q ? msg("No matches.") : p.ids ? msg("Nothing more was found.") : msg("Everything in this room is already shown."))}
         </div>
       </div>
     </div>`;
@@ -5948,17 +6094,19 @@ class HuslyDashboard extends LitElement {
     const tm = this.mine("raw_tomorrow", 1),
       o = this._c.price_override;
     const dev = this._energyDevices()
-        .filter((d) => this.ok(d.switch))
+        .filter((d) => this.ok(d.switch ?? d.power))
         .map((d) => {
-          const s = this.st(d.switch),
-            cl = d.switch.startsWith("climate."),
-            act = cl ? s.attributes.hvac_action === "heating" : s.state === "on";
-          return { ...d, s, on: s.state !== "off", w: this.val(d.power) ?? (d.watt && act ? d.watt : 0) };
+          const s = this.st(d.switch ?? d.power),
+            cl = d.switch?.startsWith("climate."),
+            act = cl ? s.attributes.hvac_action === "heating" : s.state === "on",
+            w = d.power ? this._w(d.power) : undefined;
+          return { ...d, s, on: !d.switch || s.state !== "off", known: w != null || !!d.watt, w: w ?? (d.watt && act ? d.watt : 0) };
         }),
       sf = this._ui("usage", "usage"),
       byW = [...dev].sort((a, b) => b.w - a.w || b.on - a.on);
-    const list =
-      sf === "name" ? [...dev].sort((a, b) => a.name.localeCompare(b.name, locale())) : sf === "custom" ? this._ord("usage", dev, (d) => d.switch) : byW;
+    const list = sf === "name" ? [...dev].sort((a, b) => a.name.localeCompare(b.name, locale())) : sf === "custom" ? this._ord("usage", dev, (d) => d.id) : byW;
+    const house = this._w(this._c.power),
+      sum = dev.reduce((a, d) => a + d.w, 0);
     const mx = Math.max(...dev.map((d) => d.w), 1),
       A = this._c.meter,
       av = (k) => (A ? this.val(`${A}_${k}`) : undefined);
@@ -5971,13 +6119,22 @@ class HuslyDashboard extends LitElement {
       pk = ["peaks0", "peaks1", "peaks2"].map(av).filter((v) => v > 0),
       tr = av("threshold");
     const L = this._size === "l",
+      more = this._canEdit ? html`<button class="pill add wide" @click=${() => this._addUsage()}>${this.ic("mdi:plus")}${msg("Add device")}</button>` : nothing,
       usage = () => {
         const v = html`<div class="narrow live">
+          ${
+            house != null
+              ? html`<div class="card meterbox">
+                  <div class="facts three">
+                    <button @click=${() => this.info(this._c.power)}><span>${msg("Whole house")}</span><b>${num(house, 0)} W</b></button>
+                    <div><span>${msg("Devices")}</span><b>${num(sum, 0)} W</b></div>
+                    <div><span>${msg("Everything else")}</span><b>${num(Math.max(0, house - sum), 0)} W</b></div>
+                  </div>
+                </div>`
+              : nothing
+          }
           ${this.head(
-            `${L ? msg("Appliances, ") : ""}${num(
-              dev.reduce((a, d) => a + d.w, 0),
-              0,
-            )} W`,
+            house != null ? msg("Devices ({0})", dev.length) : msg("Devices, {0} W", num(sum, 0)),
             this.sortBy("usage", sf, [
               ["usage", msg("Usage")],
               ["name", msg("Name")],
@@ -5990,37 +6147,70 @@ class HuslyDashboard extends LitElement {
               (d) =>
                 html`<div class="row use" style="--w:${(d.w / mx) * 100}%">
                   <span class="ri ${d.on && d.w >= 5 ? "hot" : ""}">${this.ic(d.icon ?? "mdi:power-plug")}</span
-                  ><button class="grow" @click=${() => this.info(d.switch)}>
-                    <b>${d.name}</b><span>${!d.on ? msg("Off") : d.w > 0 ? num(d.w, 0) + " W" : msg("Inactive")}</span><i class="meter"></i>
+                  ><button class="grow" @click=${() => this.info(d.switch ?? d.power)}>
+                    <b>${d.name}</b
+                    ><span
+                      >${[this.areaName(d.id), !d.on ? msg("Off") : d.w >= 0.5 ? num(d.w, 0) + " W" : d.known ? msg("Inactive") : msg("On")].filter(Boolean).join(", ")}</span
+                    ><i class="meter"></i>
                   </button>
-                  <button
-                    class="tog"
-                    role="switch"
-                    aria-checked=${d.on}
-                    aria-label=${d.name}
-                    @click=${() => {
-                      const run = () => this.call(d.switch.split(".")[0], d.on ? "turn_off" : "turn_on", {}, d.switch);
-                      d.on && d.confirm ? this.ask(msg("Turn off {0}?", d.name.toLowerCase()), msg("Turn off"), run) : run();
-                    }}
-                  >
-                    ${KNOB}
-                  </button>
+                  ${
+                    d.switch
+                      ? html`<button
+                          class="tog"
+                          role="switch"
+                          aria-checked=${d.on}
+                          aria-label=${[d.name, this.areaName(d.id)].filter(Boolean).join(", ")}
+                          @click=${() => {
+                            const run = () => this.call(d.switch.split(".")[0], d.on ? "turn_off" : "turn_on", {}, d.switch);
+                            d.on && d.confirm ? this.ask(msg("Turn off {0}?", d.name.toLowerCase()), msg("Turn off"), run) : run();
+                          }}
+                        >
+                          ${KNOB}
+                        </button>`
+                      : nothing
+                  }
                 </div>`,
             )}
           </div>
+          ${dev.length ? nothing : html`<p class="hint">${msg("No devices that measure power were found.")}</p>`}${more}
         </div>`;
         return v;
       },
       fSort = () =>
-        html`<p class="hint lead">${msg("Used when you sort by “Custom order”.")}</p>
+        html`<div class="card list">
+            <div class="row">
+              <div class="grow">
+                <b>${msg("Whole house")}</b
+                ><span
+                  >${this._c.power ? [this.name(this._c.power), house == null ? null : `${num(house, 0)} W`].filter(Boolean).join(", ") : msg("Not chosen")}</span
+                >
+              </div>
+              <button class="pill" @click=${() => this._pickHouse()}>${this._c.power ? msg("Change") : msg("Choose")}</button>
+            </div>
+          </div>
+          <p class="hint">${msg("The order is used when you sort by “Custom order”.")}</p>
           ${this.sorter(
             "usage",
-            this._ord("usage", dev, (d) => d.switch).map((d) => ({ id: d.switch, name: d.name })),
+            this._ord("usage", dev, (d) => d.id).map((d) => ({ id: d.id, name: d.name, sub: this.areaName(d.id) })),
             (n) => {
               this._setUi("usage", "custom");
               this._saveList("usage", n);
             },
-          )}`;
+            (id) =>
+              dev.find((d) => d.id === id)?.own
+                ? html`<button
+                    class="rnd"
+                    aria-label="${msg("Remove {0}", dev.find((d) => d.id === id).name)}"
+                    @click=${() =>
+                      this._saveList(
+                        "usage-own",
+                        arr(this._pref?.lister?.["usage-own"]).filter((x) => x !== id),
+                      )}
+                  >
+                    ${this.ic("mdi:close")}
+                  </button>`
+                : nothing,
+          )}${more}`;
     return this.subs(msg("Energy"), [
       [
         "price",
@@ -6062,7 +6252,7 @@ class HuslyDashboard extends LitElement {
                 <div>${mor}</div>
               </div>`;
         },
-        L && dev.length > 1 && fSort,
+        L && fSort,
       ],
       am.some(([, v]) => v != null) && [
         "meter",
@@ -6179,7 +6369,7 @@ class HuslyDashboard extends LitElement {
           </div>`;
         },
       ],
-      !L && dev.length && ["usage", msg("Usage"), usage, fSort],
+      !L && (dev.length || this._canEdit) && ["usage", msg("Usage"), usage, fSort],
       this.ok(this._c.electricity_price) && ["contract", msg("Contract"), () => html`<div class="narrow">${this.contract()}</div>`],
     ]);
   }

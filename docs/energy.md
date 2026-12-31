@@ -12,11 +12,15 @@ Other price integrations work through a template sensor that gives the same attr
 
 ## Power
 
-`power` is the usage of the whole house in watts. Husly does not guess this one, since many sensors measure power.
+`power` is the usage of the whole house. Husly finds it from a meter reader, see [Meter](#meter), or from the grid in the Energy settings of Home Assistant. To choose another sensor, edit **Energy > Usage** and press **Change** next to **Whole house**, or set `power`. Both W and kW work.
 
 ## Usage per device
 
-Switches that have a power sensor on the same device are found automatically. Set `devices` to choose them yourself:
+Everything that can be controlled and has a power sensor on the same device is found automatically: plugs, heaters, heating cables, lights and so on. Press **Add device** at the bottom of **Usage** to add what is missing, such as a sensor without a switch, or a switch without a sensor. Hide or remove devices in Edit.
+
+With a sensor for the whole house, the page also shows how much of the usage comes from the devices in the list and how much from everything else.
+
+Set `devices` to replace what is found:
 
 ```yaml
 devices:
@@ -35,7 +39,7 @@ devices:
 
 ## Meter
 
-`meter` is the start of the sensor names from a meter reader such as [AMS reader](https://amsleser.no). With `meter: sensor.ams_1234`, Husly reads the ones that exist of:
+`meter` is the start of the sensor names from a meter reader such as [AMS reader](https://amsleser.no). It is found automatically when it has both `_dayuse` and `_monthuse`. With `meter: sensor.ams_1234`, Husly reads the ones that exist of:
 
 | Sensor | Content |
 | --- | --- |

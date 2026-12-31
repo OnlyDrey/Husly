@@ -110,6 +110,39 @@ for (const width of [393, 1440]) {
   check("and show their room", /Living room/.test(await row.innerText()), true);
   await restart("", "home");
 
+  await go("energy/usage");
+  const usage = () => page.locator(".row.use b").allInnerTexts();
+  check("everything that measures power and can be controlled is listed", (await usage()).sort(), [
+    "Battery charger",
+    "Computer",
+    "Fairy lights",
+    "Floor heating",
+    "Panel heater",
+    "Panel heater",
+    "Tumble dryer",
+    "Washing machine",
+  ]);
+  check("the whole house and the rest are shown", /4,120 W.*3,099 W.*1,021 W/s.test(await page.locator(".facts.three").innerText()), true);
+  await button("Add device").click();
+  await button(/^Add Car charger/).click();
+  await page.locator(".pick").getByRole("button", { name: "Close", exact: true }).click();
+  check(
+    "a sensor without a switch can be added",
+    [(await stored()).lister["usage-own"], (await usage()).includes("Car charger")],
+    [["sensor.car_charger_power"], true],
+  );
+  check("kW is converted", /Garage, 1,200 W/.test(await text()), true);
+  await menu("Edit page");
+  await button("Remove Car charger").click();
+  check("and removed", (await stored()).lister["usage-own"], []);
+  await button("Hide Panel heater").click();
+  await button("Done").click();
+  check("a device can be hidden", (await usage()).filter((x) => x === "Panel heater").length, 1);
+  await page.goto("about:blank");
+  await page.goto(`${base}?bare=1#energy/usage`);
+  await page.waitForTimeout(400);
+  check("the whole house is found through the Energy settings", await page.locator(".facts.three").count(), 1);
+
   await go("home");
   const seen = await text();
   check(

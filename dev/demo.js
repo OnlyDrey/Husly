@@ -188,6 +188,13 @@ plug("laundry", "Washing machine", true, 1840);
 plug("laundry", "Tumble dryer", true, 1);
 plug("garage", "Battery charger", true, 38);
 plug("office", "Computer", true, 126);
+// A light that measures power, and a charger that only measures and cannot be controlled
+device("garden", "Fairy lights", "Smart plug", [
+  ["light.garden_fairy_lights", "on", { supported_color_modes: ["onoff"], color_mode: "onoff" }],
+  ["switch.garden_fairy_lights_child_lock", "off", { friendly_name: "Fairy lights Child lock" }],
+  ["sensor.garden_fairy_lights_power", 27, { device_class: "power", unit_of_measurement: "W" }],
+]);
+device("garage", "Car charger", "Charger", [["sensor.car_charger_power", 1.2, { device_class: "power", unit_of_measurement: "kW" }]]);
 device("living", "TV", "OLED", [
   ["media_player.tv", "playing", { device_class: "tv", media_title: "Northern Lights", app_name: "Documentary", volume_level: 0.32, supported_features: 53 }],
 ]);
@@ -379,9 +386,11 @@ card.hass = {
           ? statistics(m)
           : /list/.test(m.type)
             ? []
-            : m.type === "search/related"
-              ? { automation: [] }
-              : {},
+            : m.type === "energy/get_prefs"
+              ? { energy_sources: [{ type: "grid", flow_from: [{ stat_energy_from: "sensor.house_energy" }], power: [{ stat_rate: "sensor.house_power" }] }] }
+              : m.type === "search/related"
+                ? { automation: [] }
+                : {},
   callService: async (...a) => {
     calls.push(a);
     console.info("service", ...a);
