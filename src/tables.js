@@ -315,3 +315,11 @@ export function buildTables() {
   COVER = { open: msg("Open"), closed: msg("Closed"), opening: msg("Opening"), closing: msg("Closing") };
   LOCK = { locked: msg("Locked"), unlocked: msg("Unlocked"), locking: msg("Locking"), unlocking: msg("Unlocking"), jammed: msg("Jammed") };
 }
+
+export const SUGGESTED_ICONS = (
+  "sofa bed bed-king teddy-bear desk stove fridge shower toilet washing-machine garage car door gate window-closed-variant stairs flower tree-outline grill hot-tub " +
+  "lightbulb-outline lamp floor-lamp radiator fan air-conditioner power-plug-outline solar-power battery thermometer water-outline fire television speaker music controller " +
+  "paw cat dog fish baby-carriage account-outline shield-home-outline lock-outline cctv bell-outline calendar cart-outline tools server wifi star-outline heart-outline"
+)
+  .split(" ")
+  .map((n) => "mdi:" + n);

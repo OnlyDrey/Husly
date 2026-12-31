@@ -4274,6 +4274,18 @@ export const styles = css`
   .menu span {
     flex: 1;
   }
+  .menu div + div {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .menu h3 {
+    margin: 0;
+    padding: 7px 12px 3px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--mut);
+  }
   .menu ha-icon {
     color: var(--mut);
     --mdc-icon-size: 21px;
@@ -4288,6 +4300,95 @@ export const styles = css`
     background: var(--acc);
     border-radius: 9px;
     padding: 1px 8px;
+  }
+  .menu em.quiet {
+    color: var(--mut);
+    background: var(--soft);
+  }
+  /* The profile picture and "Done" stay in the same place on every page */
+  main > header {
+    min-height: 48px;
+  }
+  main > header > .avw,
+  main > header > .fin {
+    align-self: flex-start;
+  }
+  .fin {
+    height: 46px !important;
+    margin-right: 0 !important;
+  }
+  .pen {
+    width: 40px;
+    height: 40px;
+    margin: -10px 0 -10px -4px;
+    background: none !important;
+    border: 0 !important;
+  }
+  .pen ha-icon {
+    color: var(--mut);
+    --mdc-icon-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+  .ownwrap {
+    display: grid;
+    gap: 22px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .own .stack,
+  .own > .card,
+  .own > .lights,
+  .own > .cams {
+    margin-bottom: 10px;
+  }
+  .ownedit {
+    margin-top: 22px;
+  }
+  :host([size="l"]) .subpage .own,
+  :host([size="l"]) .subpage .ownedit {
+    max-width: 760px;
+  }
+  .grp2 {
+    margin-top: 14px;
+  }
+  .ownedit > .add {
+    margin-top: 14px;
+  }
+  .icf {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .icf input {
+    flex: 1;
+    min-width: 0;
+  }
+  .icg {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 4px;
+    max-height: 144px;
+    overflow-y: auto;
+    margin-top: 4px;
+  }
+  .icg button {
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--mut);
+  }
+  .icg button:hover {
+    background: var(--soft);
+  }
+  .icg button[aria-pressed="true"] {
+    background: var(--accbg);
+    color: var(--acc);
+  }
+  .fe.sw {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   :host::before {
     content: "";
@@ -4470,7 +4571,8 @@ export const styles = css`
   .sec > div > .head:first-child {
     margin-top: 4px;
   }
-  .sorter + .hint {
+  .sorter + .hint,
+  .card.list + .hint {
     border: 0;
     padding: 10px 2px 0;
     margin: 0;

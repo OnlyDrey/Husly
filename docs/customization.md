@@ -16,7 +16,7 @@ Husly decides what to show in this order. The first one that says something wins
 | Lights, blinds, heaters | Domain and area |
 | Heat pump | The first climate entity that can also cool |
 | Doors and windows | Binary sensors with the class door, window, opening or garage door. Doors in appliances and locks are left out |
-| Alarm, locks, garage door | The first alarm panel, all locks with an area, the first cover of the class garage |
+| Alarm, locks, garage door | The first alarm panel, locks with an area, the first cover of the class garage. A device with several locks, such as a cat flap, is only shown in its room |
 | Smoke, water, gas and carbon monoxide | Binary sensors with those classes |
 | Cameras | One stream per device |
 | Appliances | Devices that report a program state, such as Home Connect, and switches that measure power |
@@ -29,23 +29,50 @@ Hidden entities, diagnostics and settings are left out.
 
 ## Edit
 
-Press **Edit** on any page. It only affects this dashboard, never your devices.
+Your picture at the top right is on every page. Press it and choose **Edit page**. Nothing you do in Edit changes your devices or their names in Home Assistant.
 
 ![Editing a room](images/edit.png)
 
-- **Order:** drag the handle or use the arrows. Rooms, sections, devices and floors can all be sorted.
-- **Name and room:** press the pencil next to a device. Leave the name empty to go back to the automatic one. A device can be moved to another room without changing its area.
-- **Hide:** press the eye. Hidden devices are listed under **More > Admin**, where you can show them again.
-- **Add device:** at the bottom of a room, to show something Husly skipped.
-- **Home:** choose which sections to show and their order. The heat pump and the vacuum are off on Home until you turn them on.
+| You want to | Do this |
+| --- | --- |
+| Sort | Drag the handle or use the arrows. Works for rooms, floors, sections and devices |
+| Hide a device or a room | Press the crossed-out eye |
+| Hide a whole section in a room | Use the switch next to its heading |
+| Show it again | Your picture > **Hidden** |
+| Change name, icon or room of a device | Press its name |
+| Change name or icon of a section | Press the pencil next to the heading |
+| Change the icon of a room | Edit Home and press the name of the room. The name itself comes from the area |
+| Add a section with any devices | **Add section** at the bottom of the page |
+| Choose what is on Home | Edit Home and use the switches under **Sections** |
+| Silence a type of alert on Home | Edit Home and use the switches under **Alerts** |
+| Silence a single door, lock or vacuum | Press its name and turn off **Alert on Home** |
 
-Changes made by an administrator apply to everyone. Other users can sort and choose sections for themselves. From their first change, they keep their own setup.
+Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
 
-Hiding and adding use labels in Home Assistant, so only administrators can do that.
+A triggered alarm, smoke, water, gas and carbon monoxide are always shown as alerts. You can hide a detector, but Husly asks first, since it will no longer warn you.
+
+### Own sections
+
+Every page except Weather and the vacuum can have your own sections, with any entity from Home Assistant: lights, switches, sensors, locks, scenes, cameras, dates and so on. Each device gets the controls that fit its type. An `input_datetime` with a date becomes a task with a **Done** button.
+
+Sections can be placed before or after the rest of the page. On Home they are sorted together with the other sections.
+
+### Where changes are stored
+
+Changes are stored in Home Assistant, not in the browser. They are the same on all your devices, show up at once on screens that are already open, and are part of the Home Assistant backup (`.storage/frontend.system_data` and `.storage/frontend.user_data_*`).
+
+| Who | What happens |
+| --- | --- |
+| Administrator | Changes the shared setup for everyone |
+| Other users | Change only what they see themselves. Everything they have not changed follows the shared setup |
+
+Set `edit: admin` on the card if only administrators should be able to edit.
+
+Two small choices are remembered per browser: how Usage and Batteries are sorted, and which batteries are shown.
 
 ## Labels
 
-You can also set these labels yourself in Home Assistant, on an entity or on a whole device. Husly creates them the first time they are needed.
+Labels are an alternative to Edit, set in Home Assistant on an entity or on a whole device. Husly creates the ones it needs when you use **Add** under More, or **Add device** in a room.
 
 | Label | Effect |
 | --- | --- |

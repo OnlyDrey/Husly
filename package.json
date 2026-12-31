@@ -1,6 +1,6 @@
 {
   "name": "husly",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A home dashboard for Home Assistant in one card. It finds your rooms and devices on its own.",
   "type": "commonjs",
   "license": "MIT",

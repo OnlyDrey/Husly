@@ -53,3 +53,9 @@ export const formatTime = (h, m) => (clock12 ? `${h % 12 || 12}:${pad(m)} ${h < 
 export const formatHour = (h) => (clock12 ? `${h % 12 || 12} ${h % 24 < 12 ? "am" : "pm"}` : lang === "nb" ? pad(h) : `${pad(h)}:00`);
 // Short hour for axes: 06 or 6a
 export const tickHour = (h) => (clock12 ? `${h % 12 || 12}${h % 24 < 12 ? "a" : "p"}` : pad(h));
+
+// The English text behind a translated one, so that a stored change works in every language
+export function keyOf(text) {
+  for (const [k, v] of Object.entries(LANGUAGES[lang] ?? {})) if (v === text) return k.split("|")[0];
+  return text;
+}

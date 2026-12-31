@@ -27,7 +27,10 @@ await shot("appliance", ...big, "theme=dark", "room-Kitchen", (p) =>
     .first()
     .click(),
 );
-await shot("edit", ...big, "theme=dark", "room-Kitchen", (p) => p.getByRole("button", { name: "Edit", exact: true }).click());
+await shot("edit", ...big, "theme=dark", "room-Kitchen", async (p) => {
+  await p.locator(".ava").click();
+  await p.getByRole("menuitem", { name: "Edit page" }).click();
+});
 for (const [f, h] of [
   ["phone-home", "home"],
   ["phone-climate", "climate/indoor"],

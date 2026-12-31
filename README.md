@@ -13,7 +13,7 @@
 
 - **No list of entities to maintain.** Rooms come from your areas. A new device shows up when you give it an area.
 - **Six pages:** Home, Lights, Climate, Energy, Security and More. Pages with nothing to show stay hidden.
-- **Everything can be changed in the dashboard.** Sort, rename, move to another room or hide, without touching YAML.
+- **Everything can be changed in the dashboard.** Sort, hide, rename, change icons and add your own sections on any page, without touching YAML. Stored in Home Assistant, with a separate setup for each user who wants one.
 - **Asks before it matters.** Unlocking, opening the garage door, changing the alarm and turning off all indoor lights need a confirmation.
 - **Light and dark theme**, following Home Assistant or fixed.
 - **English and Norwegian (bokmål).** Other languages fall back to English.

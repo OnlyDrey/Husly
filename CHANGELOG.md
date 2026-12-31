@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Own sections on every page, with any entity from Home Assistant.
+- Hide anything in Edit, also rooms, locks and other devices that were found automatically. Your picture > Hidden shows them again.
+- Change icons on devices, rooms and sections, and the names of sections.
+- Choose which alerts to show on Home, by type or for a single door, lock or vacuum.
+- Your picture with the menu is in the same place on every page. Edit has moved into the menu, which is now divided into Husly, Home Assistant and Administrator.
+- Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
+- New option `edit: admin`.
+- Fixed: the locks on a cat flap were treated as unlocked doors, a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.
+
 ## 1.0.0
 
 First release.

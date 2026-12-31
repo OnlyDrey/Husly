@@ -17,6 +17,7 @@ power: sensor.house_power
 | `theme` | `auto` | `auto` follows Home Assistant. `dark` or `light` is fixed |
 | `language` | from your profile | `en` or `nb`. Use this if Home Assistant is in another language than you want here |
 | `kiosk` | `false` | Hide the header and sidebar of Home Assistant. See [Full screen](#full-screen) |
+| `edit` | `all` | `admin` lets only administrators edit. Otherwise other users can change their own view |
 | `outdoor_temperature` | none | Sensor used for outdoor temperature. The weather entity is used otherwise |
 | `weather` | automatic | Weather entity |
 | `night_from` | `21` | Hour from which "Turn off indoors" is shown on Home, until 04:00 |
@@ -163,7 +164,7 @@ hide:
   - sensor.*_test_*
 ```
 
-Edit does the same without YAML, and wins over it.
+Edit does the same without YAML, and wins over it. Icons are set in Edit.
 
 ## Labels
 

@@ -145,6 +145,11 @@ const lock = (a, name, state, battery) =>
   ]);
 lock("hall", "Front door", "locked", 77);
 lock("living", "Patio door", "locked", 61);
+// Two locks on one device: modes on a cat flap, not doors to keep locked
+device("laundry", "Cat flap", "Pet door", [
+  ["lock.cat_flap_in", "unlocked", { friendly_name: "Cat flap Lock in" }],
+  ["lock.cat_flap_out", "unlocked", { friendly_name: "Cat flap Lock out" }],
+]);
 device("garage", "Garage door", "Opener", [["cover.garage_door", "closed", { device_class: "garage", supported_features: 3 }]]);
 device("kitchen", "Kitchen window", "Contact", [
   ["binary_sensor.kitchen_window", "on", { device_class: "window" }],
@@ -326,6 +331,10 @@ const statistics = (q) =>
     }),
   );
 
+// Settings from Edit, kept as long as the page is open. window.prefs shows what would be stored in Home Assistant.
+const prefs = (window.prefs = { system: JSON.parse(query.get("system") ?? "null"), user: JSON.parse(query.get("user") ?? "null") }),
+  watchers = { system: [], user: [] };
+
 const calls = (window.calls = []);
 const card = document.createElement("husly-dashboard");
 const config = JSON.parse(query.get("config") ?? "{}");
@@ -360,15 +369,20 @@ card.hass = {
   themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
   formatEntityState: (s) => s.state,
   callWS: async (m) =>
-    m.type === "history/history_during_period"
-      ? history(m)
-      : m.type === "recorder/statistics_during_period"
-        ? statistics(m)
-        : /list/.test(m.type)
-          ? []
-          : m.type === "search/related"
-            ? { automation: [] }
-            : {},
+    /^frontend\/set_/.test(m.type)
+      ? ((t) => {
+          prefs[t] = m.value;
+          watchers[t].forEach((f) => f({ value: m.value }));
+        })(m.type.split("_")[1])
+      : m.type === "history/history_during_period"
+        ? history(m)
+        : m.type === "recorder/statistics_during_period"
+          ? statistics(m)
+          : /list/.test(m.type)
+            ? []
+            : m.type === "search/related"
+              ? { automation: [] }
+              : {},
   callService: async (...a) => {
     calls.push(a);
     console.info("service", ...a);
@@ -376,6 +390,11 @@ card.hass = {
   connection: {
     subscribeMessage: async (cb, q) => {
       if (q.type === "weather/subscribe_forecast") setTimeout(() => cb({ forecast: q.forecast_type === "hourly" ? hourly : daily }), 20);
+      const t = /^frontend\/subscribe_(\w+)_data/.exec(q.type)?.[1];
+      if (t) {
+        watchers[t].push(cb);
+        cb({ value: prefs[t] });
+      }
       return () => {};
     },
   },

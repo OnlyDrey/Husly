@@ -62,14 +62,116 @@ for (const width of [393, 1440]) {
   await (width < 700 ? page.locator(".row .grow", { hasText: "Dishwasher" }).first() : button(/^Dishwasher/)).click();
   await page.waitForTimeout(300);
   check("appliance dialog", /Eco 50/i.test(await text()), true);
+  const stored = (t = "system") => page.evaluate((k) => window.prefs[k], t);
+  const menu = async (item) => {
+    await page.locator(".ava").click();
+    await page.getByRole("menuitem", { name: item }).click();
+    await page.waitForTimeout(100);
+  };
+  const restart = async (query, h) => {
+    await page.goto("about:blank");
+    await page.goto(`${base}?${query}#${h}`);
+    await page.waitForTimeout(300);
+  };
+  const corners = [];
+  for (const h of [
+    "home",
+    "lights",
+    "climate/heating",
+    "energy/price",
+    "security/status",
+    "more/mode",
+    "more/batteries",
+    "weather",
+    "robot",
+    "room-Kitchen",
+    "room-Bathroom",
+  ]) {
+    await go(h);
+    const { x, y } = await page.locator(".ava").boundingBox();
+    corners.push(`${Math.round(x)},${Math.round(y)}`);
+  }
+  check("profile picture has the same place on every page", new Set(corners).size, 1);
+
   await go("home");
-  await button(/Alex|Profile|menu/i).click();
-  await page.waitForTimeout(150);
-  check("profile menu", /Edit Home/.test(await text()), true);
-  await go("home");
-  await button("Edit").click();
-  await page.waitForTimeout(100);
-  check("edit home", /Done/.test(await text()), true);
+  check("a cat flap is not a door to lock", /Cat flap/.test(await text()), false);
+  await menu("Edit page");
+  await button("Hide Laundry").click();
+  await page.getByRole("switch", { name: "Show alert: Open doors and windows" }).click();
+  check("room and alert are stored", await stored(), { hiddenRooms: { Laundry: true }, alertsOff: { doors: true } });
+  await button("Done").click();
+  check("room and alert are gone", /Laundry|Kitchen open/.test((await text()).replace(/Laundry is hidden/, "")), false);
+
+  await go("security/status");
+  await menu("Edit page");
+  await button("Hide Patio door").click();
+  await button("Done").click();
+  check("a lock found automatically can be hidden", (await text()).replace(/Patio door is hidden/, "").includes("Patio door"), false);
+  await menu(/Hidden/);
+  await button("Show Patio door").click();
+  check("and shown again", (await stored()).hidden, { "lock.patio_door": false });
+
+  for (const h of [
+    "home",
+    "lights",
+    "climate/heating",
+    "energy/price",
+    "security/status",
+    "more/mode",
+    "more/maintenance",
+    "more/batteries",
+    "more/other",
+    "more/admin",
+    "room-Kitchen",
+  ]) {
+    await go(h);
+    await menu("Edit page");
+    await button("Add section").click();
+    await page.getByRole("textbox", { name: "Name" }).fill("Pets");
+    await button("paw").click();
+    await button("Next").click();
+    await page.getByRole("searchbox").fill("cat flap");
+    await button("Add Cat flap Lock in").click();
+    await page.getByRole("searchbox").fill("floor lamp");
+    await button("Add Floor lamp").click();
+    await button("Close").click();
+    await button("Done").click();
+    const [[key, value]] = Object.entries((await stored()).sections);
+    check(
+      `own section on ${h}`,
+      [key.split("|")[0], value, await page.locator(".own").count()],
+      [h, { name: "Pets", items: ["lock.cat_flap_in", "light.living_floor_lamp"], icon: "mdi:paw" }, 1],
+    );
+  }
+  const before = await page.evaluate(() => JSON.stringify(window.prefs.system));
+  await restart(`system=${encodeURIComponent(before)}`, "room-Kitchen");
+  check("own sections are there after a restart", await page.locator(".own .light").count(), 1);
+
+  await go("room-Kitchen");
+  await menu("Edit page");
+  await page.getByRole("switch", { name: "Show Trend" }).click();
+  await button("Done").click();
+  check("a section in a room can be hidden", /Trend/.test(await text()), false);
+
+  await go("security/status");
+  await menu("Edit page");
+  await button(/^Change name or room, Front door/).click();
+  await page.getByRole("textbox", { name: "Name" }).first().fill("Main door");
+  await button("star outline").or(button("star-outline")).first().click();
+  await button("Save").click();
+  check("name and icon are stored", (await stored()).overrides, { "lock.front_door": { name: "Main door", icon: "mdi:star-outline" } });
+
+  await restart(`guest=1&system=${encodeURIComponent('{"hidden":{"light.hall_ceiling":true},"rooms":["Kitchen"]}')}`, "home");
+  await menu("Edit page");
+  await button("Hide Garage").click();
+  check(
+    "other users only store their own changes",
+    [await stored("user"), await stored()],
+    [{ hiddenRooms: { Garage: true } }, { hidden: { "light.hall_ceiling": true }, rooms: ["Kitchen"] }],
+  );
+  await restart(`guest=1&config=${encodeURIComponent('{"edit":"admin"}')}`, "home");
+  await page.locator(".ava").click();
+  check("edit: admin removes Edit for others", await page.getByRole("menuitem", { name: "Edit page" }).count(), 0);
   await page.close();
 }
 await browser.close();
