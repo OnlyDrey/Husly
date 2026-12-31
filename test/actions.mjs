@@ -118,6 +118,46 @@ for (const width of [393, 1440]) {
   await button("Done").click();
   if (width < 700) check("and one of them can be hidden", await cams(), ["Doorbell Clear"]);
 
+  // What Husly leaves out or guesses can be seen and changed
+  await go("room-Hall");
+  await menu("Edit page");
+  const fold = (t) => page.locator(".fold", { hasText: t }).locator("summary").first();
+  await fold("Not shown").click();
+  await page.locator(".sub", { hasText: "Doorbell" }).locator("summary").click();
+  await button("Show Doorbell Motion").click();
+  await button("Done").click();
+  check(
+    "a sensor that was left out can be shown",
+    [(await stored()).shown, /Doorbell Motion/.test(await text())],
+    [{ "binary_sensor.doorbell_motion": true }, true],
+  );
+  await go(width < 700 ? "security/doors" : "security/status");
+  await menu("Edit page");
+  await fold("Not shown").click();
+  await button("Show Paper pickup").click();
+  check("a door without a device can be shown", (await stored()).shown, { "binary_sensor.pickup_paper": true });
+  check("and becomes a door", await page.evaluate(() => document.querySelector("husly-dashboard").doors().includes("binary_sensor.pickup_paper")), true);
+  await go("lights");
+  await menu("Edit page");
+  await fold("Turn off indoors").click();
+  await page.getByRole("switch", { name: "Turn off indoors: Floor lamp, Living room" }).click();
+  check(
+    "a light can be left out of Turn off indoors",
+    await page.evaluate(() => document.querySelector("husly-dashboard")._inside(["light.living_floor_lamp", "light.living_ceiling"])),
+    ["light.living_ceiling"],
+  );
+  await go("climate/shades");
+  await menu("Edit page");
+  await fold("Outdoors").click();
+  await page.getByRole("switch", { name: "Outdoors: Blind, Office" }).click();
+  check("a blind can be moved outdoors", await page.evaluate(() => document.querySelector("husly-dashboard")._outdoor("cover.office_blind")), true);
+  await go("more/admin");
+  await fold("Sources").click();
+  await button("Change Outdoor temperature").click();
+  await button("Add Kitchen sensor").click();
+  check("a source can be chosen", (await stored()).sources, { outdoor_temperature: "sensor.kitchen_temperature" });
+  check("and is used", await page.evaluate(() => document.querySelector("husly-dashboard")._c.outdoor_temperature), "sensor.kitchen_temperature");
+
   await go("energy/usage");
   const usage = () => page.locator(".row.use b").allInnerTexts();
   check("everything that measures power and can be controlled is listed", (await usage()).sort(), [

@@ -122,6 +122,8 @@ export let SUCTION;
 export let VACUUM_ERROR;
 
 export const DOORS = ["door", "window", "opening", "garage_door"];
+// Covers that let someone in, as opposed to blinds and shades
+export const GATES = ["garage", "gate", "door"];
 // Patterns with * are supported in doors, batteries, cameras, media and hide
 export const hit = (e, list) =>
   arr(list).some(

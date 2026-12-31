@@ -16,7 +16,7 @@ Husly decides what to show in this order. The first one that says something wins
 | Lights, blinds, heaters | Domain and area |
 | Heat pump | The first climate entity that can also cool |
 | Doors and windows | Binary sensors with the class door, window, opening or garage door. Contact sensors in locks count too. Doors in appliances are shown with the appliance |
-| Alarm, locks, garage door | The first alarm panel, all locks with an area, the first cover of the class garage. |
+| Alarm, locks, garage doors | All alarm panels, locks, and covers of the class garage, gate or door |
 | Smoke, water, gas and carbon monoxide | Binary sensors with those classes |
 | Cameras | All camera entities with an area. A camera with several streams, such as one clear and one fluent, shows all of them until you hide the ones you do not need |
 | Appliances | Devices that report a program state, such as Home Connect, and switches that measure power |
@@ -25,7 +25,18 @@ Husly decides what to show in this order. The first one that says something wins
 | Weather | The first weather entity |
 | Electricity price | The first sensor with hourly prices in the attribute `raw_today` |
 
-Hidden entities, diagnostics and settings are left out.
+Entities that are hidden in Home Assistant, diagnostics and settings are left out.
+
+Husly suggests, and you decide. Nothing else is left out without being visible in Edit:
+
+| Suggestion | Where to change it |
+| --- | --- |
+| A room shows the main thing about each device, so motion from a camera or extra switches on a heat pump are left out | Edit the room > **Not shown** |
+| Doors in appliances, and sensors without a device, are not doors | Edit **Security > Doors** > **Not shown** |
+| Outdoor and Christmas lights are not part of "Turn off indoors" | Edit **Lights** > **Turn off indoors** |
+| Awnings and screens are outdoors | Edit **Climate > Shades** > **Outdoors** |
+| Which sensors the weather, temperature, price, usage and mail come from | **More > Admin > Sources** |
+| Heat pump and vacuum are not on Home | Edit **Home** > **Sections** |
 
 ## Edit
 

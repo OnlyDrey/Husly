@@ -195,6 +195,8 @@ const picture = (sky, ground) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="${sky}"/><path d="M0 62h160v38H0z" fill="${ground}"/><path d="M66 100l8-38h12l8 38z" fill="#8a8f98"/></svg>`,
   );
 device("hall", "Doorbell", "Camera", [
+  ["binary_sensor.doorbell_motion", "off", { friendly_name: "Doorbell Motion", device_class: "motion" }],
+  ["binary_sensor.doorbell_visitor", "off", { friendly_name: "Doorbell Visitor" }],
   ["camera.doorbell_fluent", "idle", { friendly_name: "Doorbell Fluent", entity_picture: picture("#33475c", "#27352f") }],
   ["camera.doorbell_clear", "idle", { friendly_name: "Doorbell Clear", entity_picture: picture("#3d566f", "#2e4038") }],
 ]);
@@ -231,6 +233,7 @@ loose("sensor.electricity_price", prices(0)[new Date().getHours()].value, {
   raw_tomorrow: prices(1),
   unit_of_measurement: "kr/kWh",
 });
+loose("binary_sensor.pickup_paper", "off", { friendly_name: "Paper pickup", device_class: "opening" });
 loose("sensor.house_power", 4120, { friendly_name: "House power", device_class: "power", unit_of_measurement: "W" });
 loose("scene.good_morning", "unknown", { friendly_name: "Good morning" });
 loose("scene.movie_night", "unknown", { friendly_name: "Movie night" });

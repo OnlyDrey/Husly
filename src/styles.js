@@ -3403,7 +3403,7 @@ export const styles = css`
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  details[open] summary::after {
+  details[open] > summary::after {
     transform: rotate(-135deg);
     margin-bottom: -4px;
   }
@@ -3432,6 +3432,16 @@ export const styles = css`
   }
   .fold > .list > :first-child {
     border-top: 0;
+  }
+  .sub {
+    border-top: 1px solid var(--line);
+  }
+  .sub > summary {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sub > .row {
+    padding-left: 12px;
   }
   .fold .hint {
     margin: 12px 0 4px;

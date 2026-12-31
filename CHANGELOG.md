@@ -14,6 +14,10 @@
 - Unavailable and hidden devices under Admin are closed until you press them.
 - Usage lists everything that measures power and can be controlled, also heaters, heating cables and lights, and shows the whole house and the rest. Other devices and sensors can be added.
 - Usage for the whole house and the meter are found automatically, and the sensor can be chosen in Edit.
+- What Husly leaves out is listed under **Not shown** in Edit, in every room and on Security, and can be shown.
+- Every alarm panel, garage door, gate, lock and camera is shown, also without an area, and two devices of the same model are no longer merged.
+- Choose which lights belong to "Turn off indoors", and which shades are outdoors.
+- **More > Admin > Sources** shows where the weather, outdoor temperature, electricity price, usage, main heating and mail come from, and lets you choose others.
 - All streams from a camera are found, not only the first one.
 - A hidden device can be shown on only some of the pages, for example on Security but not on Home.
 - Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
