@@ -582,7 +582,14 @@ class HuslyDashboard extends LitElement {
   corner(editable = true) {
     return this._edit && editable
       ? html`<button class="tb fin" aria-pressed="true" @click=${() => (this._edit = false)}>${this.ic("mdi:check")}${msg("Done")}</button>`
-      : this.avatar(editable && this._canEdit);
+      : html`<div class="crn">
+          ${editable && this._canEdit ? html`<button class="rnd" aria-label="${msg("Edit page")}" @click=${() => this._startEdit()}>${this.ic("mdi:pencil-outline")}</button>` : nothing}
+          ${this.avatar(editable && this._canEdit)}
+        </div>`;
+  }
+  _startEdit() {
+    this._edit = true;
+    window.scrollTo(0, 0);
   }
   areaName(e) {
     const h = this._hass,
@@ -5101,30 +5108,6 @@ class HuslyDashboard extends LitElement {
       hidden = H.rooms.length + H.devices.length;
     const M = [
       [
-        "Husly",
-        [
-          editable && [
-            "mdi:pencil-outline",
-            msg("Edit page"),
-            () => {
-              this._edit = true;
-              window.scrollTo(0, 0);
-            },
-          ],
-          hidden &&
-            this._canEdit && [
-              "mdi:eye-off-outline",
-              msg("Hidden"),
-              () => {
-                this._msg = null;
-                this._hiddenOpen = true;
-              },
-              hidden,
-              "quiet",
-            ],
-        ],
-      ],
-      [
         "Home Assistant",
         [
           ["mdi:bell-outline", msg("Notifications"), () => this._fire("hass-show-notifications"), n],
@@ -5137,6 +5120,23 @@ class HuslyDashboard extends LitElement {
         [
           ["mdi:cog-outline", msg("Settings"), () => this._nav("/config")],
           ["mdi:code-braces", msg("Edit YAML"), () => this._editYaml()],
+        ],
+      ],
+      [
+        "Husly",
+        [
+          editable && ["mdi:pencil-outline", msg("Edit page"), () => this._startEdit()],
+          hidden &&
+            this._canEdit && [
+              "mdi:eye-off-outline",
+              msg("Hidden"),
+              () => {
+                this._msg = null;
+                this._hiddenOpen = true;
+              },
+              hidden,
+              "quiet",
+            ],
         ],
       ],
     ]
@@ -5350,6 +5350,40 @@ class HuslyDashboard extends LitElement {
       : nothing;
   }
   // Everything hidden in Edit or with a label, with a way back
+  // A section that starts closed
+  fold(title, icon, body) {
+    return html`<section class="u">
+      <details class="card fold">
+        <summary>
+          ${this.ic(icon)}
+          <h2>${title}</h2>
+        </summary>
+        <div class="list">${body}</div>
+      </details>
+    </section>`;
+  }
+  // The page a device was on before it was hidden
+  _homePage(e) {
+    const d = e.split(".")[0],
+      c = this.st(e)?.attributes.device_class;
+    if (d === "light") return msg("Lights");
+    if (d === "climate") return msg("Climate");
+    if (d === "cover") return ["garage", "gate", "door"].includes(c) ? msg("Security") : msg("Climate");
+    if (
+      ["lock", "alarm_control_panel", "camera"].includes(d) ||
+      (d === "binary_sensor" && ["door", "window", "garage_door", "opening", "lock"].includes(c)) ||
+      HAZARD[c]
+    )
+      return msg("Security");
+    return null;
+  }
+  _hiddenRow(e) {
+    const n = this.name(e);
+    return html`<div class="row">
+      <div class="grow"><b>${n}</b><span>${[this.areaName(e), this._homePage(e)].filter(Boolean).join(", ") || e}</span></div>
+      <button class="pill" aria-label="${msg("Show")} ${n}" @click=${() => this._hide(e, false)}>${this.ic("mdi:eye-outline")}${msg("Show")}</button>
+    </div>`;
+  }
   hiddenDialog() {
     if (!this._hiddenOpen) return nothing;
     const { rooms, devices } = this._hiddenList(),
@@ -5369,14 +5403,7 @@ class HuslyDashboard extends LitElement {
                 ${show(r, () => this._hideRoom(r, false))}
               </div>`,
           )}
-          ${devices.map(
-            (e) =>
-              html`<div class="row">
-                <div class="grow"><b>${this.name(e)}</b><span>${this.areaName(e) ?? e}</span></div>
-                ${show(this.name(e), () => this._hide(e, false))}
-              </div>`,
-          )}
-          ${rooms.length + devices.length ? nothing : html`<p class="hint">${msg("Nothing is hidden.")}</p>`}
+          ${devices.map((e) => this._hiddenRow(e))} ${rooms.length + devices.length ? nothing : html`<p class="hint">${msg("Nothing is hidden.")}</p>`}
         </div>
       </div>
     </div>`;
@@ -6480,36 +6507,29 @@ class HuslyDashboard extends LitElement {
             </section>
             ${
               dead.length
-                ? html`<section class="u">
-                    ${this.head(msg("Unavailable ({0})", dead.length), undefined, "mdi:lan-disconnect")}
-                    <div class="card list">
-                      ${dead.map(
-                        (e) =>
-                          html`<div class="row">
-                            <span class="ri">${this.ic("mdi:lan-disconnect")}</span>
-                            <div class="grow">
-                              <b>${this.st(e) ? this.name(e) : e}</b><span>${this.st(e) ? e : msg("Does not exist in Home Assistant")}</span>
-                            </div>
-                          </div>`,
-                      )}
-                    </div>
-                  </section>`
+                ? this.fold(
+                    msg("Unavailable ({0})", dead.length),
+                    "mdi:lan-disconnect",
+                    dead.map(
+                      (e) =>
+                        html`<div class="row">
+                          <span class="ri">${this.ic("mdi:lan-disconnect")}</span>
+                          <div class="grow">
+                            <b>${this.st(e) ? this.name(e) : e}</b><span>${this.st(e) ? e : msg("Does not exist in Home Assistant")}</span>
+                          </div>
+                        </div>`,
+                    ),
+                  )
                 : nothing
             }
             ${
               hid.length
-                ? html`<section class="u">
-                    ${this.head(msg("Hidden devices ({0})", hid.length), undefined, "mdi:eye-off-outline")}
-                    <div class="card list">
-                      ${hid.map(
-                        (e) =>
-                          html`<div class="row">
-                            <div class="grow"><b>${this.name(e)}</b><span>${e}</span></div>
-                            <button class="pill" @click=${() => this._hide(e, false)}>${this.ic("mdi:eye-outline")}${msg("Show")}</button>
-                          </div>`,
-                      )}
-                    </div>
-                  </section>`
+                ? this.fold(
+                    msg("Hidden devices ({0})", hid.length),
+                    "mdi:eye-off-outline",
+                    html`<p class="hint">${msg("Hidden with the eye in Edit. They are left out on every page in Husly, but not in Home Assistant.")}</p>
+                      ${hid.map((e) => this._hiddenRow(e))}`,
+                  )
                 : nothing
             }
           </div>`,

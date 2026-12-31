@@ -3186,11 +3186,16 @@ export const styles = css`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .rh {
-    align-items: center;
+  main > .rh {
     gap: 12px;
   }
-  .rh .rnd {
+  main > .rh > .grow {
+    align-content: start;
+  }
+  /* The back button is centred on the title, which starts at the same height on every page */
+  .rh > .rnd {
+    flex: none;
+    margin-top: -4px;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -3399,6 +3404,26 @@ export const styles = css`
     --mdc-icon-size: 18px;
     width: 18px;
     height: 18px;
+  }
+  details.card.fold {
+    padding: 0 12px;
+  }
+  .fold > summary {
+    min-height: 56px;
+    color: var(--ink);
+  }
+  .fold > summary > ha-icon {
+    color: var(--mut);
+  }
+  .fold > .list {
+    border-top: 1px solid var(--line);
+    padding: 0 0 6px;
+  }
+  .fold > .list > :first-child {
+    border-top: 0;
+  }
+  .fold .hint {
+    margin: 12px 0 4px;
   }
   .auto {
     display: flex;
@@ -4308,10 +4333,13 @@ export const styles = css`
   /* The profile picture and "Done" stay in the same place on every page */
   main > header {
     min-height: 48px;
+    align-items: flex-start;
   }
-  main > header > .avw,
-  main > header > .fin {
-    align-self: flex-start;
+  .crn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
   }
   .fin {
     height: 46px !important;

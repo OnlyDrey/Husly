@@ -234,6 +234,8 @@ export default {
   "Turn on {0}?{1}": "Slå på {0}?{1}",
   "Unavailable ({0})": "Uten kontakt ({0})",
   "Hidden devices ({0})": "Skjulte enheter ({0})",
+  "Hidden with the eye in Edit. They are left out on every page in Husly, but not in Home Assistant.":
+    "Skjult med øyet i Rediger. De er borte fra alle sider i Husly, men ikke i Home Assistant.",
   Climate: "Klima",
   Energy: "Strøm",
   Security: "Sikkerhet",

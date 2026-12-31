@@ -9,7 +9,9 @@
 - Security is divided into alarm, locks and garage door, and each group can be moved.
 - Blinds and outdoor shades are groups that can be moved, and show which room they are in.
 - Contact sensors in locks are included among the doors, and doors and locks show which room they are in.
-- Your picture with the menu is in the same place on every page. Edit has moved into the menu, which is now divided into Husly, Home Assistant and Administrator.
+- Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu is divided into Home Assistant, Administrator and Husly.
+- Titles start at the same height on every page.
+- Unavailable and hidden devices under Admin are closed until you press them, and hidden devices show which page they came from.
 - Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
 - New option `edit: admin`.
 - Fixed: a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.

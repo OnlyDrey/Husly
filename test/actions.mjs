@@ -73,7 +73,8 @@ for (const width of [393, 1440]) {
     await page.goto(`${base}?${query}#${h}`);
     await page.waitForTimeout(300);
   };
-  const corners = [];
+  const corners = [],
+    tops = [];
   for (const h of [
     "home",
     "lights",
@@ -89,9 +90,25 @@ for (const width of [393, 1440]) {
   ]) {
     await go(h);
     const { x, y } = await page.locator(".ava").boundingBox();
+    tops.push(
+      Math.round(await page.evaluate(() => document.querySelector("husly-dashboard").shadowRoot.querySelector("main > header h1").getBoundingClientRect().top)),
+    );
     corners.push(`${Math.round(x)},${Math.round(y)}`);
   }
   check("profile picture has the same place on every page", new Set(corners).size, 1);
+  check("titles start at the same height on every page", new Set(tops).size, 1);
+
+  await go("lights");
+  await page.locator(".crn .rnd").click();
+  check("the pencil starts editing", await page.locator(".fin").count(), 1);
+  await page.locator(".fin").click();
+
+  await restart(`system=${encodeURIComponent('{"hidden":{"lock.patio_door":true}}')}`, "more/admin");
+  const row = page.locator(".fold .row", { hasText: "Patio door" });
+  check("hidden devices start closed", await row.isVisible(), false);
+  await page.locator(".fold summary", { hasText: "Hidden" }).click();
+  check("and show where they came from", /Living room, Security/.test(await row.innerText()), true);
+  await restart("", "home");
 
   await go("home");
   const seen = await text();

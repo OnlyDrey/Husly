@@ -29,7 +29,7 @@ Hidden entities, diagnostics and settings are left out.
 
 ## Edit
 
-Your picture at the top right is on every page. Press it and choose **Edit page**. Nothing you do in Edit changes your devices or their names in Home Assistant.
+Press the pencil next to your picture at the top right, or press the picture and choose **Edit page**. Both are on every page that can be edited. Nothing you do in Edit changes your devices or their names in Home Assistant.
 
 ![Editing a room](images/edit.png)
 
@@ -48,7 +48,7 @@ Your picture at the top right is on every page. Press it and choose **Edit page*
 | Choose which devices an alert includes | Press the alert on Home and then **Choose devices**, or press the type under **Alerts** while editing Home |
 | Move a group, such as the alarm above the locks or outdoor shades below the blinds | Edit the page and use the arrows next to the heading |
 
-Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
+Hidden devices are also listed under **More > Admin**, with the room and page they came from. Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
 
 All alerts can be turned off, also for smoke, water, gas and a triggered alarm. Husly asks first for those, since it will no longer warn you on Home.
 
