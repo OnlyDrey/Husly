@@ -107,7 +107,7 @@ for (const width of [393, 1440]) {
   const row = page.locator(".fold .row", { hasText: "Patio door" });
   check("hidden devices start closed", await row.isVisible(), false);
   await page.locator(".fold summary", { hasText: "Hidden" }).click();
-  check("and show where they came from", /Living room, Security/.test(await row.innerText()), true);
+  check("and show their room", /Living room/.test(await row.innerText()), true);
   await restart("", "home");
 
   await go("home");
@@ -171,6 +171,22 @@ for (const width of [393, 1440]) {
   check("a lock found automatically can be hidden", (await text()).replace(/Patio door is hidden/, "").includes("Patio door"), false);
   await menu(/Hidden/);
   await button("Show Patio door").click();
+  await page.getByRole("switch", { name: "Show Patio door on Security" }).click();
+  check("a lock can be shown on Security only", (await stored()).hidden, { "lock.patio_door": ["home", "room"] });
+  await button("Done").click();
+  await page.locator(".pick").getByRole("button", { name: "Close", exact: true }).click();
+  const places = [];
+  for (const h of ["home", "security/status", "room-Living room"]) {
+    await page.evaluate((x) => (location.hash = encodeURI(x)), h);
+    await page.waitForTimeout(200);
+    places.push(await page.evaluate(() => document.querySelector("husly-dashboard")._c.locks.includes("lock.patio_door")), /Patio door/.test(await text()));
+  }
+  check("and is only there", places.slice(2, 4).concat(places[0], places[1], places[5]), [true, true, false, false, false]);
+  await page.evaluate(() => (location.hash = "home"));
+  await menu(/Hidden/);
+  await button("Change Patio door").click();
+  await button("Show everywhere").click();
+  await button("Done").click();
   check("and shown again", (await stored()).hidden, { "lock.patio_door": false });
 
   for (const h of [

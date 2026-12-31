@@ -3407,6 +3407,10 @@ export const styles = css`
   }
   details.card.fold {
     padding: 0 12px;
+    margin-top: 14px;
+  }
+  :host([size="l"]) details.card.fold {
+    margin-top: 0;
   }
   .fold > summary {
     min-height: 56px;
@@ -4401,6 +4405,9 @@ export const styles = css`
     padding-left: 0;
     padding-right: 0;
   }
+  .toast button + button {
+    margin-left: 6px;
+  }
   .avis .deep {
     padding-left: 0;
   }
@@ -4770,6 +4777,13 @@ export const styles = css`
     font-weight: 500;
     font-size: 13.5px;
     max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    width: max-content;
+    display: flex;
+    align-items: center;
+  }
+  .toast button {
+    flex: none;
   }
   .room,
   .light {

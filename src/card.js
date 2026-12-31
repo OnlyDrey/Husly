@@ -84,6 +84,7 @@ class HuslyDashboard extends LitElement {
     _edit: { state: true },
     _dnd: { state: true },
     _undo: { state: true },
+    _placesFor: { state: true },
     _menu: { state: true },
     _alertView: { state: true },
     _alertPick: { state: true },
@@ -215,7 +216,7 @@ class HuslyDashboard extends LitElement {
     const before = this._pref ?? {};
     this._pref = merged;
     if (["overrides", "hidden", "hiddenRooms", "roomIcons"].some((k) => JSON.stringify(before[k]) !== JSON.stringify(merged[k]))) this._rebuild();
-    else this._c = { ...this._c, rooms: this._order(this._c.rooms) };
+    else this._c = this._full = { ...this._full, rooms: this._order(arr(this._full?.rooms)) };
     this.requestUpdate();
   }
   _setPref(v) {
@@ -239,15 +240,76 @@ class HuslyDashboard extends LitElement {
     return this.admin || this._base?.edit !== "admin";
   }
 
-  // Hiding works the same way for everything, whether it was found automatically or is in the configuration
+  // Hiding works the same way for everything, whether it was found automatically or is in the configuration.
+  // true hides it everywhere, and a list of places hides it only there.
   _isHidden(id) {
-    return !!this._pref?.hidden?.[id];
+    return this._pref?.hidden?.[id] === true;
+  }
+  // The places a device can be shown
+  _places(e) {
+    const d = e.split(".")[0],
+      c = this.st(e)?.attributes.device_class,
+      gate = d === "cover" && ["garage", "gate", "door"].includes(c),
+      l =
+        d === "light"
+          ? ["home", "lights"]
+          : d === "climate" || (d === "cover" && !gate)
+            ? ["home", "climate"]
+            : gate || ["lock", "alarm_control_panel"].includes(d) || (d === "binary_sensor" && (DOORS.includes(c) || HAZARD[c]))
+              ? ["home", "security"]
+              : d === "camera"
+                ? ["security"]
+                : c === "battery" || d === "scene"
+                  ? ["home", "more"]
+                  : d === "switch"
+                    ? ["energy"]
+                    : ["media_player", "vacuum"].includes(d)
+                      ? ["home"]
+                      : [];
+    return this.areaName(e) && !["scene", "alarm_control_panel"].includes(d) && c !== "battery" ? [...l, "room"] : l;
+  }
+  _placeName(p, e) {
+    return p === "room"
+      ? this.areaName(e)
+      : { home: msg("Home"), lights: msg("Lights"), climate: msg("Climate"), energy: msg("Energy"), security: msg("Security"), more: msg("More") }[p];
+  }
+  _shownAt(e) {
+    const H = this._pref?.hidden?.[e];
+    if (Array.isArray(H)) return this._places(e).filter((p) => !H.includes(p));
+    return H || (this.admin && this._tagged(this._lb("hide")).includes(e)) ? [] : this._places(e);
+  }
+  _setShownAt(e, l) {
+    const all = this._places(e),
+      off = all.filter((p) => !l.includes(p)),
+      run = () => {
+        this._setPref({ hidden: { ...this._pref?.hidden, [e]: !off.length ? false : off.length === all.length ? true : off } });
+        if (off.length < all.length && this.admin && arr(this._hass.entities?.[e]?.labels).includes(this._lb("hide"))) this._label(e, this._lb("hide"), false);
+      };
+    if (HAZARD[this.st(e)?.attributes.device_class] && off.includes("home") && this._shownAt(e).includes("home"))
+      this.ask(msg("Hide {0}? Husly will no longer warn you if it goes off.", this.name(e)), msg("Hide"), run);
+    else run();
+  }
+  // The configuration for the page that is open, without what is hidden only there
+  _scope() {
+    const p = this._room ? "room" : ["weather", "robot"].includes(this._tab) ? "home" : this._tab,
+      H = this._pref?.hidden,
+      k = this._scoped;
+    if (k && k.p === p && k.full === this._full && k.H === H) return k.c;
+    const c = Object.values(H ?? {}).some(Array.isArray) ? this._visible(this._full, p) : this._full;
+    this._scoped = { p, H, full: this._full, c };
+    return c;
   }
   _hide(e, on = true) {
     const run = () => {
       const name = this.name(e);
       this._setPref({ hidden: { ...this._pref?.hidden, [e]: on } });
-      if (on) this._toast(msg("{0} is hidden", name), undefined, () => this._hide(e, false));
+      if (on)
+        this._toast(
+          msg("{0} is hidden", name),
+          undefined,
+          () => this._hide(e, false),
+          this._places(e).length > 1 ? [msg("Choose pages"), () => (this._placesFor = e)] : null,
+        );
       else if (this.admin && arr(this._hass.entities?.[e]?.labels).includes(this._lb("hide"))) this._label(e, this._lb("hide"), false);
       else this._toast(msg("{0} is shown again", name));
     };
@@ -271,13 +333,16 @@ class HuslyDashboard extends LitElement {
   eye(name, run) {
     return html`<button class="rnd" aria-label="${msg("Hide")} ${name}" @click=${run}>${this.ic("mdi:eye-off-outline")}</button>`;
   }
-  // The configuration without what is hidden
-  _visible(b) {
-    const H = this._pref?.hidden ?? {},
-      off = (e) => typeof e === "string" && H[e],
+  // The configuration without what is hidden everywhere, or on the given place
+  _visible(b, place) {
+    const gone = Object.entries(this._pref?.hidden ?? {})
+        .filter(([, x]) => x === true || (place && Array.isArray(x) && x.includes(place)))
+        .map(([e]) => e),
+      H = new Set(gone),
+      off = (e) => typeof e === "string" && H.has(e),
       keep = (l) => (Array.isArray(l) ? l.filter((e) => !off(e)) : off(l) ? [] : l),
       out = { ...b };
-    if (!Object.values(H).some(Boolean)) return out;
+    if (!gone.length) return out;
     for (const k of ["alarm", "garage_door", "main_climate"]) if (off(out[k])) delete out[k];
     for (const k of ["locks", "doors", "cameras", "media", "vacuum", "modes", "admin", "maintenance", "batteries"]) if (out[k] != null) out[k] = keep(out[k]);
     if (out.quick_actions) out.quick_actions = arr(out.quick_actions).filter((q) => !off(q.entity));
@@ -286,26 +351,26 @@ class HuslyDashboard extends LitElement {
     out.rooms = arr(out.rooms).map((r) => {
       const x = { ...r };
       for (const k of ["lights", "blinds", "climate", "devices"]) if (x[k] != null) x[k] = keep(arr(x[k]));
+      if (x.auto) {
+        x.auto = { ...x.auto };
+        for (const k of ["security", "appliances", "sensors", "media", "cameras"]) x.auto[k] = keep(arr(x.auto[k]));
+      }
       return x;
     });
-    out.hide = [
-      ...arr(b.hide),
-      ...Object.entries(H)
-        .filter(([, on]) => on)
-        .map(([e]) => e),
-    ];
+    out.hide = [...arr(b.hide), ...gone];
     return out;
   }
   _rebuild() {
     const b = this._visible(this._base);
-    this._c = { ...b, rooms: this._order(this._season(b.rooms)) };
+    this._c = this._full = { ...b, rooms: this._order(this._season(b.rooms)) };
     this._reg = null;
     if (this._hass) this._resolve(this._hass);
   }
-  _toast(t, e, undo) {
+  _toast(t, e, undo, more) {
     if (e) console.warn("husly:", t, e);
     this._msg = t;
     this._undo = undo ?? null;
+    this._more = more ?? null;
     clearTimeout(this._mt);
     this._mt = setTimeout(
       () => {
@@ -874,7 +939,7 @@ class HuslyDashboard extends LitElement {
       if (lost.lights.length || lost.blinds.length)
         rooms.push({ name: msg("No area"), icon: "mdi:map-marker-question-outline", lights: lost.lights, blinds: lost.blinds });
     }
-    this._c = { ...b, rooms: this._order(this._season(rooms)) };
+    this._c = this._full = { ...b, rooms: this._order(this._season(rooms)) };
     // Labels across rooms
     const tagged = (t, d) => Object.keys(h.states).filter((e) => e.startsWith(d) && labels(e).includes(t));
     const doors = tagged(this._lb("door"), "binary_sensor.").filter((e) => DOORS.includes(h.states[e].attributes.device_class));
@@ -5362,26 +5427,62 @@ class HuslyDashboard extends LitElement {
       </details>
     </section>`;
   }
-  // The page a device was on before it was hidden
-  _homePage(e) {
-    const d = e.split(".")[0],
-      c = this.st(e)?.attributes.device_class;
-    if (d === "light") return msg("Lights");
-    if (d === "climate") return msg("Climate");
-    if (d === "cover") return ["garage", "gate", "door"].includes(c) ? msg("Security") : msg("Climate");
-    if (
-      ["lock", "alarm_control_panel", "camera"].includes(d) ||
-      (d === "binary_sensor" && ["door", "window", "garage_door", "opening", "lock"].includes(c)) ||
-      HAZARD[c]
-    )
-      return msg("Security");
-    return null;
-  }
   _hiddenRow(e) {
-    const n = this.name(e);
+    const n = this.name(e),
+      at = this._shownAt(e),
+      where = at.map((p) => this._placeName(p, e)).join(", "),
+      all = this._places(e);
     return html`<div class="row">
-      <div class="grow"><b>${n}</b><span>${[this.areaName(e), this._homePage(e)].filter(Boolean).join(", ") || e}</span></div>
-      <button class="pill" aria-label="${msg("Show")} ${n}" @click=${() => this._hide(e, false)}>${this.ic("mdi:eye-outline")}${msg("Show")}</button>
+      <div class="grow"><b>${n}</b><span>${at.length ? msg("Only shown on {0}", where) : (this.areaName(e) ?? e)}</span></div>
+      <button
+        class="pill"
+        aria-label="${at.length ? msg("Change") : msg("Show")} ${n}"
+        @click=${() => (all.length > 1 ? (this._placesFor = e) : this._hide(e, false))}
+      >
+        ${this.ic(at.length ? "mdi:tune-variant" : "mdi:eye-outline")}${at.length ? msg("Change") : msg("Show")}
+      </button>
+    </div>`;
+  }
+  placesDialog() {
+    const e = this._placesFor;
+    if (!e) return nothing;
+    const at = this._shownAt(e),
+      all = this._places(e),
+      n = this.name(e),
+      shut = () => (this._placesFor = null),
+      every = at.length === all.length;
+    return html`<div class="scrim" @click=${shut} @keydown=${(ev) => ev.key === "Escape" && shut()}>
+      <section class="sheet appv avis" role="dialog" aria-modal="true" aria-label="${msg("Where {0} is shown", n)}" @click=${(ev) => ev.stopPropagation()}>
+        <header>
+          <span class="an"><b>${n}</b><span>${msg("Choose where it is shown")}</span></span
+          ><button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <div class="avl">
+          <div class="list">
+            ${all.map((p) => {
+              const on = at.includes(p),
+                t = this._placeName(p, e);
+              return html`<div class="row">
+                <div class="grow"><b>${t}</b>${p === "room" ? html`<span>${msg("The room page")}</span>` : nothing}</div>
+                <button
+                  class="tog"
+                  role="switch"
+                  aria-checked=${on}
+                  aria-label="${msg("Show {0} on {1}", n, t)}"
+                  @click=${() => this._setShownAt(e, on ? at.filter((x) => x !== p) : [...at, p])}
+                >
+                  ${KNOB}
+                </button>
+              </div>`;
+            })}
+          </div>
+        </div>
+        <span class="kn2"
+          ><button class="pill" @click=${() => this._setShownAt(e, every ? [] : all)}>
+            ${this.ic(every ? "mdi:eye-off-outline" : "mdi:eye-outline")}${every ? msg("Hide everywhere") : msg("Show everywhere")}</button
+          ><button class="pill pri" @click=${shut}>${msg("Done")}</button></span
+        >
+      </section>
     </div>`;
   }
   hiddenDialog() {
@@ -6527,7 +6628,9 @@ class HuslyDashboard extends LitElement {
                 ? this.fold(
                     msg("Hidden devices ({0})", hid.length),
                     "mdi:eye-off-outline",
-                    html`<p class="hint">${msg("Hidden with the eye in Edit. They are left out on every page in Husly, but not in Home Assistant.")}</p>
+                    html`<p class="hint">
+                        ${msg("Hidden with the eye in Edit. Press Show to choose where a device is shown again. Nothing is hidden in Home Assistant.")}
+                      </p>
                       ${hid.map((e) => this._hiddenRow(e))}`,
                   )
                 : nothing
@@ -6741,6 +6844,10 @@ class HuslyDashboard extends LitElement {
   render() {
     if (!this._hass || !this._c) return nothing;
     this._seen = new Set();
+    // The menu follows the whole house, and the page only what is shown there
+    this._c = this._full ?? this._c;
+    const tabs = this._tabs();
+    this._c = this._scope();
     const r = this._room && this._c.rooms.find((x) => x.name === this._room);
     if (this._pick?.rooms && r) this._pick.rooms = r;
     const page = r
@@ -6757,11 +6864,11 @@ class HuslyDashboard extends LitElement {
         }[this._tab]();
     return html`<div class="app">
         <nav aria-label="${msg("Main menu")}">
-          ${this._tabs().map(([k, l, i]) => html`<button aria-current=${!r && (["weather", "robot"].includes(this._tab) ? "home" : this._tab) === k ? "page" : nothing} @click=${() => this._go(k)}>${this.ic(i)}<span>${l}</span></button>`)}
+          ${tabs.map(([k, l, i]) => html`<button aria-current=${!r && (["weather", "robot"].includes(this._tab) ? "home" : this._tab) === k ? "page" : nothing} @click=${() => this._go(k)}>${this.ic(i)}<span>${l}</span></button>`)}
         </nav>
         <main>${page}</main>
       </div>
-      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}
+      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}${this.hiddenDialog()}${this.placesDialog()}
       ${
         this._ask
           ? html`<div class="scrim" @click=${() => (this._ask = null)}>
@@ -6783,10 +6890,22 @@ class HuslyDashboard extends LitElement {
               </div>
             </div>`
           : nothing
-      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.hiddenDialog()}${this.alertDialog()}${this.lookDialog()}${
+      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.alertDialog()}${this.lookDialog()}${
         this._msg
           ? html`<div class="toast" role="status">
               ${this._msg}${
+                this._more
+                  ? html`<button
+                      @click=${() => {
+                        const run = this._more[1];
+                        this._msg = this._undo = this._more = null;
+                        run();
+                      }}
+                    >
+                      ${this._more[0]}
+                    </button>`
+                  : nothing
+              }${
                 this._undo
                   ? html`<button
                       @click=${() => {

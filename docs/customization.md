@@ -38,7 +38,8 @@ Press the pencil next to your picture at the top right, or press the picture and
 | Sort | Drag the handle or use the arrows. Works for rooms, floors, sections and devices |
 | Hide a device or a room | Press the crossed-out eye |
 | Hide a whole section in a room | Use the switch next to its heading |
-| Show it again | Your picture > **Hidden** |
+| Hide a device on some pages only | Press the crossed-out eye and then **Choose pages** in the message |
+| Show it again, everywhere or on some pages | Your picture > **Hidden** > **Show** |
 | Change name, icon or room of a device | Press its name |
 | Change name or icon of a section | Press the pencil next to the heading |
 | Change the icon of a room | Edit Home and press the name of the room. The name itself comes from the area |
@@ -48,7 +49,7 @@ Press the pencil next to your picture at the top right, or press the picture and
 | Choose which devices an alert includes | Press the alert on Home and then **Choose devices**, or press the type under **Alerts** while editing Home |
 | Move a group, such as the alarm above the locks or outdoor shades below the blinds | Edit the page and use the arrows next to the heading |
 
-Hidden devices are also listed under **More > Admin**, with the room and page they came from. Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
+Hidden devices are also listed under **More > Admin**, together with the ones that are only shown on some pages. A device can be shown on Home, on the page for its type and in its room, each on its own. What is hidden on Home is not counted in the alerts there either. Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
 
 All alerts can be turned off, also for smoke, water, gas and a triggered alarm. Husly asks first for those, since it will no longer warn you on Home.
 
