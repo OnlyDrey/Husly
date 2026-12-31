@@ -1,0 +1,30 @@
+name: Validate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: plugin
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: dist/husly.js must match the source
+        run: git diff --exit-code dist
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run demo &
+          sleep 4
+          npm test

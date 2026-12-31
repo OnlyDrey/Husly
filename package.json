@@ -1,0 +1,28 @@
+{
+  "name": "husly",
+  "version": "1.0.0",
+  "description": "A home dashboard for Home Assistant in one card. It finds your rooms and devices on its own.",
+  "type": "commonjs",
+  "license": "MIT",
+  "repository": "github:OnlyDrey/husly",
+  "scripts": {
+    "build": "node build.mjs",
+    "demo": "node dev/serve.mjs",
+    "lint": "eslint src",
+    "test": "node test/translations.cjs && node test/smoke.mjs && node test/actions.mjs",
+    "screenshots": "node dev/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.29.21",
+    "@babel/traverse": "^7.29.20",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@mdi/js": "^7.4.47",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "lit": "^3.3.3",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "prettier": { "printWidth": 160 }
+}

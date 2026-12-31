@@ -1,0 +1,5974 @@
+// Husly: a home dashboard as one Lovelace card. No entity is hard coded; everything comes from Home Assistant and the card configuration.
+import { LitElement, html, svg, nothing } from "lit";
+import { live } from "lit/directives/live.js";
+import { repeat } from "lit/directives/repeat.js";
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2";
+if (!document.getElementById("husly-font-inter")) {
+  const s = document.createElement("style");
+  s.id = "husly-font-inter";
+  s.textContent = `@font-face{font-family:"Husly Inter";src:url(${inter}) format("woff2");font-weight:100 900;font-display:swap}`;
+  document.head.append(s);
+}
+import { styles } from "./styles.js";
+import { msg, formatTime, tickHour, amount, formatHour, locale, currency, percent, isLang, setLocale } from "./i18n/index.js";
+import {
+  TABS,
+  DEAD,
+  WEATHER,
+  RATES,
+  SUPPORT_CAP,
+  SCHEME,
+  OPTION_ICON,
+  optIcon,
+  day,
+  arr,
+  num,
+  pct,
+  ROOM_ICON,
+  HEAD_ICON,
+  SUBPAGE_ICON,
+  battery,
+  HAZARD,
+  KNOB,
+  MOVE,
+  RUN_STATE,
+  PHASE,
+  PROGRAM,
+  appIcon,
+  VACUUM,
+  SUCTION,
+  VACUUM_ERROR,
+  DOORS,
+  hit,
+  SUFFIX,
+  MODES,
+  ALARM,
+  COVER,
+  LOCK,
+  buildTables,
+} from "./tables.js";
+
+buildTables();
+
+class HuslyDashboard extends LitElement {
+  static properties = {
+    _wattHistory: { state: true },
+    _coverDrag: { state: true },
+    _heatHistory: { state: true },
+    _mailOpen: { state: true },
+    _vsel: { state: true },
+    _vrep: { state: true },
+    _vm: { state: true },
+    _mapInfo: { state: true },
+    _tab: { state: true },
+    _room: { state: true },
+    _filter: { state: true },
+    _all: { state: true },
+    _hist: { state: true },
+    _ask: { state: true },
+    _dragLight: { state: true },
+    _temp: { state: true },
+    _sub: { state: true },
+    _sel: { state: true },
+    _edit: { state: true },
+    _dnd: { state: true },
+    _undo: { state: true },
+    _menu: { state: true },
+    _nt: { state: true },
+    _wasteOpen: { state: true },
+    _pick: { state: true },
+    _rel: { state: true },
+    _msg: { state: true },
+    _range: { state: true },
+    _week: { state: true },
+    _histErr: { state: true },
+    _size: { reflect: true, attribute: "size" },
+    _dark: { type: Boolean, reflect: true, attribute: "dark" },
+  };
+
+  constructor() {
+    super();
+    this._tab = "home";
+    this._room = null;
+    this._filter = "on";
+    this._all = false;
+    this._hist = {};
+    this._ask = null;
+    this._dragLight = null;
+    this._temp = {};
+    this._sub = null;
+    this._sel = null;
+    this._range = "d";
+    this._rel = {};
+    this._week = {};
+    this._histErr = false;
+    this._size = "s";
+    this._seen = new Set();
+    this._timers = {};
+    this._onHash = () => this._readHash();
+  }
+  // Shown in the card picker. Husly needs no options to start.
+  static getStubConfig() {
+    return {};
+  }
+  setConfig(c) {
+    if (c.rooms != null && !Array.isArray(c.rooms)) throw new Error('husly: "rooms" must be a list');
+    this._base = { auto_rooms: true, battery_threshold: 20, night_from: 21, ...c, rooms: arr(c.rooms) };
+    this._c = { ...this._base, rooms: this._order(this._season(this._base.rooms)) };
+    this._reg = null;
+    if (this._hass) this._resolve(this._hass);
+    this.requestUpdate();
+  }
+  _season(l) {
+    return l.filter((r) => !r.months || r.months.includes(new Date().getMonth() + 1));
+  }
+
+  // A custom order (saved in Home Assistant) takes precedence over room_order in the configuration
+  _order(l) {
+    const low = (x) => String(x).trim().toLowerCase(),
+      o = arr(this._pref?.rooms).map(low),
+      f = arr(this._base.room_order).map(low);
+    f.forEach((k, i) => {
+      if (!o.includes(k))
+        o.splice(
+          o.indexOf(
+            f
+              .slice(0, i)
+              .reverse()
+              .find((q) => o.includes(q)),
+          ) + 1,
+          0,
+          k,
+        );
+    });
+    const pos = (r) => {
+      const i = o.indexOf(low(r.name));
+      return i < 0 ? o.length : i;
+    };
+    return l
+      .map((r, i) => [r, i])
+      .sort((x, y) => pos(x[0]) - pos(y[0]) || x[1] - y[1])
+      .map((x) => x[0]);
+  }
+  floors() {
+    const m = new Map();
+    this._c.rooms.forEach((r) => {
+      const k = r.floor ?? msg("Other");
+      if (!m.has(k)) m.set(k, { name: k, level: r.level, rooms: [] });
+      m.get(k).rooms.push(r);
+    });
+    const o = arr(this._pref?.floors),
+      rank = (f) => {
+        const i = o.indexOf(f.name);
+        if (i >= 0) return i - 1000;
+        return f.name === msg("Other") ? 999 : f.level == null ? 500 : f.level < 0 ? 100 - f.level : f.level;
+      };
+    return [...m.values()].sort((a, b) => rank(a) - rank(b));
+  }
+  get admin() {
+    return !!this._hass?.user?.is_admin;
+  }
+  async _loadPref() {
+    const get = async (t) => {
+      try {
+        return (await this._hass.callWS({ type: `frontend/get_${t}_data`, key: "husly" }))?.value ?? {};
+      } catch (e) {
+        console.warn(`husly: could not load preferences (${t})`, e);
+        return {};
+      }
+    };
+    const [sys, usr] = await Promise.all([get("system"), get("user")]);
+    this._setPref(this.admin ? { ...usr, ...sys } : { ...sys, ...usr }, false);
+  }
+  _setPref(v, save = true) {
+    this._pref = { ...this._pref, ...v };
+    this._c = { ...this._c, rooms: this._order(this._c.rooms) };
+    if ("overrides" in v && this._hass) {
+      this._reg = null;
+      this._resolve(this._hass);
+    }
+    this.requestUpdate();
+    if (save)
+      this._hass
+        .callWS({ type: `frontend/set_${this.admin ? "system" : "user"}_data`, key: "husly", value: this._pref })
+        .catch((e) => this._toast(msg("Could not save the setup"), e));
+  }
+  _toast(t, e, undo) {
+    if (e) console.warn("husly:", t, e);
+    this._msg = t;
+    this._undo = undo ?? null;
+    clearTimeout(this._mt);
+    this._mt = setTimeout(
+      () => {
+        this._msg = null;
+        this._undo = null;
+      },
+      undo ? 8000 : 4000,
+    );
+  }
+
+  // Ordering works the same way on every page. Saved per list with the rest of the preferences.
+  _ord(key, l, id = (x) => x) {
+    const o = arr(this._pref?.lister?.[key]),
+      pos = (x) => {
+        const i = o.indexOf(id(x));
+        return i < 0 ? o.length : i;
+      };
+    return arr(l)
+      .map((x, i) => [x, i])
+      .sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1])
+      .map((x) => x[0]);
+  }
+  _saveList(key, ids) {
+    this._setPref({ lister: { ...this._pref?.lister, [key]: ids } });
+  }
+  _saveRooms(ids) {
+    const own = new Set(ids),
+      q = [...ids];
+    this._setPref({ rooms: this._c.rooms.map((r) => (own.has(r.name) ? q.shift() : r.name)) });
+  }
+  _ui(k, d) {
+    this._uiC ??= (() => {
+      try {
+        return JSON.parse(localStorage.getItem("husly-dashboard") ?? "{}");
+      } catch {
+        return {};
+      }
+    })();
+    return this._uiC[k] ?? d;
+  }
+  _setUi(k, v) {
+    this._ui(k);
+    this._uiC = { ...this._uiC, [k]: v };
+    try {
+      localStorage.setItem("husly-dashboard", JSON.stringify(this._uiC));
+    } catch {
+      /* only a convenience */
+    }
+    this.requestUpdate();
+  }
+  // Drag the handle or use the arrows. Rows move visually and are saved on release.
+  // Name and room override for one device. Only affects this dashboard, nothing changes in Home Assistant.
+  _editEntity(e) {
+    const o = this._pref?.overrides?.[e] ?? {};
+    this._override = { e, name: o.name ?? "", room: o.room ?? "" };
+    this.requestUpdate();
+  }
+  _saveOverride(tom) {
+    const { e, name, room } = this._override,
+      { [e]: _, ...rest } = this._pref?.overrides ?? {},
+      x = tom ? {} : { ...(name.trim() ? { name: name.trim() } : {}), ...(room ? { room } : {}) };
+    this._override = null;
+    this._setPref({ overrides: Object.keys(x).length ? { ...rest, [e]: x } : rest });
+    this._toast(tom ? msg("Using name and room from Home Assistant") : msg("Saved"));
+  }
+  overrideDialog() {
+    const o = this._override;
+    if (!o) return nothing;
+    const h = this._hass,
+      shut = () => {
+        this._override = null;
+        this.requestUpdate();
+      },
+      orig = this.st(o.e)?.attributes.friendly_name ?? o.e,
+      x = h.entities?.[o.e];
+    let a = x?.area_id,
+      d = h.devices?.[x?.device_id];
+    for (let i = 0; !a && d && i < 5; i++) {
+      a = d.area_id;
+      d = h.devices[d.parent_device_id];
+    }
+    const low = (t) => String(t).toLowerCase(),
+      A = Object.values(h.areas ?? {})
+        .filter((q) => !arr(this._c.exclude_areas).some((u) => low(u) === low(q.name)))
+        .sort((p, q) => p.name.localeCompare(q.name, locale()));
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <section class="sheet appv" role="dialog" aria-modal="true" aria-label="${msg("Change name and room")}" @click=${(k) => k.stopPropagation()}>
+        <header>
+          <span class="an"><b>${msg("Name and room")}</b><span>${orig}</span></span
+          ><button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <section class="ar">
+          <label class="fe"
+            ><span>${msg("Name here")}</span
+            ><input
+              type="text"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder=${orig}
+              .value=${o.name}
+              @input=${(k) => (this._override = { ...this._override, name: k.target.value })}
+              @keydown=${(k) => k.key === "Enter" && this._saveOverride()}
+          /></label>
+          <label class="fe"
+            ><span>${msg("Room here")}</span
+            ><select @change=${(k) => (this._override = { ...this._override, room: k.target.value })}>
+              <option value="" ?selected=${!o.room}>
+                ${a && h.areas[a] ? msg("{0}, from Home Assistant", h.areas[a].name) : msg("Same as Home Assistant")}
+              </option>
+              ${A.filter((q) => q.area_id !== a).map((q) => html`<option value=${q.area_id} ?selected=${o.room === q.area_id}>${q.name}</option>`)}
+            </select></label
+          >
+          <p class="ak">${msg("Only affects this dashboard. Leave the name empty to use the one from Home Assistant.")}</p>
+          <span class="kn2"
+            >${this._pref?.overrides?.[o.e] ? html`<button class="pill" @click=${() => this._saveOverride(true)}>${msg("Reset")}</button>` : html`<button class="pill" @click=${shut}>${msg("Cancel")}</button>`}<button
+              class="pill pri"
+              @click=${() => this._saveOverride()}
+            >
+              ${msg("Save")}
+            </button></span
+          >
+        </section>
+      </section>
+    </div>`;
+  }
+  // Temperature and humidity over time for a room, opened from Indoor climate
+  climateDialog() {
+    const r = this._climateRoom && this._c.rooms.find((q) => q.name === this._climateRoom);
+    if (!r) return nothing;
+    const shut = () => {
+        this._climateRoom = null;
+        this.requestUpdate();
+      },
+      E = [
+        [r.temperature, msg("Temperature")],
+        [r.humidity, msg("Humidity")],
+      ].filter(([e]) => this.val(e) != null);
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <section class="sheet appv broad" role="dialog" aria-modal="true" aria-label="${msg("Indoor climate, {0}", r.name)}" @click=${(k) => k.stopPropagation()}>
+        <header>
+          <span class="fi">${this.ic(r.icon ?? "mdi:home-thermometer")}</span><span class="an"><b>${r.name}</b><span>${msg("Indoor climate")}</span></span>
+          <div class="filter mini" role="group" aria-label="${msg("Period")}">
+            ${[
+              ["d", msg("24 h")],
+              ["u", msg("7 d")],
+            ].map(([k, l]) => html`<button aria-pressed=${this._range === k} @click=${() => this._setRange(k, [r.temperature, r.humidity])}>${l}</button>`)}
+          </div>
+          <button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <section class="ar">
+          ${this.climate(r)}
+          ${E.map(
+            ([e, n]) =>
+              html`<button
+                class="link"
+                @click=${() => {
+                  shut();
+                  this.info(e);
+                }}
+              >
+                ${n} ${msg("in Home Assistant")} ${this.ic("mdi:chevron-right")}
+              </button>`,
+          )}<button
+            class="pill"
+            @click=${() => {
+              shut();
+              this._go("room-" + r.name);
+            }}
+          >
+            ${this.ic(r.icon ?? "mdi:door")}${msg("Open|verb")} ${r.name}
+          </button>
+        </section>
+      </section>
+    </div>`;
+  }
+  sorter(key, items, save, extra) {
+    const D = this._dnd?.key === key ? this._dnd : null,
+      ids = items.map((x) => x.id),
+      to = (i, t) => {
+        const n = [...ids];
+        n.splice(t, 0, n.splice(i, 1)[0]);
+        save(n);
+      };
+    const down = (ev, i) => {
+      ev.preventDefault();
+      const h = ev.currentTarget,
+        R = [...h.closest(".sorter").children].map((x) => x.getBoundingClientRect()),
+        y0 = ev.clientY + window.scrollY,
+        H = R[i].height,
+        mid = R.map((x) => x.top + x.height / 2);
+      let t = i;
+      h.setPointerCapture(ev.pointerId);
+      this._dnd = { key, i, t: i, dy: 0, H };
+      const cy = ev.clientY;
+      let my = cy,
+        raf = 0;
+      const place = () => {
+        const dy = my + window.scrollY - y0,
+          c = mid[i] + dy;
+        t = mid.filter((x, k) => k !== i && x < c).length;
+        this._dnd = { key, i, t, dy, H };
+      };
+      // Only scrolls when you drag towards the edge, and keeps going while you hold still there
+      const edge = () => {
+        const v = my < 110 && my < cy - 4 ? -8 : my > window.innerHeight - 110 && my > cy + 4 ? 8 : 0;
+        if (v) {
+          window.scrollBy(0, v);
+          place();
+        }
+        raf = requestAnimationFrame(edge);
+      };
+      raf = requestAnimationFrame(edge);
+      const move = (m) => {
+        my = m.clientY;
+        place();
+      };
+      const end = (m) => {
+        cancelAnimationFrame(raf);
+        h.removeEventListener("pointermove", move);
+        h.removeEventListener("pointerup", end);
+        h.removeEventListener("pointercancel", end);
+        this._dnd = null;
+        if (m.type === "pointerup" && t !== i) to(i, t);
+      };
+      h.addEventListener("pointermove", move);
+      h.addEventListener("pointerup", end);
+      h.addEventListener("pointercancel", end);
+    };
+    const y = (k) => (!D ? 0 : k === D.i ? D.dy : k > D.i && k <= D.t ? -D.H : k < D.i && k >= D.t ? D.H : 0);
+    return html`<div class="card list sorter ${D ? "drag" : ""}">
+      ${repeat(
+        items,
+        (x) => x.id,
+        (x, i) =>
+          html`<div class="row ${D?.i === i ? "held" : ""}" style="transform:translateY(${y(i)}px)">
+            ${items.length > 1 ? html`<span class="grip" aria-hidden="true" @pointerdown=${(ev) => down(ev, i)}>${this.ic("mdi:drag-horizontal-variant")}</span>` : nothing}${this.admin && this._hass.states[x.id] ? html`<button class="grow" aria-label="${msg("Change name or room, {0}", x.name)}" @click=${() => this._editEntity(x.id)}><b>${x.name}${this.ic("mdi:pencil-outline")}</b>${x.sub ? html`<span>${x.sub}</span>` : nothing}</button>` : html`<div class="grow"><b>${x.name}</b>${x.sub ? html`<span>${x.sub}</span>` : nothing}</div>`}
+            ${items.length > 1 ? html`<div class="seg"><button aria-label="${msg("Move {0} up", x.name)}" ?disabled=${i === 0} @click=${() => to(i, i - 1)}>${this.ic("mdi:chevron-up")}</button><button aria-label="${msg("Move {0} down", x.name)}" ?disabled=${i === items.length - 1} @click=${() => to(i, i + 1)}>${this.ic("mdi:chevron-down")}</button></div>` : nothing}${extra?.(x.id) ?? nothing}
+          </div>`,
+      )}
+    </div>`;
+  }
+  sortEnt(key, l, name = (e) => this.name(e), extra) {
+    return this.sorter(
+      key,
+      this._ord(key, l).map((e) => ({ id: e, name: name(e), sub: this.areaName(e) })),
+      (n) => this._saveList(key, n),
+      extra,
+    );
+  }
+  editBtn() {
+    const ed = this._edit;
+    return html`<button class="tb" aria-pressed=${!!ed} @click=${() => (this._edit = !ed)}>
+      ${this.ic(ed ? "mdi:check" : "mdi:pencil-outline")}${ed ? msg("Done") : msg("Edit")}
+    </button>`;
+  }
+  areaName(e) {
+    const h = this._hass,
+      x = h.entities?.[e],
+      o = this._pref?.overrides?.[e]?.room;
+    if (o && h.areas?.[o]) return h.areas[o].name;
+    let a = x?.area_id,
+      d = h.devices?.[x?.device_id];
+    for (let i = 0; !a && d && i < 5; i++) {
+      a = d.area_id;
+      d = h.devices[d.parent_device_id];
+    }
+    return a ? h.areas?.[a]?.name : undefined;
+  }
+  // "Blind" in Office becomes "Office", "Blind wardrobe" in Bedroom becomes "Bedroom, wardrobe"
+  placed(e, drop) {
+    const a = this.areaName(e),
+      n = this.name(e);
+    if (!a || this._c.names?.[e]) return n;
+    const rest = n
+      .replace(drop, "")
+      .replace(new RegExp(a.replace(/[^\p{L}\p{N} ]/gu, "."), "i"), "")
+      .trim();
+    return [a, rest].filter(Boolean).join(", ");
+  }
+
+  // Labels in Home Assistant decide what is shown. The label is created if it is missing.
+  async _label(e, label, on) {
+    const ws = (m) => this._hass.callWS(m);
+    try {
+      if (on && !(await ws({ type: "config/label_registry/list" })).some((l) => l.label_id === label))
+        await ws({ type: "config/label_registry/create", name: label, icon: "mdi:view-dashboard-outline" });
+      const cur = arr((await ws({ type: "config/entity_registry/get", entity_id: e })).labels);
+      await ws({ type: "config/entity_registry/update", entity_id: e, labels: on ? [...new Set([...cur, label])] : cur.filter((l) => l !== label) });
+      this._toast(
+        on
+          ? label === this._lb("hide")
+            ? msg("{0} is hidden", this.name(e))
+            : msg("{0} was added", this.name(e))
+          : label === this._lb("hide")
+            ? msg("{0} is shown again", this.name(e))
+            : msg("{0} was removed", this.name(e)),
+      );
+    } catch (x) {
+      this._toast(msg("Could not change the label in Home Assistant"), x);
+    }
+  }
+  // husly_hide, husly_show and so on, or the names given under "labels" in the configuration
+  _lb(k) {
+    return this._base?.labels?.[k] ?? `husly_${k}`;
+  }
+  _tagged(label) {
+    const h = this._hass;
+    return Object.keys(h.entities ?? {}).filter((e) => arr(h.entities[e].labels).includes(label) && h.states[e]);
+  }
+  _sorted(r, l) {
+    const o = arr(this._pref?.roomPrefs?.[r.name]?.order),
+      pos = (e) => {
+        const i = o.indexOf(e);
+        return i < 0 ? o.length : i;
+      };
+    return arr(l)
+      .map((e, i) => [e, i])
+      .sort((x, y) => pos(x[0]) - pos(y[0]) || x[1] - y[1])
+      .map((x) => x[0]);
+  }
+  _saveIn(r, n) {
+    this._roomPref(r, { order: [...arr(this._pref?.roomPrefs?.[r.name]?.order).filter((e) => !n.includes(e)), ...n] });
+  }
+  _roomPref(r, v) {
+    const d = this._pref?.roomPrefs ?? {};
+    this._setPref({ roomPrefs: { ...d, [r.name]: { ...d[r.name], ...v } } });
+  }
+  _move(list, i, d) {
+    const l = [...list];
+    [l[i], l[i + d]] = [l[i + d], l[i]];
+    return l;
+  }
+  // Builds the rooms from areas, devices and labels. Fields in "rooms" override what is found automatically.
+  _resolve(h) {
+    let b = this._base;
+    const n = Object.keys(h.states).length,
+      R = this._reg;
+    if (!b || (!b.auto_rooms && !b.rooms.some((r) => r.areas || r.label)) || !h.areas || !h.entities) return;
+    if (R && R.a === h.areas && R.e === h.entities && R.d === h.devices && R.f === h.floors && R.n === n) return;
+    this._reg = { a: h.areas, e: h.entities, d: h.devices, f: h.floors, n };
+    const low = (x) => String(x).trim().toLowerCase(),
+      areas = Object.values(h.areas),
+      find = (x) => areas.find((a) => low(a.name) === low(x) || a.area_id === x);
+    const own = new Set(b.rooms.flatMap((r) => ["lights", "blinds", "climate"].flatMap((k) => arr(r[k])))); // already placed by hand
+    [...own].forEach((e) => arr(h.states[e]?.attributes.entity_id).forEach((m) => own.add(m)));
+    // Names and rooms set in Edit take precedence over both Home Assistant and the configuration
+    const overridesMap = this._pref?.overrides ?? {},
+      ownNames = Object.fromEntries(
+        Object.entries(overridesMap)
+          .filter(([, x]) => x.name)
+          .map(([e, x]) => [e, x.name]),
+      ),
+      move = new Map();
+    if (Object.keys(ownNames).length)
+      b = { ...b, names: { ...b.names, ...ownNames }, devices: arr(b.devices).map((d) => (ownNames[d.switch] ? { ...d, name: ownNames[d.switch] } : d)) };
+    // Devices can have sub-devices (Matter, for instance). They inherit area and labels from the main device.
+    const chain = (e) => {
+      const out = [];
+      let d = h.devices?.[h.entities[e]?.device_id];
+      while (d && !out.includes(d)) {
+        out.push(d);
+        d = h.devices[d.parent_device_id];
+      }
+      return out;
+    };
+    const root = (e) => chain(e).at(-1)?.id,
+      labels = (e) => [...arr(h.entities[e]?.labels), ...chain(e).flatMap((d) => arr(d.labels))],
+      area = (e) =>
+        (h.areas[overridesMap[e]?.room] ? overridesMap[e].room : null) ??
+        move.get(root(e)) ??
+        h.entities[e]?.area_id ??
+        chain(e).find((d) => d.area_id)?.area_id ??
+        null;
+    // Sensors and appliances move as one, since a device consists of many entities
+    for (const [e, x] of Object.entries(overridesMap)) if (x.room && h.areas[x.room] && /^(binary_)?sensor\./.test(e) && root(e)) move.set(root(e), x.room);
+    // "doors" and "cameras" in the configuration are a starting point. New devices are added on their own unless the same device is already represented.
+    // Door sensors in appliances and locks are left out, and each camera only gets one stream.
+    const discover = (d, selected, ok) => {
+      const dev = (e) => root(e) ?? e,
+        claimed = new Set(
+          Object.keys(h.states)
+            .filter((e) => e.startsWith(d) && hit(e, selected))
+            .map(dev),
+        ),
+        ut = [];
+      for (const e of Object.keys(h.states)) {
+        const x = h.entities[e],
+          a = area(e);
+        if (
+          !e.startsWith(d) ||
+          !x?.device_id ||
+          x.hidden ||
+          x.entity_category ||
+          !a ||
+          claimed.has(dev(e)) ||
+          hit(e, b.hide) ||
+          labels(e).includes(this._lb("hide")) ||
+          arr(b.exclude_areas).some((u) => low(u) === low(h.areas[a]?.name)) ||
+          !ok(e, dev(e))
+        )
+          continue;
+        claimed.add(dev(e));
+        ut.push(e);
+      }
+      return ut;
+    };
+    // Alarm, locks, garage door, electricity price and mail are found on their own when they are not configured
+    const first = (d, f) =>
+      Object.keys(h.states).find(
+        (e) => e.startsWith(d) && !h.entities[e]?.hidden && !hit(e, b.hide) && !labels(e).includes(this._lb("hide")) && f(h.states[e].attributes, e),
+      );
+    const found = {
+      alarm: b.alarm ?? first("alarm_control_panel.", () => true),
+      locks:
+        b.locks ??
+        Object.keys(h.states).filter(
+          (e) =>
+            e.startsWith("lock.") &&
+            !h.entities[e]?.hidden &&
+            !h.entities[e]?.entity_category &&
+            area(e) &&
+            !hit(e, b.hide) &&
+            !labels(e).includes(this._lb("hide")),
+        ),
+      // The heat source that can also cool, which in practice is the heat pump
+      main_climate: b.main_climate ?? first("climate.", (a) => arr(a.hvac_modes).includes("cool")),
+      garage_door: b.garage_door ?? first("cover.", (a) => a.device_class === "garage"),
+      electricity_price: b.electricity_price ?? first("sensor.", (a) => Array.isArray(a.raw_today)),
+      mail: b.mail ?? first("sensor.", (_, e) => /posten.*_next_relative$/.test(e)),
+    };
+    b = { ...b, ...Object.fromEntries(Object.entries(found).filter(([, v]) => v != null)) };
+    const others = (id) => Object.keys(h.states).filter((e) => root(e) === id);
+    b = {
+      ...b,
+      doors: [
+        ...arr(b.doors),
+        ...discover(
+          "binary_sensor.",
+          b.doors,
+          (e, id) =>
+            DOORS.includes(h.states[e].attributes.device_class) &&
+            !others(id).some(
+              (q) =>
+                /^(lock|climate|fan)\./.test(q) || arr(h.states[q].attributes.options).includes("finished") || /oven|stekeovn|fridge|freezer|kjol|frys/.test(q),
+            ),
+        ),
+      ],
+    };
+    b = { ...b, cameras: [...arr(b.cameras), ...discover("camera.", b.cameras, () => true)] };
+    const lrooms = b.rooms.map((r) => r.label).filter(Boolean),
+      by = new Map(),
+      lab = new Map(),
+      put = (m, k, e) => (m.get(k) ?? m.set(k, []).get(k)).push(e);
+    for (const e of Object.keys(h.states)) {
+      if (!/^(light|cover|climate|sensor)\./.test(e) || hit(e, b.hide) || h.entities[e]?.hidden || h.entities[e]?.entity_category || own.has(e)) continue;
+      const L = labels(e);
+      if (L.includes(this._lb("hide"))) continue;
+      const l = lrooms.find((x) => L.includes(x));
+      l ? put(lab, l, e) : put(by, area(e), e);
+    }
+    const extra = new Map(); // husly_show: shown in the room the entity belongs to
+    for (const e of Object.keys(h.entities))
+      if (h.states[e] && arr(h.entities[e].labels).includes(this._lb("show")) && !arr(h.entities[e].labels).includes(this._lb("hide"))) put(extra, area(e), e);
+    const seen = (l) => (l == null ? l : arr(l).filter((e) => !labels(e).includes(this._lb("hide"))));
+    const pick = (es) => {
+      const cls = (e) => h.states[e].attributes.device_class,
+        out = {};
+      out.lights = es.filter((e) => e.startsWith("light."));
+      out.blinds = es.filter((e) => e.startsWith("cover.") && !["garage", "gate", "door"].includes(cls(e)));
+      out.climate = es.filter((e) => e.startsWith("climate.") && e !== b.main_climate);
+      // Room sensor: a device that measures both temperature and humidity, preferably with a battery. That avoids ovens and bathroom fans.
+      const dev = new Map();
+      es.filter((e) => e.startsWith("sensor.")).forEach((e) => put(dev, root(e) ?? e, e));
+      const has = (l, c) => l.find((e) => cls(e) === c),
+        all = (d) => Object.keys(h.states).filter((e) => root(e) === d);
+      const best = [...dev]
+        .filter(([, l]) => has(l, "temperature") && has(l, "humidity"))
+        .sort((x, y) => !!has(all(y[0]), "battery") - !!has(all(x[0]), "battery"))[0]?.[1];
+      if (!best) {
+        // Fallback: a pair with the same name, for example x_temperature and x_humidity
+        const t = es.find((e) => cls(e) === "temperature" && es.some((f) => cls(f) === "humidity" && f.replace(/_[^_]+$/, "") === e.replace(/_[^_]+$/, "")));
+        if (t) {
+          out.temperature = t;
+          out.humidity = es.find((f) => cls(f) === "humidity" && f.replace(/_[^_]+$/, "") === t.replace(/_[^_]+$/, ""));
+        }
+      }
+      if (best) {
+        out.temperature = has(best, "temperature");
+        out.humidity = has(best, "humidity");
+      }
+      return out;
+    };
+    const build = (r, as) => {
+      const es = [...as.flatMap((a) => by.get(a.area_id) ?? []), ...(r.label ? (lab.get(r.label) ?? []) : [])],
+        x = pick(es),
+        live = (e) => e && h.states[e] && !DEAD.includes(h.states[e].state),
+        a0 = as.find((a) => live(a.temperature_entity_id));
+      if (a0) x.temperature = a0.temperature_entity_id;
+      const hu = as.find((a) => live(a.humidity_entity_id));
+      if (hu) x.humidity = hu.humidity_entity_id;
+      const fl = h.floors?.[as.find((a) => a.floor_id)?.floor_id],
+        m = {
+          ...x,
+          floor: fl?.name,
+          level: fl?.level,
+          ...r,
+          icon: r.icon ?? as.find((a) => a.icon)?.icon ?? ROOM_ICON.find(([t]) => t.test(r.name))?.[1] ?? "mdi:door",
+        };
+      const base = as.flatMap((a) => extra.get(a.area_id) ?? []);
+      m.areaIds = as.map((a) => a.area_id);
+      if (r.lights && (as.length || r.label)) m.lights = [...new Set([...arr(r.lights), ...x.lights])];
+      ["lights", "blinds", "climate"].forEach((k) => (m[k] = seen(m[k])));
+      m.devices = [...new Set([...arr(r.devices), ...base])].filter((e) => !["lights", "blinds", "climate"].some((k) => arr(m[k]).includes(e)));
+      m.auto = this._auto(h, b, m, root, labels, area);
+      return m;
+    };
+    const used = new Set(),
+      rooms = b.rooms.map((r) => {
+        const as = arr(r.areas ?? (b.auto_rooms ? r.name : []))
+          .map(find)
+          .filter(Boolean);
+        as.forEach((a) => used.add(a.area_id));
+        return build(r, as);
+      });
+    if (b.auto_rooms) {
+      const lvl = (a) => h.floors?.[a.floor_id]?.level ?? 0;
+      areas
+        .filter((a) => !used.has(a.area_id) && !arr(b.exclude_areas).some((u) => low(u) === low(a.name)) && !arr(a.labels).includes(this._lb("hide")))
+        .sort((x, y) => lvl(y) - lvl(x) || x.name.localeCompare(y.name, locale()))
+        .forEach((a) => {
+          const m = build({ name: a.name }, [a]);
+          if (m.lights.length || m.blinds.length || m.climate.length || m.temperature || m.devices.length || m.auto.count) rooms.push(m);
+        });
+      const lost = pick(by.get(null) ?? []);
+      if (lost.lights.length || lost.blinds.length)
+        rooms.push({ name: msg("No area"), icon: "mdi:map-marker-question-outline", lights: lost.lights, blinds: lost.blinds });
+    }
+    this._c = { ...b, rooms: this._order(this._season(rooms)) };
+    // Labels across rooms
+    const tagged = (t, d) => Object.keys(h.states).filter((e) => e.startsWith(d) && labels(e).includes(t));
+    const doors = tagged(this._lb("door"), "binary_sensor.").filter((e) => DOORS.includes(h.states[e].attributes.device_class));
+    if (doors.length) this._c.doors = [...new Set([...arr(b.doors), ...doors])];
+    const hide = Object.keys(h.entities).filter((e) => labels(e).includes(this._lb("hide")));
+    if (hide.length) this._c.hide = [...arr(b.hide), ...hide];
+    if (R) this._loadHist();
+    this.requestUpdate();
+  }
+  // Everything else in the room: locks, doors, detectors, appliances, switches, sensors and speakers. Settings and diagnostics are left out.
+  _auto(h, b, m, root, labels, area) {
+    const A = { security: [], appliances: [], sensors: [], media: [], cameras: [], name: {}, info: {} },
+      areaIds = new Set(m.areaIds),
+      G = new Map();
+    if (areaIds.size)
+      for (const e of Object.keys(h.states)) {
+        const x = h.entities[e];
+        if (!x || x.hidden || x.entity_category || hit(e, b.hide) || !areaIds.has(area(e))) continue;
+        const k = root(e) ?? e;
+        (G.get(k) ?? G.set(k, []).get(k)).push(e);
+      }
+    const cls = (e) => h.states[e].attributes.device_class,
+      own = new Set(["lights", "blinds", "climate", "devices"].flatMap((k) => arr(m[k]))),
+      hid = (e) => labels(e).includes(this._lb("hide")),
+      put = (k, e, n, i) => {
+        if (own.has(e) || hid(e)) return;
+        A[k].push(e);
+        if (n && !b.names?.[e]) A.name[e] = n;
+        if (i) A.info[e] = i;
+      };
+    const conf = arr(b.devices).filter((d) => !d.switch.startsWith("climate.") && h.states[d.switch] && areaIds.has(area(d.switch))),
+      used = new Set(),
+      seenModels = new Set(),
+      low = (x) =>
+        String(x ?? "")
+          .trim()
+          .toLowerCase();
+    for (const [k, es] of G) {
+      const dv = h.devices?.[k],
+        n = dv?.name_by_user || dv?.name,
+        d = (t) => es.filter((e) => e.startsWith(t + ".")),
+        bin = d("binary_sensor");
+      d("lock").forEach((e) => put("security", e));
+      d("cover")
+        .filter((e) => ["garage", "gate", "door"].includes(cls(e)))
+        .forEach((e) => put("security", e));
+      bin.filter((e) => HAZARD[cls(e)]).forEach((e) => put("security", e, n));
+      const prog = d("sensor").find((e) => {
+        const o = arr(h.states[e].attributes.options);
+        return o.includes("run") && o.includes("finished");
+      });
+      if (prog) {
+        const c = conf.find((q) => low(q.name) === low(n));
+        if (c) used.add(c);
+        const f = (l, t, q) => l.find((e) => t.test(`${h.entities[e]?.translation_key ?? ""} ${e}`) && (!q || cls(e) === q));
+        put("appliances", prog, n, {
+          c,
+          prog,
+          icon: c?.icon ?? appIcon(n ?? "", "mdi:washing-machine"),
+          remaining: f(d("sensor"), /remaining|tid_igjen/, "duration"),
+          progress: f(d("sensor"), /progress|fremdrift/),
+          door: bin.find((e) => cls(e) === "door"),
+        });
+        continue;
+      }
+      bin.filter((e) => DOORS.includes(cls(e)) && (hit(e, b.doors) || labels(e).includes(this._lb("door")))).forEach((e) => put("security", e));
+      d("media_player").forEach((e) => put("media", e, n && low(n) !== low(m.name) ? n : dv?.model));
+      d("camera")
+        .filter((e) => hit(e, b.cameras))
+        .forEach((e) => put("cameras", e));
+      const main = ["light", "climate", "camera", "media_player", "cover", "lock"].some((t) => d(t).length),
+        sw = d("switch").filter((e) => !conf.some((q) => q.switch === e));
+      if (!main)
+        sw.filter((e) => !/child_?lock|barnesikring|_led|indicat|do_not_disturb/.test(e)).forEach((e) =>
+          put("appliances", e, sw.length === 1 ? n : undefined, {
+            c: ((q) => q && { switch: e, power: q })(d("sensor").find((q) => cls(q) === "power")),
+            icon: h.states[e].attributes.icon ?? appIcon(n ?? e, "mdi:power-plug"),
+          }),
+        );
+      ["fan", "humidifier", "vacuum", "water_heater", "lawn_mower", "valve"].forEach((t) => d(t).forEach((e) => put("appliances", e)));
+      // One row per sensor device, with its values together
+      if (main || !dv || d("switch").length || d("fan").length) continue;
+      const S = [["temperature"], ["humidity"], ["illuminance"], MOVE, ["carbon_dioxide"], ["pm25"], ["volume"], ["enum"]]
+        .map((c) => es.find((e) => /^(binary_)?sensor\./.test(e) && c.includes(cls(e))))
+        .filter(Boolean);
+      if (es.includes(m.temperature) && !S.some((e) => [...MOVE, "illuminance", "carbon_dioxide", "pm25"].includes(cls(e)))) continue;
+      const mk = `${dv.manufacturer} ${dv.model}`,
+        kun = S.every((e) => cls(e) === "enum");
+      if (kun && dv.model && seenModels.has(mk)) continue;
+      seenModels.add(mk); // the same printer can be present through two integrations
+      if (S.length && !hid(S[0]))
+        put("sensors", S[0], n, {
+          s: S.filter((e) => !hid(e)),
+          icon: S.some((e) => MOVE.includes(cls(e)))
+            ? "mdi:motion-sensor"
+            : appIcon(n ?? "", cls(S[0]) === "temperature" ? "mdi:thermometer" : "mdi:information-outline"),
+        });
+    }
+    conf
+      .filter((c) => !used.has(c))
+      .reverse()
+      .forEach((c) => {
+        put("appliances", c.switch, c.name, { c, icon: c.icon });
+        if (A.appliances.at(-1) === c.switch) A.appliances.unshift(A.appliances.pop());
+      });
+    const rank = (e) => (e.startsWith("lock.") ? (arr(b.locks).includes(e) ? 0 : 3) : e.startsWith("cover.") ? 1 : DOORS.includes(cls(e)) ? 2 : 4);
+    A.security.sort((x, y) => rank(x) - rank(y));
+    A.count = ["security", "appliances", "sensors", "media", "cameras"].reduce((q, k) => q + A[k].length, 0);
+    return A;
+  }
+  getCardSize() {
+    return 20;
+  }
+  getGridOptions() {
+    return { columns: "full" };
+  }
+
+  // Only render when an entity we actually show has changed
+  set hass(h) {
+    const o = this._hass;
+    this._hass = h;
+    if (setLocale(h, this._base?.language)) {
+      buildTables();
+      this._reg = null;
+      this.requestUpdate();
+    }
+    this._resolve(h);
+    this._dark = this._c?.theme === "dark" || (this._c?.theme !== "light" && !!h.themes?.darkMode);
+    if (!o || Object.keys(o.states).length !== Object.keys(h.states).length || [...this._seen].some((e) => o.states[e] !== h.states[e])) this.requestUpdate();
+    if (!o) {
+      this._loadHist();
+      this._loadPref();
+    }
+    this._subWx();
+    this._subNt();
+  }
+  get hass() {
+    return this._hass;
+  }
+  // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
+  _measure() {
+    if (this._size === "s" || !this.isConnected) return;
+    const t = Math.max(0, Math.round(this.getBoundingClientRect().top + window.scrollY));
+    if (t !== this._topOffset && t < 200) {
+      this._topOffset = t;
+      this.style.setProperty("--top", t + "px");
+    }
+  }
+  updated() {
+    this._measure();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._resizeObserver = new ResizeObserver(([e]) => {
+      const w = e.contentRect.width;
+      this._size = w >= 1080 ? "l" : w >= 680 ? "m" : "s";
+    });
+    this._resizeObserver.observe(this);
+    this._clock = setInterval(() => {
+      this._subWx();
+      this.requestUpdate();
+    }, 60000);
+    this._hTimer = setInterval(() => this._loadHist(), 600000);
+    window.addEventListener("popstate", this._onHash);
+    window.addEventListener("hashchange", this._onHash);
+    this._readHash();
+    [100, 600, 2000].forEach((t) => setTimeout(() => this._measure(), t));
+    window.addEventListener("resize", (this._onSize ??= () => this._measure()));
+    if (this._hass) {
+      this._loadHist();
+      this._subWx();
+      this._subNt();
+    }
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener("resize", this._onSize);
+    this._unWx();
+    this._ntSub?.p?.then((u) => u?.()).catch(() => {});
+    this._ntSub = null;
+    this._menu = false;
+    this._resizeObserver.disconnect();
+    clearInterval(this._clock);
+    clearInterval(this._hTimer);
+    window.removeEventListener("popstate", this._onHash);
+    window.removeEventListener("hashchange", this._onHash);
+  }
+
+  // Weather: Home Assistant pushes a new forecast whenever it changes
+  get wxE() {
+    return this._c.weather ?? Object.keys(this._hass.states).find((e) => e.startsWith("weather.") && !this._hass.entities?.[e]?.hidden);
+  }
+  _subWx() {
+    const e = this._c && this.isConnected && this.wxE,
+      f = e && (this._hass.states[e]?.attributes.supported_features ?? 0),
+      C = this._hass?.connection;
+    if (!f || !C?.subscribeMessage || this._wxS?.e === e) return;
+    this._unWx();
+    const S = (this._wxS = { e, un: [] });
+    this._wx ??= {};
+    for (const [bit, type] of [
+      [2, "hourly"],
+      [1, "daily"],
+    ])
+      if (f & bit)
+        S.un.push(
+          C.subscribeMessage(
+            (m) => {
+              this._wx = { ...this._wx, [type]: arr(m.forecast) };
+              this.requestUpdate();
+            },
+            { type: "weather/subscribe_forecast", entity_id: e, forecast_type: type },
+          ).catch((x) => {
+            console.warn("husly: could not load the weather forecast", x);
+            if (this._wxS === S)
+              setTimeout(() => {
+                if (this._wxS === S) this._wxS = null;
+              }, 60000);
+          }),
+        );
+  }
+  _unWx() {
+    arr(this._wxS?.un).forEach((q) => q.then((u) => u?.()).catch(() => {}));
+    this._wxS = null;
+  }
+
+  // Navigation lives in the hash, so the back button on a phone works
+  _readHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("room-")) {
+      this._room = h.slice("room-".length);
+      this._sel = null;
+      this._range = "d";
+      return;
+    }
+    this._room = null;
+    this._sel = null;
+    const [tab, sub] = h.split("/");
+    this._tab = ["weather", "robot"].includes(tab) || TABS.some((x) => x[0] === tab) ? tab : "home";
+    this._sub = sub ?? null;
+  }
+  _go(h) {
+    this._edit = false;
+    if (h !== decodeURIComponent(location.hash.slice(1))) history.pushState(null, "", "#" + encodeURIComponent(h));
+    this._readHash();
+    window.scrollTo({ top: 0 });
+  }
+
+  // Data
+  st(e) {
+    if (!e) return;
+    this._seen.add(e);
+    return this._hass.states[e];
+  }
+  ok(e) {
+    const s = this.st(e);
+    return s && !DEAD.includes(s.state) ? s : undefined;
+  }
+  val(e) {
+    const s = this.ok(e);
+    const n = s ? parseFloat(s.state) : NaN;
+    return Number.isNaN(n) ? undefined : n;
+  }
+  name(e) {
+    return this._c.names?.[e] ?? this.st(e)?.attributes.friendly_name ?? e;
+  }
+  short(e) {
+    const n = this.name(e);
+    return this._c.names?.[e] ?? (n.replace(SUFFIX, "").trim() || n);
+  }
+  // Under "Floor heating" the room is enough: "Floor heating bathroom" becomes "Bathroom"
+  cableName(e) {
+    const o = this._pref?.overrides?.[e]?.name;
+    if (o) return o;
+    const n = this.heaterName(e)
+      .replace(/varmekab(el|ler)|gulvvarme|(under)?floor heating|heating cables?/gi, "")
+      .trim();
+    return n ? n[0].toUpperCase() + n.slice(1) : (this.areaName(e) ?? this.name(e));
+  }
+  heaterName(e) {
+    return this._c.names?.[e] ?? this._c.rooms.find((r) => arr(r.climate).includes(e))?.name ?? this.name(e);
+  }
+  byDomain(d, f = () => true, only) {
+    return Object.keys(this._hass.states).filter(
+      (e) => e.startsWith(d + ".") && !hit(e, this._c.hide) && (!only || hit(e, only)) && !this._hass.entities?.[e]?.hidden && this.ok(e) && f(this.st(e)),
+    );
+  }
+  on(list) {
+    return arr(list).filter((e) => this.ok(e)?.state === "on");
+  }
+  lights() {
+    return [...new Set(this._c.rooms.flatMap((r) => arr(r.lights)))];
+  }
+  covers() {
+    return this._c.rooms.flatMap((r) => arr(r.blinds));
+  }
+  batt(v) {
+    return v <= (this._c.battery_critical ?? 5) ? "crit" : v <= this._c.battery_threshold ? "warn" : "good";
+  }
+  lowBatteries() {
+    return this.byDomain(
+      "sensor",
+      (s) => s.attributes.device_class === "battery" && s.attributes.unit_of_measurement === "%" && parseFloat(s.state) <= this._c.battery_threshold,
+      this._c.batteries,
+    );
+  }
+  // With "doors" in the configuration those are always shown, even when a sensor is unavailable. Without it, device_class is used.
+  doors() {
+    const w = this._c.doors,
+      isDoor = (e) => DOORS.includes(this.st(e)?.attributes.device_class);
+    if (!w) return this.byDomain("binary_sensor", (s) => DOORS.includes(s.attributes.device_class));
+    return Object.keys(this._hass.states).filter(
+      (e) => e.startsWith("binary_sensor.") && !hit(e, this._c.hide) && (arr(w).includes(e) || (hit(e, w) && isDoor(e))),
+    );
+  }
+  // Smoke, water, gas and carbon monoxide. Always included, even when the detector is unavailable.
+  dangers() {
+    return Object.keys(this._hass.states).filter((e) => e.startsWith("binary_sensor.") && !hit(e, this._c.hide) && HAZARD[this.st(e)?.attributes.device_class]);
+  }
+  openings() {
+    return this.doors().filter((e) => this.ok(e)?.state === "on");
+  }
+  dead() {
+    const c = this._c,
+      ids = new Set();
+    c.rooms.forEach((r) => ["lights", "blinds", "climate", "temperature", "humidity", "lux"].forEach((k) => arr(r[k]).forEach((e) => ids.add(e))));
+    arr(c.devices).forEach((e) => {
+      ids.add(e.switch);
+      e.power && ids.add(e.power);
+    });
+    [c.electricity_price, c.power, ...arr(c.locks), c.garage_door, c.alarm, c.main_climate, ...arr(c.maintenance)].forEach((e) => e && ids.add(e));
+    return [...ids].filter((e) => !this.ok(e) && !(this.st(e)?.state === "unknown" && e.startsWith("input_")));
+  }
+  // Last 24 hours from history. Falls back to long-term statistics.
+  async _loadHist() {
+    if (!this._hass || !this._c || this._loading) return;
+    const ids = this._c.rooms.flatMap((r) => [r.temperature, r.humidity]).filter((e) => e && this._hass.states[e]);
+    if (!ids.length) return;
+    this._loading = true;
+    const out = {};
+    let failed = false;
+    try {
+      const r = await this._hass.callWS({
+        type: "history/history_during_period",
+        start_time: new Date(Date.now() - 864e5).toISOString(),
+        entity_ids: ids,
+        minimal_response: true,
+        no_attributes: true,
+      });
+      for (const [k, v] of Object.entries(r)) out[k] = v.map((p) => [(p.lu ?? p.lc) * 1000, parseFloat(p.s)]).filter((p) => !Number.isNaN(p[1]));
+    } catch (e) {
+      failed = true;
+      console.warn("husly: could not load history", e);
+    }
+    const thin = ids.filter((e) => (out[e]?.length ?? 0) < 2);
+    if (thin.length)
+      try {
+        for (const [k, v] of Object.entries(await this._stats(thin, 1))) if (v.length > (out[k]?.length ?? 0)) out[k] = v;
+      } catch (e) {
+        console.warn("husly: could not load statistics", e);
+      }
+    ids.forEach((e) => (out[e] ??= []));
+    this._hist = out;
+    this._histErr = failed;
+    this._loading = false;
+  }
+  async _stats(ids, days) {
+    const r = await this._hass.callWS({
+      type: "recorder/statistics_during_period",
+      start_time: new Date(Date.now() - days * 864e5).toISOString(),
+      statistic_ids: ids,
+      period: "hour",
+      types: ["mean"],
+    });
+    return Object.fromEntries(
+      Object.entries(r).map(([k, v]) => [k, v.filter((p) => p.mean != null).map((p) => [typeof p.start === "number" ? p.start : Date.parse(p.start), p.mean])]),
+    );
+  }
+  async _setRange(d, ids) {
+    this._range = d;
+    this._sel = null;
+    const miss = ids.filter((e) => e && !this._week[e]);
+    if (d !== "u" || !miss.length) return;
+    let r = {};
+    try {
+      r = await this._stats(miss, 7);
+    } catch (e) {
+      console.warn("husly: could not load statistics", e);
+    }
+    this._week = { ...this._week, ...Object.fromEntries(miss.map((e) => [e, r[e] ?? []])) };
+  }
+  // Temperature and humidity in one chart: one axis on each side, humidity is dashed
+  climate(r) {
+    const wk = this._range === "u",
+      span = (wk ? 7 : 1) * 864e5,
+      t1 = Date.now(),
+      t0 = t1 - span,
+      key0 = "climate-" + r.name,
+      N = 4;
+    const S = [
+      [r.temperature, msg("Temperature"), "°", "tmp"],
+      [r.humidity, msg("Humidity"), percent(), "hum"],
+    ]
+      .filter(([e]) => this.val(e) != null)
+      .map(([e, title, unit, cls]) => {
+        const src = wk ? this._week[e] : this._hist[e],
+          cur = this.val(e),
+          d = (src ?? []).map(([t, y]) => [Math.max(t, t0), y]);
+        if (d.length) d.push([t1, cur]);
+        if (d.length < 2) return { e, title, unit, cls, cur, d, load: !src && !this._histErr };
+        const ys = d.map((p) => p[1]),
+          lo = Math.min(...ys),
+          hi = Math.max(...ys),
+          step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25].find((q) => Math.floor(lo / q + 1e-9) * q + N * q >= hi - 1e-9) ?? 50,
+          a = Math.floor(lo / step + 1e-9) * step;
+        return { e, title, unit, cls, cur, d, lo, hi, ch: ys.at(-1) - ys[0], step, a, Y: (y) => 100 - ((y - a) / (N * step)) * 100 };
+      });
+    if (!S.length) return nothing;
+    const ok = S.filter((x) => x.Y),
+      X = (t) => ((t - t0) / span) * 100;
+    const at = this._sel?.k === key0 ? this._sel.t : null,
+      near = (d) => d.reduce((b, p) => (Math.abs(p[0] - at) < Math.abs(b[0] - at) ? p : b)),
+      f = (t) => new Date(t).toLocaleString(locale(), wk ? { weekday: "short", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+    const pick = (ev) => {
+      const b = ev.currentTarget.getBoundingClientRect();
+      this._sel = { k: key0, t: t0 + Math.min(1, Math.max(0, (ev.clientX - b.left) / b.width)) * span };
+    };
+    const key = (ev) => {
+      const m = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (m) {
+        ev.preventDefault();
+        this._sel = { k: key0, t: Math.min(t1, Math.max(t0, (at ?? t1) + (m * span) / 24)) };
+      }
+    };
+    const marks = [];
+    const m0 = new Date(t0);
+    m0.setMinutes(0, 0, 0);
+    if (wk) m0.setHours(0);
+    for (let m = m0; m.getTime() <= t1; wk ? m.setDate(m.getDate() + 1) : m.setHours(m.getHours() + 1))
+      if (m.getTime() >= t0 && (wk || m.getHours() % 6 === 0))
+        marks.push([m.getTime(), wk ? m.toLocaleDateString(locale(), { weekday: "short" }).replace(".", "") : tickHour(m.getHours())]);
+    const now = (x) => (at != null && x.Y ? near(x.d)[1] : x.cur);
+    return html`<section class="card chart">
+      <div class="leg">
+        ${S.map(
+          (x) =>
+            html`<button class=${x.cls} @click=${() => this.info(x.e)}>
+              <span><i></i>${x.title}</span><b>${num(now(x))}${x.unit}</b>
+            </button>`,
+        )}<em aria-live="polite">${at == null ? msg("Now") : f(at)}</em>
+      </div>
+      ${
+        !ok.length
+          ? html`<p class="wait">${S.some((x) => x.load) ? msg("Loading history") : msg("No history stored for this period.")}</p>`
+          : html` <div class="plot ${ok.length > 1 ? "two" : ""}">
+                <div class="grid">
+                  ${Array.from({ length: N + 1 }, (_, i) => html`<span style="bottom:${(i / N) * 100}%">${ok.map((x, k) => html`<em class="${x.cls} ${k ? "right" : ""}">${num(x.a + i * x.step, x.step < 1 ? 1 : 0)}</em>`)}</span>`)}
+                </div>
+                <div
+                  class="line"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="${msg("Trend in {0}", r.name)}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow=${Math.round(at == null ? 100 : X(at))}
+                  aria-valuetext="${at == null ? msg("Now") : f(at)}: ${ok.map((x) => `${x.title} ${num(now(x))}${x.unit}`).join(", ")}"
+                  @keydown=${key}
+                  @pointerdown=${pick}
+                  @pointermove=${(ev) => (ev.buttons || ev.pointerType === "mouse") && pick(ev)}
+                >
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    ${ok.map((x) => {
+                      const n = Math.ceil(x.d.length / 200);
+                      return svg`<polyline class=${x.cls} points=${x.d
+                        .filter((_, i) => i % n === 0 || i === x.d.length - 1)
+                        .map(([t, y]) => `${X(t).toFixed(2)},${x.Y(y).toFixed(2)}`)
+                        .join(" ")} />`;
+                    })}
+                  </svg>
+                  ${
+                    at == null
+                      ? nothing
+                      : html`<i class="cur" style="left:${X(at)}%"></i>${ok.map((x) => {
+                            const q = near(x.d);
+                            return html`<i class="pt ${x.cls}" style="left:${X(q[0])}%;top:${x.Y(q[1])}%"></i>`;
+                          })}`
+                  }
+                </div>
+              </div>
+              <div class="marks ${ok.length > 1 ? "two" : ""}">${marks.map(([t, l]) => html`<span style="left:${X(t)}%">${l}</span>`)}</div>
+              <table>
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">${msg("Lowest")}</th>
+                    <th scope="col">${msg("Highest")}</th>
+                    <th scope="col">${msg("Change|noun")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ok.map(
+                    (x) =>
+                      html`<tr>
+                        <th scope="row">${x.title}</th>
+                        <td>${num(x.lo)}${x.unit}</td>
+                        <td>${num(x.hi)}${x.unit}</td>
+                        <td>${x.ch > 0 ? "+" : ""}${num(x.ch)}${x.unit}</td>
+                      </tr>`,
+                  )}
+                </tbody>
+              </table>`
+      }
+    </section>`;
+  }
+
+  // Actions
+  call(d, s, data, entity) {
+    window.dispatchEvent(new CustomEvent("haptic", { detail: "light" }));
+    return this._hass.callService(d, s, data, entity ? { entity_id: entity } : undefined);
+  }
+  info(e) {
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e }, bubbles: true, composed: true }));
+  }
+  ask(text, label, run) {
+    this._ask = { text, label, run };
+  }
+  toggleLights(list) {
+    const l = list.filter((e) => this.ok(e));
+    l.length && this.call("light", this.on(l).length ? "turn_off" : "turn_on", {}, l);
+  }
+  setTemp(e, dir) {
+    const s = this.ok(e),
+      a = s.attributes,
+      step = a.target_temp_step || 0.5;
+    const v = Math.min(a.max_temp ?? 30, Math.max(a.min_temp ?? 7, (this._temp[e] ?? a.temperature ?? 20) + dir * step));
+    this._temp = { ...this._temp, [e]: v };
+    clearTimeout(this._timers[e]);
+    this._timers[e] = setTimeout(async () => {
+      try {
+        await this.call("climate", "set_temperature", { temperature: v }, e);
+      } finally {
+        setTimeout(() => {
+          const { [e]: _, ...r } = this._temp;
+          this._temp = r;
+        }, 1500);
+      }
+    }, 700);
+  }
+
+  _setNum(e, el) {
+    const a = this.st(e).attributes,
+      v = parseFloat(el.value.replace(/\s/g, "").replace(",", "."));
+    if (!Number.isNaN(v)) this.call("input_number", "set_value", { value: Math.min(a.max ?? Infinity, Math.max(a.min ?? -Infinity, v)) }, e);
+    else this.requestUpdate();
+  }
+
+  // The light tile is the dimmer: drag sideways
+  _down(ev, e) {
+    if (!ev.target.closest(".ico") && this._dimmable(this.st(e))) this._pull(ev, e, pct(this.st(e)), (v) => this._bright(e, v));
+  }
+  _downRoom(ev, name, ls, start) {
+    // dims the lights that are on, or all of them if the room is dark
+    if (ev.target.closest(".tog")) return;
+    this._pull(ev, name, start, (v) => {
+      const on = this.on(ls),
+        t = (on.length ? on : ls).filter((e) => this._dimmable(this.st(e)));
+      if (t.length) v < 1 ? this.call("light", "turn_off", {}, ls) : this.call("light", "turn_on", { brightness_pct: v }, t);
+    });
+  }
+  _pull(ev, e, start, done) {
+    const el = ev.currentTarget,
+      x0 = ev.clientX,
+      w = el.offsetWidth;
+    let moved = false,
+      v = start;
+    const move = (m) => {
+      if (!moved && Math.abs(m.clientX - x0) < 8) return;
+      if (!moved) {
+        moved = true;
+        el.setPointerCapture(ev.pointerId);
+        this._noClick = Date.now();
+      }
+      v = Math.round(Math.min(100, Math.max(0, start + ((m.clientX - x0) / w) * 100)));
+      this._dragLight = { e, v };
+    };
+    const end = (m) => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", end);
+      el.removeEventListener("pointercancel", end);
+      if (moved && m.type === "pointerup") {
+        done(v);
+        this._noClick = Date.now();
+        setTimeout(() => (this._dragLight = null), 900);
+      } else this._dragLight = null;
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  }
+  _bright(e, v) {
+    v < 1 ? this.call("light", "turn_off", {}, e) : this.call("light", "turn_on", { brightness_pct: v }, e);
+  }
+  _dimmable(s) {
+    return !!s && (s.attributes.supported_color_modes ?? ["brightness"]).some((m) => m !== "onoff");
+  }
+
+  // Building blocks
+  ic(n) {
+    return html`<ha-icon .icon=${n}></ha-icon>`;
+  }
+  head(t, extra, icon = HEAD_ICON[t]) {
+    return html`<div class="head">
+      <h2>${icon ? this.ic(icon) : nothing}${t}</h2>
+      ${extra ?? nothing}
+    </div>`;
+  }
+  empty(t) {
+    return html`<p class="empty">${t}</p>`;
+  }
+
+  light(e) {
+    const s = this.st(e),
+      v = this._dragLight?.e === e ? this._dragLight.v : pct(s),
+      on = v > 0,
+      dim = this._dimmable(s);
+    return html`<div
+      class="light ${on ? "on" : ""} ${this._dragLight?.e === e ? "drag" : ""}"
+      style="--v:${v}%"
+      @pointerdown=${(ev) => this._down(ev, e)}
+      role=${dim ? "slider" : nothing}
+      tabindex=${dim ? 0 : nothing}
+      aria-label=${this.name(e)}
+      aria-valuenow=${dim ? v : nothing}
+      aria-valuemin=${dim ? 0 : nothing}
+      aria-valuemax=${dim ? 100 : nothing}
+      @keydown=${(k) => {
+        if (k.target !== k.currentTarget || !dim) return;
+        const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[k.key];
+        if (d) {
+          k.preventDefault();
+          this._bright(e, Math.min(100, Math.max(0, v + d)));
+        }
+      }}
+    >
+      <button class="ico" aria-label="${msg("Turn {0} {1}", on ? msg("off") : msg("on"), this.name(e))}" @click=${() => this.call("light", "toggle", {}, e)}>
+        ${this.ic(s.attributes.icon ?? (on ? "mdi:lightbulb-on" : "mdi:lightbulb-off-outline"))}
+      </button>
+      <button class="txt" @click=${() => Date.now() - (this._noClick ?? 0) > 300 && this.info(e)}>
+        <b>${this.name(e)}</b><span>${on ? (dim ? v + percent() : msg("On")) : msg("Off")}</span>
+      </button>
+    </div>`;
+  }
+  // One tap opens partly, three taps in a row open fully
+  _openAll(l) {
+    const t = Date.now(),
+      part = this._c.blind_partial ?? 75;
+    this._taps = t - (this._tapT ?? 0) < 900 ? this._taps + 1 : 1;
+    this._tapT = t;
+    const pos = this._taps === 1 ? part : this._taps === 3 ? 100 : null;
+    if (pos == null) return;
+    if (pos === 100) this._taps = 0;
+    const can = l.filter((e) => (this.st(e).attributes.supported_features ?? 0) & 4),
+      not = l.filter((e) => !can.includes(e));
+    if (can.length) this.call("cover", "set_cover_position", { position: pos }, can);
+    if (not.length) this.call("cover", "open_cover", {}, not);
+    this._toast(pos === 100 ? msg("Opening the blinds fully") : msg("Opening the blinds to {0}%", pos));
+  }
+  cover(e, label) {
+    const s = this.st(e),
+      p = s.attributes.current_position,
+      kan = this._size !== "l" && !!((s.attributes.supported_features ?? 0) & 4),
+      k = "g" + e;
+    return html`<div class="row">
+        <button class="ri ${s.state === "open" ? "act" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(s.state === "closed" ? "mdi:roller-shade-closed" : "mdi:roller-shade")}</button
+        ><button class="grow" aria-expanded=${kan ? this._expanded === k : nothing} @click=${() => (kan ? this._toggleExpanded(k) : this.info(e))}>
+          <b>${label ?? this.name(e)}</b
+          ><span>${s.state === "open" && p != null && p < 100 ? msg("{0}% open", p) : (COVER[s.state] ?? s.state)}${kan ? this._chevron(k) : nothing}</span>
+        </button>
+        <div class="seg">
+          ${[
+            ["open_cover", "mdi:chevron-up", msg("Open|verb")],
+            ["stop_cover", "mdi:stop", msg("Stop")],
+            ["close_cover", "mdi:chevron-down", msg("Close")],
+          ].map(([a, i, l]) => html`<button aria-label="${l} ${this.name(e)}" @click=${() => this.call("cover", a, {}, e)}>${this.ic(i)}</button>`)}
+        </div>
+      </div>
+      ${
+        kan && this._expanded === k
+          ? html`<div class="expanded">
+              ${this._blindWindow(e, label ?? this.name(e))}
+              <p class="src">${msg("Drag the blind to set its height.")}</p>
+              <button class="link" @click=${() => this.info(e)}>${msg("More settings")} ${this.ic("mdi:chevron-right")}</button>
+            </div>`
+          : nothing
+      }`;
+  }
+  // Large screen: blinds as windows, where the fabric shows how far down they are
+  _dragCover(ev, e, start, kan) {
+    if (ev.button) return;
+    const el = ev.currentTarget,
+      H = el.getBoundingClientRect().height,
+      y0 = ev.clientY;
+    let moved = false,
+      v = start;
+    el.setPointerCapture(ev.pointerId);
+    const mv = (m) => {
+      const d = m.clientY - y0;
+      if (!kan || (!moved && Math.abs(d) < 5)) return;
+      moved = true;
+      v = Math.max(0, Math.min(100, Math.round((start - (d / H) * 100) / 5) * 5));
+      this._coverDrag = { e, p: v };
+    };
+    const end = (m) => {
+      ["pointermove", "pointerup", "pointercancel"].forEach((t, i) => el.removeEventListener(t, i ? end : mv));
+      if (!moved) {
+        if (m.type === "pointerup") this.info(e);
+        return;
+      }
+      if (m.type === "pointerup" && v !== start) {
+        this.call("cover", "set_cover_position", { position: v }, e);
+        setTimeout(() => (this._coverDrag = null), 1200);
+      } else this._coverDrag = null;
+    };
+    el.addEventListener("pointermove", mv);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  }
+  _blindWindow(e, n) {
+    const s = this.st(e),
+      p = s.attributes.current_position ?? (s.state === "closed" ? 0 : 100),
+      q = this._coverDrag?.e === e ? this._coverDrag.p : p,
+      kan = !!((s.attributes.supported_features ?? 0) & 4);
+    return html`<div
+      class="vin ${this._coverDrag?.e === e ? "drag" : ""}"
+      role="slider"
+      tabindex="0"
+      aria-label="${msg("{0}, position", n)}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow=${q}
+      aria-valuetext="${msg("{0} percent open", q)}"
+      @pointerdown=${(ev) => this._dragCover(ev, e, p, kan)}
+      @keydown=${(k) => {
+        const d = { ArrowUp: 10, ArrowDown: -10 }[k.key];
+        if (k.key === "Enter") this.info(e);
+        else if (d && kan) {
+          k.preventDefault();
+          this.call("cover", "set_cover_position", { position: Math.max(0, Math.min(100, p + d)) }, e);
+        }
+      }}
+    >
+      <i style="height:${100 - q}%">${kan ? html`<u>${this.ic("mdi:unfold-more-horizontal")}</u>` : nothing}</i>
+    </div>`;
+  }
+  blindTile(e, n) {
+    const s = this.st(e),
+      p = s.attributes.current_position ?? (s.state === "closed" ? 0 : 100),
+      q = this._coverDrag?.e === e ? this._coverDrag.p : p;
+    return html`<div class="card gf">
+      ${this._blindWindow(e, n)}
+      <div class="gn">
+        <b>${n}</b><span>${q !== p ? msg("To {0}%", q) : s.state === "open" && p < 100 ? msg("{0}% open", p) : (COVER[s.state] ?? s.state)}</span>
+      </div>
+      <div class="seg">
+        ${[
+          ["open_cover", "mdi:chevron-up", msg("Open|verb")],
+          ["stop_cover", "mdi:stop", msg("Stop")],
+          ["close_cover", "mdi:chevron-down", msg("Close")],
+        ].map(([a, i, l]) => html`<button aria-label="${l} ${n}" @click=${() => this.call("cover", a, {}, e)}>${this.ic(i)}</button>`)}
+      </div>
+    </div>`;
+  }
+  blinds(outdoor, indoor, name) {
+    const c = this._c,
+      progress = c.blind_partial ?? 75;
+    return html`<div class="gx">
+      ${
+        indoor.length
+          ? html`<section style="flex:${indoor.length} 1 ${Math.min(indoor.length, 4) * 212}px">
+              ${this.head(
+                msg("Blinds"),
+                html`<div class="tools">
+                  <button
+                    class="pill"
+                    aria-label="${msg("Open all blinds to {0} percent. Tap three times to open fully.", progress)}"
+                    @click=${() => this._openAll(indoor)}
+                  >
+                    ${this.ic("mdi:chevron-double-up")}${msg("Open all")}</button
+                  ><button
+                    class="pill"
+                    aria-label="${msg("Close all blinds")}"
+                    @click=${() => {
+                      this._taps = 0;
+                      this.call("cover", "close_cover", {}, indoor);
+                      this._toast(msg("Closing the blinds"));
+                    }}
+                  >
+                    ${this.ic("mdi:chevron-double-down")}${msg("Close all")}
+                  </button>
+                </div>`,
+              )}
+              <div class="gg">${indoor.map((e) => this.blindTile(e, name(e)))}</div>
+              <p class="src">${msg("Drag a blind to set its height. “Open all” opens to {0}% with one tap, and fully with three.", progress)}</p>
+            </section>`
+          : nothing
+      }${
+        outdoor.length
+          ? html`<section style="flex:${outdoor.length} 1 ${Math.min(outdoor.length, 4) * 212}px;max-width:${outdoor.length * 360}px">
+              ${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}
+              <div class="gg">${outdoor.map((e) => this.blindTile(e, this.name(e)))}</div>
+            </section>`
+          : nothing
+      }
+    </div>`;
+  }
+  // Large screen: last 24 hours for each heat source. Temperature and target come from the climate entity, usage from its power sensor.
+  // The current day is stored under the entity, older days under "entity|days back"
+  _heatKey(e) {
+    return this._heatDay ? `${e}|${this._heatDay}` : e;
+  }
+  async _loadHeat(ids) {
+    const D = this._heatDay ?? 0,
+      nr = (e) => (D ? `${e}|${D}` : e),
+      nu = Date.now() - D * 864e5;
+    this._heatLoadedAt ??= {};
+    ids = ids.filter((e) => Date.now() - (this._heatLoadedAt[nr(e)] ?? 0) > 3e5);
+    if (this._heatLoading || !ids.length) return;
+    this._heatLoading = true;
+    ids.forEach((e) => (this._heatLoadedAt[nr(e)] = Date.now()));
+    await null;
+    const W = ids.map((e) => this._watt(e)).filter(Boolean),
+      start = nu - 864e5,
+      out = {},
+      tk = (x) => (typeof x === "number" ? (x < 1e11 ? x * 1000 : x) : +new Date(x));
+    const [h, w] = await Promise.all([
+      this._hass
+        .callWS({
+          type: "history/history_during_period",
+          start_time: new Date(start).toISOString(),
+          end_time: new Date(nu).toISOString(),
+          entity_ids: ids,
+          minimal_response: false,
+          no_attributes: false,
+          significant_changes_only: false,
+        })
+        .catch((x) => (console.warn("husly: could not load climate history", x), {})),
+      W.length
+        ? this._hass
+            .callWS({
+              type: "recorder/statistics_during_period",
+              start_time: new Date(start).toISOString(),
+              end_time: new Date(nu).toISOString(),
+              statistic_ids: W,
+              period: "hour",
+              types: ["mean"],
+            })
+            .catch(() => ({}))
+        : {},
+    ]);
+    for (const e of ids) {
+      const R = arr(h?.[e]).map((x) => ({ t: Math.max(start, tk(x.lu ?? x.lc ?? x.last_updated)), a: x.a ?? x.attributes ?? {} })),
+        B = new Map(),
+        active = [];
+      R.forEach((x) => {
+        const c = Number(x.a.current_temperature);
+        if (x.a.current_temperature == null || Number.isNaN(c)) return;
+        const k = Math.floor((x.t - start) / 6e5),
+          o = B.get(k) ?? [0, 0];
+        B.set(k, [o[0] + c, o[1] + 1]);
+      });
+      R.forEach((x, i) => {
+        const g = x.a.hvac_action;
+        if (!["heating", "cooling", "preheating"].includes(g)) return;
+        const to = R[i + 1]?.t ?? nu,
+          f = active.at(-1);
+        if (f && f.g === g && x.t - f.b < 1000) f.b = to;
+        else active.push({ a: x.t, b: to, g });
+      });
+      const w1 = arr(w?.[this._watt(e)])
+        .filter((x) => x.mean != null)
+        .map((x) => [tk(x.start), x.mean]);
+      out[nr(e)] = {
+        start,
+        end: nu,
+        temp: [...B].sort((x, y) => x[0] - y[0]).map(([k, [q, n]]) => [start + (k + 0.5) * 6e5, q / n]),
+        target: R.filter((x) => x.a.temperature != null)
+          .map((x) => [x.t, Number(x.a.temperature)])
+          .filter((x, i, l) => !i || l[i - 1][1] !== x[1]),
+        active,
+        watt: w1,
+        kwh: w1.length ? w1.reduce((q, x) => q + x[1], 0) / 1000 : null,
+      };
+    }
+    this._heatHistory = { ...this._heatHistory, ...out };
+    this._heatLoading = false;
+    this.requestUpdate();
+  }
+  _watt(e) {
+    return arr(this._c.devices).find((d) => d.switch === e)?.power;
+  }
+  heatChart(e, x) {
+    if (!x) return html`<div class="wait">${msg("Loading history.")}</div>`;
+    if (x.temp.length < 2) return html`<div class="wait">${msg("No history stored for this day.")}</div>`;
+    const V = [...x.temp.map((p) => p[1]), ...x.target.map((p) => p[1])];
+    let lo = Math.floor(Math.min(...V)),
+      hi = Math.ceil(Math.max(...V));
+    if (hi - lo < 2) {
+      hi++;
+      lo = hi - lo < 2 ? lo - 1 : lo;
+    }
+    const X = (t) => ((t - x.start) / (x.end - x.start)) * 100,
+      Y = (v) => 100 - ((v - lo) / (hi - lo)) * 100,
+      mw = Math.max(...x.watt.map((p) => p[1]), 1),
+      T = [];
+    for (let i = 0; i < x.target.length; i++) {
+      const [t, v] = x.target[i];
+      T.push(`${X(t).toFixed(2)},${Y(v).toFixed(1)}`, `${X(x.target[i + 1]?.[0] ?? x.end).toFixed(2)},${Y(v).toFixed(1)}`);
+    }
+    const M = [];
+    const d = new Date(x.start);
+    d.setMinutes(0, 0, 0);
+    for (let i = 0; i < 26; i++) {
+      d.setHours(d.getHours() + 1);
+      if (d.getHours() % 6 === 0 && +d < x.end) M.push([X(+d), tickHour(d.getHours())]);
+    }
+    // The same time is marked in every chart, so they can be compared
+    const f = this._heatCursor,
+      reading =
+        f == null
+          ? null
+          : (() => {
+              const t = x.start + f * (x.end - x.start),
+                n = x.temp.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a)),
+                m = x.target.filter((q) => q[0] <= t).at(-1),
+                w = x.watt.find((q) => t >= q[0] && t < q[0] + 36e5),
+                k = new Date(t);
+              return {
+                n: Math.abs(n[0] - t) < 36e5 ? n : null,
+                m,
+                w,
+                running: !x.watt.length && x.active.some((q) => t >= q.a && t <= q.b),
+                kl: `${formatTime(k.getHours(), k.getMinutes())}`,
+              };
+            })();
+    const move = (ev) => {
+        const b = ev.currentTarget.getBoundingClientRect();
+        this._heatCursor = Math.min(1, Math.max(0, (ev.clientX - b.left) / b.width));
+        this.requestUpdate();
+      },
+      release = () => {
+        this._heatCursor = null;
+        this.requestUpdate();
+      };
+    const onKey = (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (d) {
+        ev.preventDefault();
+        this._heatCursor = Math.min(1, Math.max(0, (this._heatCursor ?? 1) + d / 96));
+        this.requestUpdate();
+      } else if (ev.key === "Escape") release();
+    };
+    const text =
+      reading &&
+      [
+        msg("{0}", reading.kl),
+        reading.n && `${num(reading.n[1])}°`,
+        reading.m && msg("target {0}°", num(reading.m[1], reading.m[1] % 1 ? 1 : 0)),
+        reading.w && `${num(reading.w[1], 0)} W`,
+        reading.running && msg("running"),
+      ].filter(Boolean);
+    return html`<div class="kg">
+      <div class="ky"><em>${hi}°</em><em>${lo}°</em></div>
+      <div
+        class="kp"
+        role="slider"
+        tabindex="0"
+        aria-label="${msg("Temperature over time")}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow=${Math.round((f ?? 1) * 100)}
+        aria-valuetext=${text ? text.join(", ") : msg("Use the arrow keys to read values")}
+        @pointerdown=${move}
+        @pointermove=${move}
+        @pointerleave=${(ev) => ev.pointerType === "mouse" && release()}
+        @pointercancel=${release}
+        @blur=${release}
+        @keydown=${onKey}
+      >
+        ${x.watt.length ? x.watt.map(([t, w]) => html`<i style="left:${Math.max(0, X(t))}%;width:${Math.max(0.5, (36e5 / 864e5) * 100 - 0.6)}%;height:${(w / mw) * 45}%"></i>`) : x.active.map((q) => html`<s class=${q.g} style="left:${X(q.a)}%;width:${Math.max(0.3, X(q.b) - X(q.a))}%"></s>`)}<svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polygon
+            class="ar"
+            points="${X(x.temp[0][0]).toFixed(2)},100 ${x.temp.map((p) => `${X(p[0]).toFixed(2)},${Y(p[1]).toFixed(1)}`).join(" ")} ${X(x.temp.at(-1)[0]).toFixed(2)},100"
+          />
+          <polyline class="ml" points=${T.join(" ")} />
+          <polyline class="tp" points=${x.temp.map((p) => `${X(p[0]).toFixed(2)},${Y(p[1]).toFixed(1)}`).join(" ")} /></svg
+        >${reading ? html`<b class="kv1" style="left:${f * 100}%"></b>${reading.n ? html`<b class="kpt" style="left:${f * 100}%;top:${Y(reading.n[1])}%"></b>` : nothing}` : nothing}
+      </div>
+      <div class="kx">
+        ${reading ? html`<p style="left:${f * 100}%;transform:translateX(${-f * 100}%)">${text.map((q, i) => html`<span class=${i === 1 && reading.n ? "t" : ""}>${q}</span>`)}</p>` : M.map(([l, t]) => html`<span style="left:${l}%">${t}</span>`)}
+      </div>
+    </div>`;
+  }
+  heatLegend() {
+    const D = this._heatDay ?? 0,
+      step = (n) => () => {
+        this._heatDay = Math.min(9, Math.max(0, D + n));
+        this._heatCursor = null;
+        this.requestUpdate();
+      },
+      dt = new Date(Date.now() - D * 864e5);
+    const per = D
+      ? msg(
+          "24 hours to {0} {1}",
+          dt
+            .toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" })
+            .replace(/\./g, "")
+            .replace(/^(\S+) (\d+)/, "$1 $2."),
+          formatHour(dt.getHours()),
+        )
+      : msg("Last 24 hours");
+    return html`<div class="kl">
+      <span class="tp"><i></i>${msg("Temperature")}</span><span class="ml"><i></i>${msg("Target")}</span
+      ><span class="wt2"><i></i>${msg("Power or running")}</span>
+      <div class="kd">
+        <button aria-label="${msg("Previous day")}" ?disabled=${D >= 9} @click=${step(1)}>${this.ic("mdi:chevron-left")}</button
+        ><em aria-live="polite">${per}</em
+        ><button aria-label="${msg("Next 24 hours")}" ?disabled=${!D} @click=${step(-1)}>${this.ic("mdi:chevron-right")}</button>
+      </div>
+    </div>`;
+  }
+  // The numbers below the buttons: current temperature, plus usage, runtime and outdoor temperature when available
+  _heatFacts(e) {
+    const x = this._heatHistory?.[this._heatKey(e)],
+      main = e === this._c.main_climate,
+      outdoor = main ? this.val(this._c.outdoor_temperature) : null,
+      price = this.val(this._c.electricity_price) != null ? this.priceNow()?.v : null,
+      d = this._heatDay ? msg("This day") : msg("Last 24 h");
+    const runtime = x && !x.watt.length ? x.active.reduce((q, y) => q + y.b - y.a, 0) / 6e4 : 0,
+      T = main || this._size !== "l" ? arr(x?.temp).map((p) => p[1]) : [];
+    return [
+      outdoor != null && [msg("Outside"), `${num(outdoor, 0)}°`],
+      T.length > 1 && [msg("Low and high"), `${num(Math.min(...T))}° / ${num(Math.max(...T))}°`],
+      runtime >= 1 && [msg("Runtime"), runtime >= 60 ? msg("{0} hours", num(runtime / 60, 1)) : msg("{0} min", num(runtime, 0))],
+      x?.kwh != null && [d, `${num(x.kwh, 1)} kWh`],
+      x?.kwh != null && price != null && !this._heatDay && [msg("Approx."), msg("{0} {cur}", num(x.kwh * price, x.kwh * price < 10 ? 2 : 0))],
+    ].filter(Boolean);
+  }
+  _heatNumbers(e, F) {
+    const t = this.st(e)?.attributes.current_temperature;
+    return html`<div class="kn"><strong>${t == null ? "–" : num(t) + "°"}</strong>${F.map(([n, v]) => html`<div><b>${v}</b><span>${n}</span></div>`)}</div>`;
+  }
+  // Phone: tapping a heater or a blind opens its details right below
+  _toggleExpanded(k) {
+    this._expanded = this._expanded === k ? null : k;
+    this._heatCursor = null;
+    this.requestUpdate();
+  }
+  _heatExpanded(e) {
+    if (this._size === "l" || this._expanded !== "v" + e) return nothing;
+    this._loadHeat([e]);
+    return html`<div class="expanded">
+      <div class="kn">${this._heatFacts(e).map(([n, v]) => html`<div><b>${v}</b><span>${n}</span></div>`)}</div>
+      ${this.heatChart(e, this._heatHistory?.[this._heatKey(e)])}${this.heatLegend()}<button class="link" @click=${() => this.info(e)}>
+        ${msg("More settings")} ${this.ic("mdi:chevron-right")}
+      </button>
+    </div>`;
+  }
+  _chevron(k) {
+    return this._size === "l" ? nothing : html`<i class="pil ${this._expanded === k ? "flipped" : ""}">${this.ic("mdi:chevron-down")}</i>`;
+  }
+  heatCard(e, name, type) {
+    const s = this.ok(e);
+    if (!s) return nothing;
+    const a = s.attributes,
+      off = s.state === "off",
+      main = e === this._c.main_climate,
+      act = { heating: msg("Heating|action"), preheating: msg("Heating|action"), cooling: msg("Cooling"), defrosting: msg("Defrosting") }[a.hvac_action],
+      x = this._heatHistory?.[this._heatKey(e)],
+      w = this.val(this._watt(e)),
+      t = this._temp[e] ?? a.temperature;
+    const F = this._heatFacts(e);
+    const V = {
+        Auto: msg("Auto"),
+        Low: msg("Low"),
+        LowMid: msg("Medium low"),
+        Mid: msg("Medium"),
+        HighMid: msg("Medium high"),
+        High: msg("High"),
+        none: msg("Normal"),
+        quiet: msg("Quiet"),
+        powerful: msg("Powerful"),
+        heat_8_15: msg("Frost protection"),
+        eco: msg("Eco"),
+        boost: msg("Powerful"),
+        away: msg("Away"),
+        auto: msg("Auto"),
+        low: msg("Low"),
+        medium: msg("Medium"),
+        high: msg("High"),
+      },
+      picker2 = (n, l, cur, svc, k, i) =>
+        l.length > 1 && cur != null
+          ? html`<label title=${n}
+              >${this.ic(i)}<select aria-label="${n}, ${name}" @change=${(q) => this.call("climate", svc, { [k]: q.target.value }, e)}>
+                ${l.map((o) => html`<option value=${o} ?selected=${o === cur}>${V[o] ?? o}</option>`)}
+              </select></label
+            >`
+          : nothing;
+    const modeList = main
+      ? [...arr(this._c.heat_pump_modes ?? ["off", "heat_cool", "auto", "heat", "cool"]), s.state].filter(
+          (m, i, l) => MODES[m] && l.indexOf(m) === i && (arr(a.hvac_modes).includes(m) || m === s.state),
+        )
+      : [];
+    return html`<section class="card vkk ${main ? "main" : ""}">
+      <div class="vs">
+        <div class="row">
+          <button
+            class="ri ${act === msg("Heating|action") ? "hot" : act === msg("Cooling") ? "cold" : ""}"
+            aria-label="${msg("{0} in Home Assistant", this.name(e))}"
+            @click=${() => this.info(e)}
+          >
+            ${this.ic(act === msg("Heating|action") ? "mdi:fire" : act === msg("Cooling") ? "mdi:snowflake" : main ? "mdi:heat-pump-outline" : /varmekab|gulvvarme|floor heating|heating cable/i.test(`${type} ${name}`) ? "mdi:heating-coil" : "mdi:radiator")}</button
+          ><button class="grow" @click=${() => this.info(e)}>
+            <b>${name}</b
+            ><span class=${act === msg("Heating|action") ? "hot" : ""}
+              >${off ? msg("Off") : (act ?? msg("Idle|heating"))}${w >= 1 ? `, ${num(w, 0)} W` : ""}</span
+            >
+          </button>
+          ${off || t == null ? html`<button class="pill" @click=${() => this.call("climate", "turn_on", {}, e)}>${this.ic("mdi:power")}${msg("Turn on")}</button>` : html`<div class="step"><button aria-label="${msg("Lower temperature, {0}", name)}" @click=${() => this.setTemp(e, -1)}>${this.ic("mdi:minus")}</button><b>${num(t, t % 1 ? 1 : 0)}°</b><button aria-label="${msg("Raise temperature, {0}", name)}" @click=${() => this.setTemp(e, 1)}>${this.ic("mdi:plus")}</button></div>`}
+        </div>
+        ${
+          main
+            ? html`<div class="kv">
+                <div class="km" role="group" aria-label="${msg("Operating mode")}">
+                  ${modeList.map((m) => html`<button aria-pressed=${s.state === m} aria-label=${MODES[m][0]} title=${MODES[m][0]} @click=${() => this.call("climate", "set_hvac_mode", { hvac_mode: m }, e)}>${this.ic(MODES[m][1])}<span>${MODES[m][0]}</span></button>`)}
+                </div>
+                ${picker2(msg("Fan"), arr(a.fan_modes), a.fan_mode, "set_fan_mode", "fan_mode", "mdi:fan")}${picker2(msg("Program"), arr(a.preset_modes), a.preset_mode, "set_preset_mode", "preset_mode", "mdi:tune-variant")}
+              </div>`
+            : nothing
+        }
+        ${this._heatNumbers(e, F)}
+      </div>
+      <div class="vg">${this.heatChart(e, x)}</div>
+    </section>`;
+  }
+  heater(e, cable, label) {
+    const s = this.st(e),
+      a = s.attributes,
+      off = s.state === "off",
+      hot = a.hvac_action === "heating";
+    return html`<div class="row">
+        <button class="ri ${hot ? "hot" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(hot ? "mdi:fire" : cable ? "mdi:heating-coil" : off ? "mdi:radiator-off" : "mdi:radiator")}</button
+        ><button
+          class="grow"
+          aria-expanded=${this._size === "l" ? nothing : this._expanded === "v" + e}
+          @click=${() => (this._size === "l" ? this.info(e) : this._toggleExpanded("v" + e))}
+        >
+          <b>${label ?? (cable ? this.cableName(e) : this.heaterName(e))}</b
+          ><span class=${hot ? "hot" : ""}
+            >${off ? msg("Off") : hot ? msg("Heating|action") : (MODES[s.state]?.[0] ?? s.state)}${a.current_temperature != null ? msg(", now {0}°", num(a.current_temperature)) : ""}${this._chevron("v" + e)}</span
+          >
+        </button>
+        ${off || a.temperature == null ? html`<button class="pill" @click=${() => this.call("climate", "turn_on", {}, e)}>${this.ic("mdi:power")}${msg("Turn on")}</button>` : html`<div class="step"><button aria-label="${msg("Lower temperature")}" @click=${() => this.setTemp(e, -1)}>${this.ic("mdi:minus")}</button><b>${num(this._temp[e] ?? a.temperature, (this._temp[e] ?? a.temperature) % 1 ? 1 : 0)}°</b><button aria-label="${msg("Raise temperature")}" @click=${() => this.setTemp(e, 1)}>${this.ic("mdi:plus")}</button></div>`}
+      </div>
+      ${this._heatExpanded(e)}`;
+  }
+  dial(e) {
+    const s = this.ok(e);
+    if (!s) return nothing;
+    const a = s.attributes,
+      off = s.state === "off",
+      t = this._temp[e] ?? a.temperature,
+      act = { heating: msg("Heating|action"), preheating: msg("Heating|action"), cooling: msg("Cooling"), defrosting: msg("Defrosting") }[a.hvac_action],
+      hot = act === msg("Heating|action"),
+      cold = act === msg("Cooling");
+    const list = [...arr(this._c.heat_pump_modes ?? ["off", "heat_cool", "auto", "heat", "cool"]), s.state].filter(
+      (m, i, l) => MODES[m] && l.indexOf(m) === i && (arr(a.hvac_modes).includes(m) || m === s.state),
+    );
+    return html`<section class="card hp">
+      <div class="row">
+        <button class="ri ${hot ? "hot" : cold ? "cold" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(hot ? "mdi:fire" : cold ? "mdi:snowflake" : "mdi:heat-pump-outline")}</button
+        ><button
+          class="grow"
+          aria-expanded=${this._size === "l" ? nothing : this._expanded === "v" + e}
+          @click=${() => (this._size === "l" ? this.info(e) : this._toggleExpanded("v" + e))}
+        >
+          <b>${this.name(e)}</b
+          ><span class=${hot ? "hot" : ""}
+            >${off ? msg("Off") : (act ?? msg("Idle|heating"))}${a.current_temperature != null ? msg(", now {0}°", num(a.current_temperature)) : ""}${this._chevron("v" + e)}</span
+          >
+        </button>
+        ${off || t == null ? nothing : html`<div class="step"><button aria-label="${msg("Lower temperature")}" @click=${() => this.setTemp(e, -1)}>${this.ic("mdi:minus")}</button><b>${num(t, t % 1 ? 1 : 0)}°</b><button aria-label="${msg("Raise temperature")}" @click=${() => this.setTemp(e, 1)}>${this.ic("mdi:plus")}</button></div>`}
+      </div>
+      <div class="hpm" role="group" aria-label="${msg("Operating mode")}">
+        ${list.map((m) => html`<button aria-pressed=${s.state === m} @click=${() => this.call("climate", "set_hvac_mode", { hvac_mode: m }, e)}>${this.ic(MODES[m][1])}${MODES[m][0]}</button>`)}
+      </div>
+      ${this._heatExpanded(e)}
+    </section>`;
+  }
+  spark(e, cls = "") {
+    const d = this._hist[e];
+    if (!d || d.length < 3) return nothing;
+    const t0 = Date.now() - 864e5,
+      ys = d.map((p) => p[1]),
+      lo = Math.min(...ys),
+      hi = Math.max(...ys),
+      r = Math.max(hi - lo, 1),
+      step = Math.ceil(d.length / 60);
+    const pts = d
+      .filter((_, i) => i % step === 0 || i === d.length - 1)
+      .map(([t, y]) => `${Math.max(0, ((t - t0) / 864e5) * 100).toFixed(1)},${(26 - ((y - lo) / r) * 22).toFixed(1)}`);
+    return html`<svg class="spark ${cls}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points=${pts.join(" ")} /></svg>`;
+  }
+
+  // Temperature (solid) and humidity (dashed) in one small chart
+  spark2(r) {
+    const line = (e, cls) => {
+      const d = this._hist[e];
+      if (!d || d.length < 3) return nothing;
+      const t0 = Date.now() - 864e5,
+        ys = d.map((p) => p[1]),
+        lo = Math.min(...ys),
+        q = Math.max(Math.max(...ys) - lo, 1),
+        n = Math.ceil(d.length / 60);
+      return svg`<polyline class=${cls} points=${d
+        .filter((_, i) => i % n === 0 || i === d.length - 1)
+        .map(([t, y]) => `${Math.max(0, ((t - t0) / 864e5) * 100).toFixed(1)},${(32 - ((y - lo) / q) * 28).toFixed(1)}`)
+        .join(" ")} />`;
+    };
+    return html`<svg class="spark duo2" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+      ${line(r.humidity, "hum")}${line(r.temperature, "tmp")}
+    </svg>`;
+  }
+
+  // Electricity price: Nord Pool can deliver hours or quarters. Merged into hourly averages.
+  hours(key) {
+    const raw = this.ok(this._c.electricity_price)?.attributes[key];
+    if (!Array.isArray(raw)) return [];
+    const m = new Map();
+    raw.forEach((r) => {
+      if (typeof r.value !== "number") return;
+      const h = new Date(r.start).getHours();
+      m.set(h, [...(m.get(h) ?? []), r.value]);
+    });
+    return [...m].sort((a, b) => a[0] - b[0]).map(([h, v]) => ({ h, v: v.reduce((x, y) => x + y, 0) / v.length }));
+  }
+  cheapest(hs, n = 3) {
+    let best;
+    for (let i = 0; i + n <= hs.length; i++) {
+      const w = hs.slice(i, i + n);
+      if (w[n - 1].h - w[0].h !== n - 1) continue;
+      const s = w.reduce((a, b) => a + b.v, 0) / n;
+      if (!best || s < best.s) best = { s, a: w[0].h, b: w[n - 1].h + 1 };
+    }
+    return best;
+  }
+  bars(hs, today, compact) {
+    const top = Math.max(...hs.map((x) => x.v)),
+      peak = Math.max(...hs.map((x) => x.v + (x.g ?? 0))),
+      flat = top - Math.min(...hs.map((x) => x.v)) < 0.005,
+      low = Math.min(...hs.map((x) => x.v)),
+      step = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10].find((q) => Math.max(peak, 0.05) / q <= 4) ?? 20,
+      max = Math.max(step, Math.ceil(peak / step - 1e-9) * step);
+    const now = new Date().getHours(),
+      c = flat ? null : this.cheapest(today ? hs.filter((x) => x.h >= now) : hs),
+      k = today ? "t" : "m",
+      hi = hs.find((x) => x.v === top),
+      lo = hs.find((x) => x.v === low);
+    const sel = hs.find((x) => this._sel?.k === k && x.h === this._sel.h) ?? (today ? hs.find((x) => x.h === now) : hi) ?? hs[0];
+    const pick = (ev) => {
+      const b = ev.currentTarget.getBoundingClientRect(),
+        i = Math.min(hs.length - 1, Math.max(0, Math.floor(((ev.clientX - b.left) / b.width) * hs.length)));
+      this._sel = { k, h: hs[i].h };
+    };
+    const key = (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key],
+        i = hs.indexOf(sel) + (d ?? 0);
+      if (d && hs[i]) {
+        ev.preventDefault();
+        this._sel = { k, h: hs[i].h };
+      }
+    };
+    const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
+    // Home: numbers at the top, bars in full width and one line of explanation below
+    if (compact) {
+      const selected = this._sel?.k === k,
+        covered = peak > top + 0.005 ? (this.scheme() === "norgespris" ? msg("Norgespris") : msg("electricity support")) : null,
+        na = hs.find((x) => x.h === now) ?? sel;
+      const F = selected
+        ? [
+            [msg("{0} to {1}", formatHour(sel.h), formatHour(sel.h + 1)), msg("{0} {cur}", num(sel.v, 2))],
+            [msg("Spot price"), msg("{0} {cur}", num(sel.spot, 2))],
+          ]
+        : flat
+          ? [[msg("Spot price now"), msg("{0} {cur}", num(na.spot, 2))], covered && [msg("{0} covers", covered), msg("{0} {cur}", num(na.g, 2))]]
+          : [
+              [msg("Lowest, {0}", formatHour(lo.h)), msg("{0} {cur}", num(low, 2))],
+              [msg("Highest, {0}", formatHour(hi.h)), msg("{0} {cur}", num(top, 2))],
+            ];
+      return html`<div class="mt">
+          ${compact}
+          <div class="mf" aria-live="polite">${F.filter(Boolean).map(([n, v]) => html`<div><span>${n}</span><b>${v}</b></div>`)}</div>
+        </div>
+        <div class="mb">
+          <div
+            class="bars"
+            role="slider"
+            tabindex="0"
+            aria-label="${msg("Electricity price per hour")}"
+            aria-valuemin=${hs[0].h}
+            aria-valuemax=${hs.at(-1).h}
+            aria-valuenow=${sel.h}
+            aria-valuetext="${msg("{0}: {1} {cur}", formatHour(sel.h), num(sel.v, 2))}"
+            @keydown=${key}
+            @pointerdown=${pick}
+            @pointermove=${(ev) => (ev.buttons || ev.pointerType === "mouse") && pick(ev)}
+            @pointerleave=${(ev) => {
+              if (ev.pointerType === "mouse") this._sel = null;
+            }}
+          >
+            ${hs.map((x) => html`<i class="${x.h < now ? "past" : ""} ${c && x.h >= c.a && x.h < c.b ? "cheap" : ""} ${x === sel ? "sel" : ""}">${x.g ? html`<s style="height:${(x.g / peak) * 100}%"></s>` : nothing}<u style="height:${Math.max(3, (x.v / peak) * 100)}%"></u></i>`)}
+          </div>
+          <div class="axis">${hs.map((x) => html`<span>${x.h % 6 === 0 ? tickHour(x.h) : ""}</span>`)}</div>
+        </div>
+        <div class="mn">
+          ${c ? html`<p><i class="dot"></i>${msg("Cheapest {0} to {1}, {2} {cur}", formatHour(c.a), formatHour(c.b), num(c.s, 2))}</p>` : flat ? html`<p>${msg("Same price all day")}</p>` : nothing}${covered ? html`<p><i class="dot gh"></i>${msg("Covered by")} ${covered}</p>` : nothing}
+        </div>`;
+    }
+    return html`<div class="read" aria-live="polite">
+        <span>${today && sel.h === now ? msg("Now, ") : ""}${msg("from {0} to", formatHour(sel.h))} ${formatHour(sel.h + 1)}</span
+        ><b>${sel.g ? html`<em>${msg("spot")} ${num(sel.spot, 2)}</em>` : nothing}${amount(num(sel.v, 2))}</b>
+      </div>
+      <div class="plot">
+        <div class="grid">
+          ${ticks.map((t) => html`<span style="bottom:${(t / max) * 100}%"><em>${num(t, step === 0.25 ? 2 : step < 1 ? 1 : 0)}</em></span>`)}
+        </div>
+        <div
+          class="bars"
+          role="slider"
+          tabindex="0"
+          aria-label="${msg("Electricity price per hour")}"
+          aria-valuemin=${hs[0].h}
+          aria-valuemax=${hs.at(-1).h}
+          aria-valuenow=${sel.h}
+          aria-valuetext="${msg("{0}: {1} {cur}", formatHour(sel.h), num(sel.v, 2))}"
+          @keydown=${key}
+          @pointerdown=${pick}
+          @pointermove=${(ev) => (ev.buttons || ev.pointerType === "mouse") && pick(ev)}
+        >
+          ${hs.map((x) => html`<i class="${today && x.h < now ? "past" : ""} ${c && x.h >= c.a && x.h < c.b ? "cheap" : ""} ${x === sel ? "sel" : ""}">${x.g ? html`<s style="height:${(x.g / max) * 100}%"></s>` : nothing}<u style="height:${Math.max(2, (x.v / max) * 100)}%"></u></i>`)}
+        </div>
+      </div>
+      <div class="axis">${hs.map((x) => html`<span>${x.h % 6 === 0 ? tickHour(x.h) : ""}</span>`)}</div>
+      ${
+        flat
+          ? nothing
+          : html`<div class="facts">
+              <div><span>${msg("Lowest")}</span><b>${amount(num(low, 2))}</b><em>${msg("at")} ${formatHour(lo.h)}</em></div>
+              <div><span>${msg("Highest")}</span><b>${amount(num(top, 2))}</b><em>${msg("at")} ${formatHour(hi.h)}</em></div>
+              <div><span>${msg("Average")}</span><b>${amount(num(hs.reduce((a, b) => a + b.v, 0) / hs.length, 2))}</b></div>
+            </div>`
+      }
+      ${c ? html`<p class="note"><i class="dot"></i>${msg("Cheapest{0} {1} to {2}, {3} {cur} on average", today ? msg(" ahead") : "", formatHour(c.a), formatHour(c.b), num(c.s, 2))}</p>` : flat ? html`<p class="note">${msg("Same price all day with Norgespris.")}</p>` : nothing}${peak > top + 0.005 ? html`<p class="note"><i class="dot gh"></i>${msg("Covered by")} ${this.scheme() === "norgespris" ? msg("Norgespris") : msg("electricity support")}</p>` : nothing}`;
+  }
+  power(link) {
+    const x = this.priceNow(),
+      w = this.val(this._c.power),
+      hs = this.mine("raw_today"),
+      o = this.scheme();
+    if (!x && w == null) return nothing;
+    const L =
+      x &&
+      [
+        [msg("Spot price"), x.spot],
+        [o === "norgespris" ? msg("Norgespris, adjustment") : msg("Electricity support"), x.adj],
+        [msg("Grid tariff"), x.gridCost],
+        [msg("Markup"), x.markup],
+      ].filter(([, v]) => Math.abs(v) >= 0.0005);
+    const more = link ? html`<button class="link" @click=${() => this._go("energy")}>${msg("Details")} ${this.ic("mdi:chevron-right")}</button>` : nothing,
+      large = this._size === "l";
+    const numbers = html`<div class="nums">
+      ${w == null ? nothing : html`<button @click=${() => this.info(this._c.power)}><strong>${num(w, 0)}</strong><span>W</span></button>`}${!x ? nothing : html`<button @click=${() => this.info(this._c.electricity_price)}><strong>${num(x.v, 2)}</strong><span>${currency()}/kWh</span></button>`}
+    </div>`;
+    if (link)
+      return html`${large ? this.head(msg("Power now"), more, "mdi:lightning-bolt") : nothing}
+        <section class="hero mini">
+          ${large ? nothing : html`<div class="heroTop"><span>${msg("Power now")}</span>${more}</div>`}${hs.length ? this.bars(hs, true, numbers) : numbers}
+        </section>`;
+    return html`${large ? this.head(msg("Power now"), more, "mdi:lightning-bolt") : nothing}
+      <section class="hero">
+        ${large ? nothing : html`<div class="heroTop"><span>${msg("Power now")}</span>${more}</div>`}
+        <div class="nums">
+          ${w == null ? nothing : html`<button @click=${() => this.info(this._c.power)}><strong>${num(w, 0)}</strong><span>W</span></button>`}${!x ? nothing : html`<button @click=${() => this.info(this._c.electricity_price)}><strong>${num(x.v, 2)}</strong><span>${currency()}/kWh</span></button>`}
+        </div>
+        ${x && !link ? html`<div class="brk">${L.map(([n, v]) => html`<div><span>${n}</span><b class=${v < 0 ? "minus" : ""}>${v < 0 ? "−" : ""}${amount(num(Math.abs(v), 2))}</b></div>`)}</div>` : nothing}
+        ${hs.length ? this.bars(hs, true) : nothing}
+      </section>`;
+  }
+
+  // Alerts: only what matters right now
+  // The electricity contract is saved with the rest of the preferences
+  get _norway() {
+    return this._hass?.config?.country === "NO";
+  }
+  scheme() {
+    return this._norway ? (this._pref?.energy?.scheme ?? "support") : "none";
+  }
+  _setEnergy(v) {
+    this._setPref({ energy: { ...this._pref?.energy, ...v } });
+  }
+  // All grid tariffs, newest first. Tariffs added in the dashboard win over configured ones with the same start date.
+  tariffs() {
+    const own = arr(this._pref?.energy?.grid_tariffs);
+    return [...own, ...arr(this._c.grid_tariffs).filter((x) => !own.some((o) => o.from === x.from))]
+      .map((x) => ({ ...x, energy: x.energy ?? 0, tiers: arr(x.tiers) }))
+      .sort((a, b) => (a.from < b.from ? 1 : -1));
+  }
+  grid(d) {
+    const t = this.tariffs();
+    return t.find((x) => d >= x.from) ?? t.at(-1);
+  }
+  _newTariff() {
+    const n = this.tariffs()[0] ?? { energy: 0, tiers: this._norway ? [5, 10, 15, 20, 25].map((g) => [g, 0]) : [] },
+      q = (v) => (isLang("nb") ? v.toFixed(2).replace(".", ",") : v.toFixed(2));
+    this._tariffDraft = { from: "", energy: q(n.energy * 100), tiers: n.tiers.slice(0, 5).map(([g, v]) => [g, q(v)]) };
+    this.requestUpdate();
+  }
+  _saveTariff() {
+    const f = this._tariffDraft,
+      n = this.tariffs()[0] ?? { name: msg("Grid tariff"), tiers: [] },
+      t = (v) => {
+        const x = String(v).replace(/\s/g, "").replace(",", ".");
+        return x !== "" && +x >= 0 ? +x : NaN;
+      },
+      e = t(f.energy),
+      tr = f.tiers.map(([g, v]) => [g, t(v)]);
+    if (!/^\d{4}-\d\d-\d\d$/.test(f.from)) return this._toast(msg("Choose the date the price is valid from"));
+    if ([e, ...tr.map((x) => x[1])].some(Number.isNaN)) return this._toast(msg("All prices must be numbers"));
+    this._setEnergy({
+      grid_tariffs: [
+        ...arr(this._pref?.energy?.grid_tariffs).filter((x) => x.from !== f.from),
+        { from: f.from, name: n.name, energy: e / 100, tiers: [...tr, ...n.tiers.slice(5)] },
+      ],
+    });
+    this._tariffDraft = null;
+    this._toast(msg("New grid tariff saved"));
+  }
+  gridTariffView() {
+    const now = day(new Date()),
+      n = this.grid(now),
+      f = this._tariffDraft,
+      dt = (x) => x.split("-").reverse().join("."),
+      own = arr(this._pref?.energy?.grid_tariffs),
+      next = this.tariffs()
+        .filter((x) => x.from > now)
+        .reverse();
+    const set = (k, v) => {
+        this._tariffDraft = { ...this._tariffDraft, [k]: v };
+        this.requestUpdate();
+      },
+      field = (l, v, unit, on) =>
+        html`<label class="row"
+          ><span class="grow"><b>${l}</b></span
+          ><span class="inn"
+            ><input type="text" inputmode="decimal" .value=${v} aria-label="${l}, ${unit}" @input=${(e) => on(e.target.value)} /><em>${unit}</em></span
+          ></label
+        >`;
+    const line = (x, t) =>
+      html`<div class="row">
+        <span class="grow"><b>${t}</b><span>${x.name}${msg(", from")} ${dt(x.from)}</span></span
+        ><span class="tag">${num(this.kwh(0, x.from > now ? x.from : now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</span
+        >${this.admin && own.some((o) => o.from === x.from) ? html`<button class="rnd" aria-label="${msg("Delete grid tariff from {0}", dt(x.from))}" @click=${() => this.ask(msg("Delete the grid tariff valid from {0}?", dt(x.from)), msg("Delete"), () => this._setEnergy({ grid_tariffs: own.filter((o) => o.from !== x.from) }))}>${this.ic("mdi:trash-can-outline")}</button>` : nothing}
+      </div>`;
+    return html`${this.head(msg("Grid tariff"), this.admin && !f ? html`<button class="pill" @click=${() => this._newTariff()}>${this.ic("mdi:plus")}${msg("New price")}</button>` : undefined, "mdi:transmission-tower")}
+      <div class="card contract">
+        <div class="list">
+          ${
+            n && n.from <= now
+              ? line(n, msg("Current"))
+              : html`<div class="row">
+                  <span class="grow"><b>${msg("No grid tariff added")}</b><span>${msg("Prices are shown without grid tariff.")}</span></span>
+                </div>`
+          }${next.map((x) => line(x, msg("Upcoming")))}
+        </div>
+        ${
+          !f
+            ? nothing
+            : html`<div class="newtariff">
+                <p class="hint">
+                  ${msg("Enter the prices including VAT.")}${this._norway ? msg(" Consumption tax and the Enova fee are added automatically.") : ""}
+                </p>
+                <div class="list">
+                  <label class="row"
+                    ><span class="grow"><b>${msg("Valid from")}</b></span
+                    ><span class="inn dw ${f.from ? "" : "blank"}"
+                      ><input
+                        class="dateinput"
+                        type="date"
+                        .value=${f.from}
+                        aria-label="${msg("Valid from")}"
+                        @input=${(e) => set("from", e.target.value)} /></span></label
+                  >${field(msg("Energy charge"), f.energy, msg("{sub}/kWh"), (v) => set("energy", v))}${f.tiers.map(([g, v], i) =>
+                    field(msg("Tier {0} to {1} kW", i ? f.tiers[i - 1][0] : 0, g), v, msg("{cur}/month"), (x) =>
+                      set(
+                        "tiers",
+                        this._tariffDraft.tiers.map((q, j) => (j === i ? [g, x] : q)),
+                      ),
+                    ),
+                  )}
+                </div>
+                <div class="both">
+                  <button
+                    class="pill"
+                    @click=${() => {
+                      this._tariffDraft = null;
+                      this.requestUpdate();
+                    }}
+                  >
+                    ${msg("Cancel")}</button
+                  ><button class="pill pri" @click=${() => this._saveTariff()}>${msg("Save")}</button>
+                </div>
+              </div>`
+        }
+      </div>`;
+  }
+  // What one kWh costs: spot, government scheme, grid tariff and markup. usedKwh is the usage so far this month (capped at 5000).
+  kwh(spot, d = day(new Date()), ord = this.scheme(d), usedKwh = 0) {
+    const t = RATES.find((x) => d >= x.from) ?? RATES.at(-1),
+      n = this.grid(d),
+      over = usedKwh >= SUPPORT_CAP,
+      adj = over || ord === "none" ? 0 : ord === "norgespris" ? t.norgespris - spot : -0.9 * Math.max(0, spot - t.threshold);
+    const gridCost = n ? n.energy + (this._norway ? t.tax : 0) : 0,
+      markup = (this._pref?.energy?.markup ?? 0) / 100;
+    return { spot, adj, gridCost, markup, sum: spot + adj + gridCost + markup };
+  }
+  mine(key, n = 0) {
+    const d = day(new Date(), n),
+      b = this._c.meter ? (this.val(`${this._c.meter}_monthuse`) ?? 0) : 0;
+    return this.hours(key).map((x) => {
+      const k = this.kwh(x.v, d, undefined, b);
+      return { ...k, h: x.h, v: k.sum, g: Math.max(0, -k.adj) };
+    });
+  }
+  priceNow() {
+    const h = new Date().getHours(),
+      x = this.mine("raw_today").find((q) => q.h === h),
+      p = this.val(this._c.electricity_price);
+    return (
+      x ??
+      (p == null
+        ? null
+        : (() => {
+            const k = this.kwh(p);
+            return { ...k, v: k.sum, g: Math.max(0, -k.adj) };
+          })())
+    );
+  }
+  // This month's bill, hour by hour from the statistics in Home Assistant
+  async _loadCost() {
+    const { electricity_price: P, power: W } = this._c;
+    if (!P || !W || this._costL || Date.now() - (this._costT ?? 0) < 6e5) return;
+    this._costL = true;
+    this._costT = Date.now();
+    try {
+      const a = new Date();
+      a.setDate(1);
+      a.setHours(0, 0, 0, 0);
+      const R = await this._hass.callWS({
+          type: "recorder/statistics_during_period",
+          start_time: a.toISOString(),
+          statistic_ids: [P, W],
+          period: "hour",
+          types: ["mean", "state"],
+        }),
+        ms = (x) => (typeof x === "number" ? x : +new Date(x)),
+        pr = new Map(arr(R[P]).map((x) => [ms(x.start), x.state ?? x.mean]));
+      this._cost = {
+        from: +a,
+        t: arr(R[W])
+          .map((x) => ({ d: new Date(ms(x.start)), q: (x.mean ?? 0) / 1000, p: pr.get(ms(x.start)) }))
+          .filter((x) => x.p != null),
+      };
+    } catch (e) {
+      console.warn("husly: could not load hourly usage", e);
+      this._cost = null;
+    }
+    this._costL = false;
+    this.requestUpdate();
+  }
+  bill(ord, only) {
+    const T = this._cost?.t;
+    if (!T?.length || this._cost.from < +new Date(new Date().getFullYear(), new Date().getMonth(), 1)) return null;
+    const o = { kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0 };
+    let b = 0;
+    for (const x of T) {
+      const d = day(x.d),
+        k = this.kwh(x.p, d, ord ?? this.scheme(d), b);
+      b += x.q;
+      if (only && d !== only) continue;
+      o.kwh += x.q;
+      o.spot += x.q * k.spot;
+      o.adj += x.q * k.adj;
+      o.grid += x.q * k.gridCost;
+      o.markup += x.q * k.markup;
+    }
+    // The current hour is not in the statistics yet
+    const ny = Math.max(0, (this.val(`${this._c.meter}_dayuse`) ?? 0) - T.filter((x) => day(x.d) === day(new Date())).reduce((a, x) => a + x.q, 0)),
+      nå = this.priceNow();
+    if (nå && ny < 15) {
+      const k = this.kwh(nå.spot, undefined, ord, b);
+      o.kwh += ny;
+      o.spot += ny * k.spot;
+      o.adj += ny * k.adj;
+      o.grid += ny * k.gridCost;
+      o.markup += ny * k.markup;
+    }
+    o.sum = o.spot + o.adj + o.grid + o.markup;
+    return o;
+  }
+  contract() {
+    const o = this.scheme(),
+      u = this._pref?.energy ?? {},
+      ro = !this.admin;
+    const numbers = (e) => {
+      const v = e.target.value.trim().replace(",", ".");
+      return v === "" ? null : Number.isFinite(+v) && +v >= 0 ? +v : undefined;
+    };
+    const field = (k, l, unit) =>
+      html`<label class="row"
+        ><span class="grow"><b>${l}</b></span
+        ><span class="inn"
+          ><input
+            type="text"
+            inputmode="decimal"
+            ?disabled=${ro}
+            placeholder="0"
+            .value=${u[k] == null ? "" : String(u[k]).replace(".", isLang("nb") ? "," : ".")}
+            aria-label="${l}, ${unit}"
+            @change=${(e) => {
+              const v = numbers(e);
+              if (v === undefined) {
+                e.target.value = u[k] == null ? "" : String(u[k]).replace(".", isLang("nb") ? "," : ".");
+                return this._toast(msg("Enter a number"));
+              }
+              this._setEnergy({ [k]: v });
+            }}
+          /><em>${unit}</em></span
+        ></label
+      >`;
+    return html`${this.head(msg("Your electricity contract"), undefined, "mdi:file-document-outline")}
+      <div class="card contract">
+        ${
+          this._norway
+            ? html`<div class="filter mini3" role="group" aria-label="${msg("Government scheme")}">
+                ${Object.entries(SCHEME).map(([k, l]) => html`<button aria-pressed=${o === k} ?disabled=${ro} @click=${() => this._setEnergy({ scheme: k })}>${l}</button>`)}
+              </div>`
+            : nothing
+        }
+        <div class="list">${field("markup", msg("Markup"), msg("{sub}/kWh"))}${field("fixed", msg("Fixed fee"), msg("{cur}/month"))}</div>
+      </div>
+      ${this.gridTariffView()}`;
+  }
+  // The price now against today's average. Within 10% counts as normal.
+  priceLevel() {
+    const h = this.mine("raw_today"),
+      p = this.priceNow()?.v;
+    if (p == null || h.length < 2) return null;
+    const m = h.reduce((q, x) => q + x.v, 0) / h.length,
+      d = 0.1 * Math.abs(m);
+    return p <= m - d
+      ? ["low", msg("cheap compared to the rest of the day")]
+      : p >= m + d
+        ? ["high", msg("expensive compared to the rest of the day")]
+        : ["mid", msg("about the same as today's average")];
+  }
+  // Collections today and tomorrow. Min Renovasjon has date and symbol on the sensor, otherwise "pickups" is used.
+  pickups(n = 0) {
+    const c = this._c,
+      S = this._hass.states,
+      iso = day(new Date(), n),
+      nd = iso.split("-").reverse().join("."),
+      hit1 = (a, st) => (Array.isArray(a.pickup_days) ? a.pickup_days.some((x) => String(x).startsWith(iso)) : (a.formatted_date ?? st) === nd);
+    const icon = (n) =>
+      /mat|food|organic|bio/i.test(n)
+        ? "mdi:food-apple"
+        : /papp|papir|paper|cardboard/i.test(n)
+          ? "mdi:package-variant"
+          : /plast/i.test(n)
+            ? "mdi:bottle-soda-outline"
+            : /glass|metal/i.test(n)
+              ? "mdi:bottle-wine-outline"
+              : "mdi:trash-can-outline";
+    const mr = Object.keys(S).filter((e) => e.startsWith("sensor.") && S[e].attributes.fraction_id != null);
+    if (mr.length)
+      return mr
+        .filter((e) => hit1(S[e].attributes, S[e].state))
+        .sort((a, b) => this._wasteRank(a) - this._wasteRank(b))
+        .map((e) => {
+          const n = c.names?.[e] ?? S[e].attributes.fraction_name ?? this.name(e);
+          return { e, name: n, picture: S[e].attributes.entity_picture ?? S[e].attributes.fraction_icon, icon: icon(n) };
+        });
+    return c.pickups && !n
+      ? this.byDomain("binary_sensor", (s) => s.state === "on", c.pickups).map((e) => {
+          const n = (c.names?.[e] ?? this.name(e)).replace(/^pickup[\s:_-]*/i, "");
+          return { e, name: n, icon: icon(n) };
+        })
+      : [];
+  }
+  _when(iso) {
+    const n = Math.round((new Date(iso + "T12:00") - new Date(day(new Date()) + "T12:00")) / 864e5);
+    return n === 0
+      ? msg("Today")
+      : n === 1
+        ? msg("Tomorrow")
+        : n > 1 && n < 7
+          ? new Date(iso + "T12:00").toLocaleDateString(locale(), { weekday: "long" }).replace(/^./, (x) => x.toUpperCase())
+          : new Date(iso + "T12:00").toLocaleDateString(locale(), { day: "numeric", month: "short" }).replace(/\.$/, "");
+  }
+  // Next collection. After 18:00 today's is considered done.
+  wimg(x) {
+    return x.picture && !this._noImg?.has(x.picture)
+      ? html`<span class="rd"
+          ><img
+            src=${x.picture}
+            alt=""
+            @error=${() => {
+              (this._noImg ??= new Set()).add(x.picture);
+              this.requestUpdate();
+            }}
+        /></span>`
+      : this.ic(x.icon);
+  }
+  // Fixed order when several are collected the same day: residual, food, paper, plastic, glass
+  _wasteRank(e) {
+    const n = `${e} ${this.st(e)?.attributes.fraction_name ?? ""}`,
+      i = [/rest|residual|general/i, /mat|food|organic|bio/i, /papp|papir|paper|cardboard/i, /plast/i, /glass|metal/i].findIndex((t) => t.test(n));
+    return i < 0 ? 9 : i;
+  }
+  // All waste types with their next collection days, nearest first
+  waste() {
+    const S = this._hass.states,
+      from = day(new Date(), new Date().getHours() >= 18 ? 1 : 0);
+    return Object.keys(S)
+      .filter((e) => e.startsWith("sensor.") && S[e].attributes.fraction_id != null)
+      .map((e) => {
+        const a = S[e].attributes,
+          d = (
+            Array.isArray(a.pickup_days)
+              ? a.pickup_days.map((x) => String(x).slice(0, 10))
+              : [
+                  String(a.formatted_date ?? S[e].state)
+                    .split(".")
+                    .reverse()
+                    .join("-"),
+                ]
+          )
+            .filter((x) => /^\d{4}-\d\d-\d\d$/.test(x) && x >= from)
+            .sort(),
+          n = this._c.names?.[e] ?? a.fraction_name ?? this.name(e);
+        return { e, name: n, days: d, picture: a.entity_picture ?? a.fraction_icon, icon: "mdi:trash-can-outline" };
+      })
+      .sort((a, b) => (a.days[0] ?? "9").localeCompare(b.days[0] ?? "9") || this._wasteRank(a.e) - this._wasteRank(b.e));
+  }
+  wasteDialog() {
+    if (!this._wasteOpen) return nothing;
+    const shut = () => {
+        this._wasteOpen = false;
+      },
+      F = (x, o) => new Date(x + "T12:00").toLocaleDateString(locale(), o),
+      large = (t) => t.replace(/^./, (c) => c.toUpperCase());
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <div class="dlg pick sop" role="dialog" aria-modal="true" aria-label="${msg("Waste collection")}" @click=${(e) => e.stopPropagation()}>
+        <header>
+          <p>${msg("Waste collection")}</p>
+          <button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <div class="res">
+          ${this.waste().map((x) => {
+            const d = x.days[0],
+              n = d ? Math.round((new Date(d + "T12:00") - new Date(day(new Date()) + "T12:00")) / 864e5) : null;
+            return html`<div class="row">
+              <span class="tic">${this.wimg(x)}</span>
+              <div class="grow"><b>${x.name}</b><span>${d ? large(F(d, { weekday: "long", day: "numeric", month: "long" })) : msg("No date")}</span></div>
+              ${n == null ? nothing : html`<span class="when ${n < 2 ? "near" : ""}">${n === 0 ? msg("Today") : n === 1 ? msg("Tomorrow") : msg("In {0} days", n)}</span>`}
+            </div>`;
+          })}
+        </div>
+      </div>
+    </div>`;
+  }
+  nextPickup() {
+    for (let n = new Date().getHours() >= 18 ? 1 : 0; n < 60; n++) {
+      const P = this.pickups(n);
+      if (P.length) return { iso: day(new Date(), n), P };
+    }
+    return null;
+  }
+  // Energy, mail and waste: the same place every day, right below the weather
+  // The delivery days are a list in the main sensor of the Posten integration
+  mailDays() {
+    const b = String(this._c.mail ?? "").replace(/_next_relative$|_relative$|_next$/, ""),
+      td = day(new Date()),
+      S = [b, b + "_next"].map((e) => this.ok(e)).filter(Boolean);
+    return [...new Set(S.flatMap((x) => JSON.stringify([x.state, x.attributes]).match(/\b20\d\d-\d\d-\d\d\b/g) ?? []))]
+      .filter((d) => d >= td)
+      .sort()
+      .slice(0, 10);
+  }
+  mailDialog() {
+    if (!this._mailOpen) return nothing;
+    const shut = () => {
+      this._mailOpen = false;
+    };
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <div class="dlg pick sop" role="dialog" aria-modal="true" aria-label="${msg("Mail delivery")}" @click=${(e) => e.stopPropagation()}>
+        <header>
+          <p>${msg("Mail delivery")}</p>
+          <button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <div class="res">
+          ${this.mailDays().map((d) => {
+            const x = new Date(d + "T12:00"),
+              n = Math.round((x - new Date(day(new Date()) + "T12:00")) / 864e5);
+            return html`<div class="row">
+              <span class="ri ${n < 2 ? "act" : ""}">${this.ic(n === 0 ? "mdi:email" : "mdi:email-outline")}</span>
+              <div class="grow">
+                <b>${x.toLocaleDateString(locale(), { weekday: "long" }).replace(/^./, (c) => c.toUpperCase())}</b
+                ><span>${x.toLocaleDateString(locale(), { day: "numeric", month: "long" })}</span>
+              </div>
+              <span class="when ${n < 2 ? "near" : ""}">${n === 0 ? msg("Today") : n === 1 ? msg("Tomorrow") : msg("In {0} days", n)}</span>
+            </div>`;
+          })}
+        </div>
+      </div>
+    </div>`;
+  }
+  today() {
+    const c = this._c,
+      T = [],
+      near = (t) => t === msg("Today") || t === msg("Tomorrow"),
+      tile = (cls, ic, v, l, aria, go) =>
+        T.push(html`<button class="tl ${cls}" aria-label=${aria} @click=${go}><span class="tic">${ic}</span><b>${v}</b></button>`);
+    if (this.val(c.electricity_price) != null) {
+      const l = this.priceLevel(),
+        v = num(this.priceNow().v, 2),
+        flat = this.scheme() === "norgespris";
+      tile(
+        l ? "p-" + l[0] : "",
+        this.ic("mdi:lightning-bolt"),
+        msg("{0} {cur}", v),
+        flat ? msg("Norgespris") : l ? { low: msg("Cheap now"), mid: msg("Normal price"), high: msg("Expensive now") }[l[0]] : msg("Per kWh"),
+        msg("Electricity {0} {cur} per kilowatt hour{1}", v, flat ? msg(", Norgespris") : l ? `, ${l[1]}` : ""),
+        () => this._go("energy"),
+      );
+    }
+    const po = this.ok(c.mail);
+    if (po) {
+      const nx = this.ok(String(c.mail).replace(/_relative$/, ""))?.state,
+        t = /^\d{4}-\d\d-\d\d/.test(nx ?? "") ? this._when(nx.slice(0, 10)) : po.state;
+      tile(near(t) ? "near" : "", this.ic(t === msg("Today") ? "mdi:email" : "mdi:email-outline"), t, msg("Mail"), msg("Next mail: {0}", t), () =>
+        this.mailDays().length ? (this._mailOpen = true) : this.info(c.mail),
+      );
+    }
+    const g = this.nextPickup();
+    if (g) {
+      const t = this._when(g.iso),
+        n = g.P.map((x) => x.name.toLowerCase()),
+        txt = n.length > 1 ? n.slice(0, -1).join(", ") + msg(" and ") + n.at(-1) : n[0];
+      tile(
+        `waste ${near(t) ? "near" : ""}`,
+        g.P.map((x) => this.wimg(x)),
+        t,
+        msg("Waste"),
+        msg("Waste collection {0}: {1}", t.toLowerCase(), txt),
+        () => (this.waste().length ? (this._wasteOpen = true) : this.info(g.P[0].e)),
+      );
+    }
+    const w = this.wx();
+    return T.length || w !== nothing ? html`<div class="card now">${w}${T.length ? html`<div class="tls">${T}</div>` : nothing}</div>` : nothing;
+  }
+  alerts() {
+    const c = this._c,
+      L = this.on(this.lights()).length,
+      G = this.covers().filter((e) => this.ok(e)?.state === "open").length,
+      D = this.openings().filter((e) => e !== c.garage_door),
+      B = this.lowBatteries(),
+      out = [];
+    const add = (cls, icon, text, go) => out.push(html`<button class="chip ${cls}" @click=${go}>${this.ic(icon)}${text}</button>`);
+    if (this.ok(c.alarm)?.state === "triggered") add("bad", "mdi:alarm-light", msg("Alarm triggered"), () => this.info(c.alarm));
+    const danger = this.dangers().filter((e) => this.ok(e)?.state === "on");
+    danger.forEach((e) =>
+      add("bad", HAZARD[this.st(e).attributes.device_class][2], `${HAZARD[this.st(e).attributes.device_class][1]}: ${this.short(e)}`, () =>
+        this._go("security/detectors"),
+      ),
+    );
+    arr(c.locks)
+      .filter((e) => this.ok(e) && this.st(e).state !== "locked")
+      .forEach((e) => add("bad", "mdi:lock-open-variant", `${this.name(e)} ${(LOCK[this.st(e).state] ?? "").toLowerCase()}`, () => this._go("security")));
+    if (this.ok(c.garage_door) && this.st(c.garage_door).state !== "closed")
+      add("bad", "mdi:garage-open-variant", msg("Garage door open"), () => this._go("security"));
+    this.vacs()
+      .filter((e) => this.st(e).state === "error")
+      .forEach((e) =>
+        add("bad", "mdi:robot-vacuum-alert", `${this.name(e)}: ${this.vac(e).error ?? msg("needs help")}`, () => this._go(`robot/${e.split(".")[1]}`)),
+      );
+    this.vacs()
+      .filter((e) => this.st(e).state === "cleaning")
+      .forEach((e) => add("", "mdi:robot-vacuum", msg("{0} is cleaning", this.name(e)), () => this._go(`robot/${e.split(".")[1]}`)));
+    if (D.length)
+      add("bad", "mdi:door-open", D.length === 1 ? msg("{0} open", this.short(D[0])) : msg("{0} doors or windows open", D.length), () =>
+        this._go("security/doors"),
+      );
+    if (L)
+      add("warm", "mdi:lightbulb-on", msg("{0} lights on", L), () => {
+        this._filter = "on";
+        this._go("lights");
+      });
+    if (G) add("", "mdi:roller-shade", `${G} ${G === 1 ? msg("blind open") : msg("blinds open")}`, () => this._go("climate/shades"));
+    if (B.length)
+      add(B.some((e) => this.batt(this.val(e)) === "crit") ? "bad" : "warn", "mdi:battery-alert-variant-outline", msg("{0} low battery", B.length), () =>
+        this._go("more/batteries"),
+      );
+    if (this.ok(c.alarm)?.state.startsWith("armed"))
+      add("", "mdi:shield-check", ALARM[this.st(c.alarm).state] ?? msg("Armed away"), () => this._go("security"));
+    return out.length ? html`<div class="chips">${out}</div>` : nothing;
+  }
+  _run(e) {
+    this.call(e.split(".")[0], "turn_on", {}, e);
+    this._ran = e;
+    this.requestUpdate();
+    setTimeout(() => {
+      this._ran = null;
+      this.requestUpdate();
+    }, 1500);
+  }
+  // Scenes and scripts. "from" and "to" are hours and can pass midnight.
+  quick() {
+    const h = new Date().getHours(),
+      l = this._ord("scenes", arr(this._c.quick_actions), (q) => q.entity).filter((q) => {
+        const s = this.st(q.entity),
+          a = q.from ?? 0,
+          b = q.to ?? 24;
+        return s && s.state !== "unavailable" && (a <= b ? h >= a && h < b : h >= a || h < b);
+      });
+    const m = this.modes(),
+      sel = m.find((e) => e.startsWith("input_select.")),
+      act = m.filter((e) => this.st(e).state === "on");
+    const mc = [
+      ...(sel
+        ? [
+            [
+              OPTION_ICON.some(([t]) => t.test(this.st(sel).state)) ? optIcon(this.st(sel).state) : "mdi:tune-variant",
+              this.st(sel).state,
+              `${this.name(sel)}: ${this.st(sel).state}`,
+            ],
+          ]
+        : []),
+      ...act.map((e) => [this.st(e).attributes.icon ?? "mdi:tune-variant", msg("{0} on", this.name(e)), msg("{0} is on", this.name(e))]),
+    ].map(([i, t, a]) => html`<button class="chip act" aria-label=${a} @click=${() => this._go("more/mode")}>${this.ic(i)}${t}</button>`);
+    const off = h >= this._c.night_from || h < 4 ? this.offBtn("chip", "mdi:weather-night") : nothing;
+    return l.length || mc.length || off !== nothing
+      ? html`<div class="chips quick">
+          ${off}${mc}${l.map((q) => html`<button class="chip ${this._ran === q.entity ? "ran" : ""}" @click=${() => this._run(q.entity)}>${this.ic(this._ran === q.entity ? "mdi:check" : (q.icon ?? "mdi:palette"))}${q.name ?? this.name(q.entity)}</button>`)}
+        </div>`
+      : nothing;
+  }
+  // Is anything in the room heating or cooling right now?
+  hvac(r) {
+    const m = this._c.main_climate,
+      l = [...arr(r.climate), ...(m && !arr(r.climate).includes(m) && this.areaName(m) && [r.name, ...arr(r.areas)].includes(this.areaName(m)) ? [m] : [])],
+      a = l.map((e) => this.ok(e)?.attributes.hvac_action);
+    return a.some((x) => x === "heating" || x === "preheating")
+      ? ["heat", "mdi:fire", msg("Heating now")]
+      : a.includes("cooling")
+        ? ["cool", "mdi:snowflake", msg("Cooling now")]
+        : null;
+  }
+  room(r) {
+    const ls = arr(r.lights).filter((e) => this.ok(e)),
+      n = this.on(ls).length,
+      t = this.val(r.temperature),
+      h = this.val(r.humidity);
+    const hv = this.hvac(r);
+    if (!ls.length && t == null && !arr(r.climate).some((e) => this.ok(e)) && !r.auto?.count) return nothing;
+    const avg = n ? Math.round(this.on(ls).reduce((q, e) => q + pct(this.st(e)), 0) / n) : 0,
+      v = this._dragLight?.e === r.name ? this._dragLight.v : avg;
+    return html`<div
+      class="room ${v ? "on" : ""} ${this._dragLight?.e === r.name ? "drag" : ""}"
+      style="--v:${v}%"
+      @pointerdown=${(ev) => ls.length && this._downRoom(ev, r.name, ls, avg)}
+    >
+      <button
+        class="open"
+        aria-label="${msg("Open {0}", r.name)}"
+        @click=${() => Date.now() - (this._noClick ?? 0) > 300 && this._go("room-" + r.name)}
+      ></button>
+      <div class="rt">
+        <span class="ri">${this.ic(r.icon ?? "mdi:door")}</span
+        >${ls.length ? html`<button class="tog" role="switch" aria-checked=${!!n} aria-label="${msg("Lights in {0}", r.name)}" @click=${() => this.toggleLights(ls)}>${KNOB}</button>` : nothing}
+      </div>
+      <b class="rn">${r.name}</b>
+      <div class="rm">
+        ${t == null ? nothing : html`<span class="big-t">${this.ic("mdi:thermometer")}${hv ? html`<ha-icon class="hv ${hv[0]}" .icon=${hv[1]} role="img" aria-label=${hv[2]}></ha-icon>` : nothing}${num(t)}°</span>`}${h == null ? nothing : html`<span class="hu ${h > (this._c.humidity_limit ?? 65) ? "high" : ""}">${this.ic(h > (this._c.humidity_limit ?? 65) ? "mdi:water-alert" : "mdi:water-percent")}${num(h, 0)}${percent()}${h > (this._c.humidity_limit ?? 65) ? msg(" high") : ""}</span>`}${v ? html`<span class="li">${this.ic("mdi:lightbulb-on")}${v}${percent()}</span>` : ls.length ? html`<span class="li">${this.ic("mdi:lightbulb-off-outline")}${msg("Off")}</span>` : nothing}
+      </div>
+    </div>`;
+  }
+  // Room overview with optional floors and a custom order
+  rooms() {
+    const g = !!this._pref?.grouped,
+      fl = this.floors(),
+      many = fl.filter((f) => f.name !== msg("Other")).length > 0,
+      ed = this._edit;
+    const tools = html`<div class="tools">
+      ${many ? html`<button class="tb" aria-pressed=${g} @click=${() => this._setPref({ grouped: !g })}>${this.ic("mdi:layers-outline")}${msg("Floors")}</button>` : nothing}${ed ? nothing : html`<button class="tb" @click=${() => this._editHome()}>${this.ic("mdi:pencil-outline")}${msg("Edit")}</button>`}
+    </div>`;
+    const list = (l, k) =>
+      ed
+        ? this.sorter(
+            "room-" + k,
+            l.map((r) => ({ id: r.name, name: r.name })),
+            (n) => this._saveRooms(n),
+          )
+        : html`<div class="rooms">
+            ${repeat(
+              l,
+              (r) => r.name,
+              (r) => this.room(r),
+            )}
+          </div>`;
+    return html`${this.head(msg("Rooms"), tools)}${
+      g && ed
+        ? html`<h3 class="lbl">${msg("Floors")}</h3>
+            ${this.sorter(
+              "floors",
+              fl.map((f) => ({ id: f.name, name: f.name })),
+              (n) => this._setPref({ floors: n }),
+            )}`
+        : nothing
+    }${
+      g
+        ? repeat(
+            fl,
+            (f) => f.name,
+            (f) =>
+              html`<div class="floor"><h3>${f.name}</h3></div>
+                ${list(f.rooms, f.name)}`,
+          )
+        : list(this._c.rooms, "all")
+    }`;
+  }
+  media() {
+    const m = this.byDomain("media_player", (s) => ["playing", "paused"].includes(s.state), this._c.media);
+    if (!m.length) return nothing;
+    return html`${this.head(msg("Now playing"))}
+      <div class="stack">
+        ${m.map((e) => {
+          const s = this.st(e),
+            a = s.attributes,
+            S = (x) => () => this.call("media_player", x, {}, e);
+          return html`<div class="card media">
+            ${a.entity_picture ? html`<img src=${a.entity_picture} alt="" />` : html`<span class="art">${this.ic("mdi:music")}</span>`}<button
+              class="grow"
+              @click=${() => this.info(e)}
+            >
+              <b>${a.media_title ?? this.name(e)}</b><span>${[a.media_artist, this.name(e)].filter(Boolean).join(", ")}</span>
+            </button>
+            <button class="rnd hide-s" aria-label="${msg("Previous")}" @click=${S("media_previous_track")}>${this.ic("mdi:skip-previous")}</button
+            ><button class="rnd pri" aria-label="${msg("Play or pause")}" @click=${S("media_play_pause")}>
+              ${this.ic(s.state === "playing" ? "mdi:pause" : "mdi:play")}</button
+            ><button class="rnd" aria-label="${msg("Next")}" @click=${S("media_next_track")}>${this.ic("mdi:skip-next")}</button>
+          </div>`;
+        })}
+      </div>`;
+  }
+  cameras(title = true) {
+    const c = this._ord("cameras", this.byDomain("camera", undefined, this._c.cameras));
+    if (!c.length) return nothing;
+    return html`${title ? this.head(msg("Cameras")) : nothing}
+      <div class="cams ${!title && c.length < 3 ? "large" : ""}">
+        ${c.map((e) => html`<button class="cam" @click=${() => this.info(e)}><img src=${this.st(e).attributes.entity_picture ?? ""} alt="" loading="lazy" /><span>${this.name(e)}</span></button>`)}
+      </div>`;
+  }
+
+  sortBy(k, v, o) {
+    return html`<label class="sortby"
+      ><span>${msg("Sort by")}</span
+      ><select aria-label="${msg("Sort by")}" @change=${(e) => this._setUi(k, e.target.value)}>
+        ${o.map(([x, n]) => html`<option value=${x} ?selected=${x === v}>${n}</option>`)}
+      </select></label
+    >`;
+  }
+  // Subpages are part of the address (#climate/shades), so notifications can link straight to them
+  // Large screen: four cards with name, value and detail
+  topCards() {
+    const c = this._c,
+      K = [],
+      near = (t) => t === msg("Today") || t === msg("Tomorrow"),
+      large = (t) => t.replace(/^./, (x) => x.toUpperCase()),
+      card = (cls, ic, l, v, sub, go, aria) =>
+        K.push(
+          html`<button class="card tk ${cls}" aria-label=${aria ?? `${l}: ${v}`} @click=${go}>
+            <span class="tki">${ic}</span><span class="tkt"><span>${l}</span><b>${v}</b><em>${sub}</em></span>
+          </button>`,
+        );
+    const w = this.ok(this.wxE);
+    if (w) {
+      const t = this.val(c.outdoor_temperature) ?? w.attributes.temperature,
+        o = this.outlook(),
+        n = (WEATHER[w.state] ?? [w.state])[0],
+        T = o?.tags ?? [];
+      card(
+        "vr2",
+        this.wxi(w.state, new Date()),
+        msg("Weather|card"),
+        html`${t == null ? "" : `${num(Math.round(t) || 0, 0)}°, `}${n.toLowerCase()}`,
+        html`${o ? o.text.replace(msg("around "), "") : ""}${T.map(([i, x]) => html`<i>${this.ic(i)}${x}</i>`)}`,
+        () => this._go("weather"),
+        msg("Weather, {0}", [t == null ? "" : msg("{0} degrees", num(Math.round(t) || 0, 0)), n, o?.text, ...T.map((x) => x[1])].filter(Boolean).join(", ")),
+      );
+    }
+    if (this.val(c.electricity_price) != null) {
+      const l = this.priceLevel(),
+        W = this.val(c.power),
+        v = num(this.priceNow().v, 2);
+      card(
+        l ? "p-" + l[0] : "",
+        this.ic("mdi:lightning-bolt"),
+        msg("Energy"),
+        msg("{0} {cur}/kWh", v),
+        W == null
+          ? this.scheme() === "norgespris"
+            ? msg("Norgespris")
+            : l
+              ? { low: msg("Cheap now"), mid: msg("Normal price"), high: msg("Expensive now") }[l[0]]
+              : msg("Per kWh")
+          : msg("Using {0} W now", num(W, 0)),
+        () => this._go("energy"),
+      );
+    }
+    const po = this.ok(c.mail);
+    if (po) {
+      const d = this.mailDays()[0],
+        t = d ? this._when(d) : po.state;
+      card(
+        near(t) ? "near" : "",
+        this.ic(t === msg("Today") ? "mdi:email" : "mdi:email-outline"),
+        msg("Mail"),
+        t,
+        d ? new Date(d + "T12:00").toLocaleDateString(locale(), { day: "numeric", month: "long" }) : "",
+        () => (d ? (this._mailOpen = true) : this.info(c.mail)),
+      );
+    }
+    const g = this.nextPickup();
+    if (g) {
+      const t = this._when(g.iso),
+        n = g.P.map((x) => x.name.toLowerCase()),
+        txt = n.length > 1 ? n.slice(0, -1).join(", ") + msg(" and ") + n.at(-1) : n[0];
+      card(
+        `waste ${near(t) ? "near" : ""}`,
+        g.P.map((x) => this.wimg(x)),
+        msg("Waste"),
+        t,
+        large(txt),
+        () => (this.waste().length ? (this._wasteOpen = true) : this.info(g.P[0].e)),
+        msg("Waste collection {0}: {1}", t.toLowerCase(), txt),
+      );
+    }
+    return K.length ? html`<div class="tkk">${K}</div>` : nothing;
+  }
+  _tabs() {
+    const c = this._c,
+      R = arr(c.rooms),
+      has = {
+        climate: () => this.ok(c.main_climate) || R.some((r) => arr(r.climate).length || arr(r.blinds).length || r.temperature || r.humidity),
+        energy: () => this.ok(c.electricity_price) || this.ok(c.power) || c.meter || this._energyDevices().length,
+        security: () =>
+          this.ok(c.alarm) ||
+          arr(c.locks).length ||
+          this.ok(c.garage_door) ||
+          this.doors().length ||
+          this.dangers().length ||
+          this.byDomain("camera", undefined, c.cameras).length,
+      };
+    return TABS.filter(([k]) => !has[k] || has[k]());
+  }
+  // Devices with a power sensor. Found in the rooms when "devices" is not configured.
+  _energyDevices() {
+    if (this._base?.devices) return arr(this._c.devices);
+    return arr(this._c.rooms).flatMap((r) =>
+      arr(r.auto?.appliances)
+        .filter((e) => r.auto.info[e]?.c?.switch)
+        .map((e) => ({ name: this._roomName(r, e), icon: r.auto.info[e].icon, ...r.auto.info[e].c })),
+    );
+  }
+  subs(title, list, extra) {
+    const l = list.filter((x) => x && x[2]),
+      cur = l.find((x) => x[0] === this._sub) ?? l[0];
+    const ed = this._edit && cur?.[3];
+    return html`<header>
+        <h1>${title}</h1>
+        ${extra ?? (cur?.[3] ? this.editBtn() : nothing)}
+      </header>
+      ${l.length > 1 ? html`<div class="filter subs" role="group" aria-label="${msg("Choose view")}">${l.map(([k, n]) => html`<button aria-pressed=${cur[0] === k} @click=${() => this._go(`${this._tab}/${k}`)}>${this.ic(SUBPAGE_ICON[k] ?? "mdi:circle-small")}<span>${n}</span></button>`)}</div>` : nothing}
+      ${cur ? html`<div class="subpage">${ed ? html`<div class="narrow">${cur[3]()}</div>` : cur[2]()}</div>` : this.empty(msg("Nothing to show here."))}`;
+  }
+
+  // Generic row for any entity
+  item(e, conf) {
+    const s = this.ok(e),
+      d = e.split(".")[0];
+    if (!s) return nothing;
+    const un = Number.isNaN(Number(s.state)) ? undefined : s.attributes.unit_of_measurement,
+      st =
+        Number.isNaN(Number(s.state)) || s.state === ""
+          ? (this._hass.formatEntityState?.(s) ?? s.state)
+          : Number(s.state).toLocaleString(locale(), { maximumFractionDigits: 2 });
+    const field = d === "input_number" && hit(e, this._c.number_fields);
+    const svc = field ? null : d === "counter" ? "counter" : d === "input_number" ? "input_number" : null;
+    return html`<div class="row">
+      <button class="ri" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+        ${this.ic(s.attributes.icon ?? { counter: "mdi:counter", input_number: "mdi:numeric", input_select: "mdi:form-select", fan: "mdi:fan", media_player: "mdi:speaker", vacuum: "mdi:robot-vacuum", scene: "mdi:palette", script: "mdi:script-text-outline", automation: "mdi:robot", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline" }[d] ?? "mdi:information-outline")}</button
+      ><button class="grow" @click=${() => this.info(e)}>
+        <b>${this.name(e)}</b
+        >${svc || field || d === "input_select" ? nothing : html`<span>${{ on: msg("On"), off: msg("Off") }[st] ?? st}${un === "%" ? percent() : un ? " " + un : ""}</span>`}
+      </button>
+      ${
+        field
+          ? html`<label class="field"
+              ><input
+                inputmode="decimal"
+                enterkeyhint="done"
+                autocomplete="off"
+                aria-label=${this.name(e)}
+                .value=${live(Number(s.state).toLocaleString(locale(), { maximumFractionDigits: 2 }))}
+                @focus=${(x) => x.target.select()}
+                @keydown=${(x) => x.key === "Enter" && x.target.blur()}
+                @change=${(x) => this._setNum(e, x.target)}
+              />${un ? html`<span>${un}</span>` : nothing}</label
+            >`
+          : svc
+            ? html`<div class="step">
+                <button aria-label="${msg("Less")}" @click=${() => this.call(svc, "decrement", {}, e)}>${this.ic("mdi:minus")}</button
+                ><b>${st}${un ? html`<small>${un === "%" ? percent() : ` ${un}`}</small>` : nothing}</b
+                ><button aria-label="${msg("More")}" @click=${() => this.call(svc, "increment", {}, e)}>${this.ic("mdi:plus")}</button>
+              </div>`
+            : d === "input_select"
+              ? html`<select aria-label=${this.name(e)} @change=${(x) => this.call(d, "select_option", { option: x.target.value }, e)}>
+                  ${s.attributes.options.map((o) => html`<option ?selected=${o === s.state}>${o}</option>`)}
+                </select>`
+              : ["scene", "script", "button", "input_button"].includes(d)
+                ? html`<button class="pill" @click=${() => this.call(d, d.includes("button") ? "press" : "turn_on", {}, e)}>
+                    ${this.ic("mdi:play")}${msg("Run")}
+                  </button>`
+                : ["switch", "input_boolean", "fan", "humidifier", "siren", "automation", "light"].includes(d)
+                  ? html`<button
+                      class="tog"
+                      role="switch"
+                      aria-checked=${s.state === "on"}
+                      aria-label=${this.name(e)}
+                      @click=${() => {
+                        const run = () => this.call("homeassistant", "toggle", {}, e);
+                        conf && s.state !== "on" ? this.ask(conf, msg("Turn on"), run) : run();
+                      }}
+                    >
+                      ${KNOB}
+                    </button>`
+                  : nothing
+      }
+    </div>`;
+  }
+
+  // Rows in the rooms
+  _ownName(e) {
+    const o = this._pref?.overrides?.[e]?.name;
+    if (o || e.startsWith("cover.")) return o ?? this.name(e);
+    return this.st(e)?.attributes.friendly_name ?? this.name(e);
+  }
+  _roomName(r, e) {
+    return this._c.names?.[e] ?? r.auto?.name[e] ?? (e.startsWith("binary_sensor.") ? this.short(e) : this.name(e));
+  }
+  _text(e) {
+    const s = this.ok(e);
+    if (!s) return;
+    const c = s.attributes.device_class,
+      u = s.attributes.unit_of_measurement,
+      v = Number(s.state);
+    if (e.startsWith("binary_sensor."))
+      return MOVE.includes(c) ? (s.state === "on" ? msg("Motion") : msg("No motion")) : s.state === "on" ? msg("On") : msg("Off");
+    if (s.state === "" || Number.isNaN(v)) return this._hass.formatEntityState?.(s) ?? s.state;
+    return c === "temperature" ? `${num(v)}°` : `${num(v, 0)}${u === "%" ? percent() : u ? " " + ({ lx: "lux", mL: "ml" }[u] ?? u) : ""}`;
+  }
+  safetyRow(r, e) {
+    const s = this.ok(e),
+      a = s?.attributes,
+      n = this._roomName(r, e),
+      d = e.split(".")[0],
+      important = d !== "lock" || arr(this._c.locks).includes(e);
+    let ic = "mdi:help-circle-outline",
+      t = msg("Unavailable"),
+      bad = !s,
+      btn = nothing;
+    if (d === "lock") {
+      const lk = s?.state === "locked";
+      ic = lk ? "mdi:lock" : "mdi:lock-open-variant";
+      t = s ? (LOCK[s.state] ?? s.state) : t;
+      bad = !s || (important && !lk) || s.state === "jammed";
+      if (s)
+        btn = html`<button
+          class="pill"
+          aria-label="${lk ? msg("Unlock") : msg("Lock")} ${n}"
+          @click=${() => (lk ? this.ask(msg("Unlock {0}?", n.toLowerCase()), msg("Unlock"), () => this.call("lock", "unlock", {}, e)) : this.call("lock", "lock", {}, e))}
+        >
+          ${this.ic(lk ? "mdi:lock-open-variant" : "mdi:lock")}${lk ? msg("Unlock") : msg("Lock")}
+        </button>`;
+    } else if (d === "cover") {
+      const cl = s?.state === "closed";
+      ic = cl ? "mdi:garage-variant" : "mdi:garage-open-variant";
+      t = s ? (COVER[s.state] ?? s.state) : t;
+      bad = !cl;
+      if (s)
+        btn = html`<button
+          class="pill"
+          aria-label="${cl ? msg("Open|verb") : msg("Close")} ${n}"
+          @click=${() => this.ask(cl ? msg("Open {0}?", n.toLowerCase()) : msg("Close {0}?", n.toLowerCase()), cl ? msg("Open|verb") : msg("Close"), () => this.call("cover", cl ? "open_cover" : "close_cover", {}, e))}
+        >
+          ${this.ic(cl ? "mdi:arrow-up" : "mdi:arrow-down")}${cl ? msg("Open|verb") : msg("Close")}
+        </button>`;
+    } else if (s) {
+      const z = HAZARD[a.device_class];
+      bad = s.state === "on";
+      ic = z ? z[2] : bad ? "mdi:door-open" : "mdi:door-closed";
+      t = z ? z[bad ? 1 : 0] : bad ? msg("Open") : msg("Closed");
+    } else ic = HAZARD[this.st(e)?.attributes.device_class]?.[2] ?? "mdi:help-circle-outline";
+    const bat = this._batteryOf(e),
+      sd = bad && s && !HAZARD[a.device_class] ? this.changedAt(e) : null,
+      und = [btn === nothing ? null : t, sd ? `${btn === nothing ? msg("Since") : msg("since")} ${sd}` : null].filter(Boolean).join(", "),
+      lowBattery = bat != null && Number(bat) <= (this._c.battery_threshold ?? 20);
+    return html`<div class="row ${bad ? "isopen" : ""}">
+      <button
+        class="ri ${!bad && important && (d === "lock" || d === "cover") ? "safe" : ""}"
+        aria-label="${msg("{0} in Home Assistant", this.name(e))}"
+        @click=${() => this.info(e)}
+      >
+        ${this.ic(ic)}</button
+      ><button class="grow" @click=${() => this.info(e)}>
+        <b>${n}</b
+        >${und || lowBattery ? html`<span>${und}${lowBattery ? html`${und ? ", " : ""}<em class="lowbatt">${msg("battery")} ${num(Number(bat), 0)}${percent()}</em>` : nothing}</span>` : nothing}</button
+      >${btn === nothing ? html`<span class="tag ${bad ? "bad" : ""}">${t}</span>` : btn}
+    </div>`;
+  }
+  // Device types that are not a plain switch. Each type gets its own status and action.
+  type(r, e) {
+    const s = this.ok(e),
+      d = e.split(".")[0],
+      n = this._roomName(r, e),
+      a = s?.attributes ?? {},
+      st = s?.state,
+      K = (l, i, sv, sp) => ({ l, i, go: () => (sp ? this.ask(sp, l, () => this.call(d, sv, {}, e)) : this.call(d, sv, {}, e)) }),
+      lower = n.toLowerCase();
+    if (d === "valve")
+      return {
+        icon: st === "closed" ? "mdi:valve-closed" : "mdi:valve-open",
+        runtime: st === "open",
+        text: { open: msg("Open"), closed: msg("Shut"), opening: msg("Opening"), closing: msg("Shutting") }[st] ?? msg("Unavailable"),
+        button: !s
+          ? null
+          : st === "closed"
+            ? K(msg("Open|verb"), "mdi:valve-open", "open_valve", msg("Open {0}?", lower))
+            : K(msg("Shut|verb"), "mdi:valve-closed", "close_valve", msg("Shut {0}?", lower)),
+      };
+    if (d === "lawn_mower")
+      return {
+        icon: "mdi:robot-mower-outline",
+        runtime: st === "mowing",
+        text:
+          { mowing: msg("Mowing"), docked: msg("Docked"), paused: msg("Paused"), returning: msg("Returning to dock|mower"), error: msg("Error") }[st] ??
+          msg("Unavailable"),
+        button: !s ? null : st === "mowing" ? K(msg("Dock"), "mdi:home-import-outline", "dock") : K(msg("Start"), "mdi:play", "start_mowing"),
+      };
+    if (d === "water_heater")
+      return {
+        icon: "mdi:water-boiler",
+        runtime: false,
+        text: !s
+          ? msg("Unavailable")
+          : [
+              {
+                off: msg("Off"),
+                eco: msg("Eco"),
+                electric: msg("Electric"),
+                gas: msg("Gas"),
+                heat_pump: msg("Heat pump"),
+                high_demand: msg("High demand"),
+                performance: msg("Powerful"),
+              }[st] ?? st,
+              a.current_temperature != null ? msg("now {0}°", num(a.current_temperature, 0)) : null,
+              a.temperature != null ? msg("target {0}°", num(a.temperature, 0)) : null,
+            ]
+              .filter(Boolean)
+              .join(", "),
+      };
+    if (d === "fan")
+      return {
+        icon: "mdi:fan",
+        runtime: st === "on",
+        switch: true,
+        text: st === "on" ? (a.percentage ? msg("On, {0}%", num(a.percentage, 0)) : msg("On")) : st === "off" ? msg("Off") : msg("Unavailable"),
+      };
+    if (d === "humidifier") {
+      const av = a.device_class === "dehumidifier";
+      return {
+        icon: av ? "mdi:air-humidifier-off" : "mdi:air-humidifier",
+        runtime: st === "on",
+        switch: true,
+        text: st === "on" ? (a.humidity ? msg("On, target {0}%", num(a.humidity, 0)) : msg("On")) : st === "off" ? msg("Off") : msg("Unavailable"),
+      };
+    }
+    return null;
+  }
+  appliance(r, e) {
+    if (e.startsWith("vacuum.")) return this.robotRow(e, "room-" + r.name);
+    if (/^(valve|lawn_mower|water_heater)\./.test(e)) {
+      const y = this.type(r, e),
+        n = this._roomName(r, e);
+      return html`<div class="row">
+        <button class="ri ${y.runtime ? "act" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(y.icon)}</button
+        ><button class="grow" @click=${() => this.info(e)}><b>${n}</b><span>${y.text}</span></button
+        >${y.button ? html`<button class="pill" aria-label="${y.button.l}, ${n}" @click=${y.button.go}>${this.ic(y.button.i)}${y.button.l}</button>` : nothing}
+      </div>`;
+    }
+    const x = r.auto.info[e],
+      n = this._roomName(r, e);
+    if (!x) return this.item(e);
+    const c = x.c,
+      b = c?.switch ?? (x.prog ? null : e),
+      s = b && this.ok(b),
+      on = s?.state === "on",
+      w = c && this.val(c.power),
+      p = x.prog && this.ok(x.prog),
+      P = p?.state,
+      act = P === "run" || (w ?? 0) >= 5,
+      bits = [];
+    if (p) {
+      bits.push(RUN_STATE[P] ?? this._hass.formatEntityState?.(p) ?? P);
+      if (["run", "pause"].includes(P)) {
+        const q = this.val(x.remaining),
+          u = this.st(x.remaining)?.attributes.unit_of_measurement,
+          min = q == null ? null : Math.round(q * ({ h: 60, min: 1, s: 1 / 60 }[u] ?? 1));
+        if (min) bits.push(min >= 60 ? msg("{0} h {1} min left", Math.floor(min / 60), min % 60) : msg("{0} min left", min));
+        else if (this.val(x.progress) != null) bits.push(`${num(this.val(x.progress), 0)}${percent()}`);
+      }
+      if (this.ok(x.door)?.state === "on") bits.push(msg("door is open"));
+    } else bits.push(on ? (w == null ? msg("On") : w >= 1 ? `${num(w, 0)} W` : msg("Inactive")) : msg("Off"));
+    if (p && w >= 5) bits.push(`${num(w, 0)} W`);
+    return html`<div class="row">
+      <button class="ri ${act ? "hot" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+        ${this.ic(x.icon ?? "mdi:power-plug")}</button
+      ><button class="grow" @click=${() => this._showAppliance(r, e)}>
+        <b>${n}</b
+        ><span>${bits.join(", ")}</span
+        >${["run", "pause"].includes(P) && this.val(x.progress) != null ? html`<i class="prog"><u style="width:${this.val(x.progress)}%"></u></i>` : nothing}
+      </button>
+      ${
+        s
+          ? html`<button
+              class="tog"
+              role="switch"
+              aria-checked=${on}
+              aria-label=${n}
+              @click=${() => {
+                const run = () => this.call("homeassistant", on ? "turn_off" : "turn_on", {}, b);
+                on && c?.confirm ? this.ask(msg("Turn off {0}?", n.toLowerCase()), msg("Turn off"), run) : run();
+              }}
+            >
+              ${KNOB}
+            </button>`
+          : nothing
+      }
+    </div>`;
+  }
+  // Large screen: appliances as tiles, with progress while running and usage for the last 24 hours
+  async _loadWatts(ids) {
+    const nu = Date.now();
+    this._wattLoadedAt ??= {};
+    ids = ids.filter((e) => e && nu - (this._wattLoadedAt[e] ?? 0) > 3e5);
+    if (!ids.length) return;
+    ids.forEach((e) => (this._wattLoadedAt[e] = nu));
+    await null;
+    try {
+      const R = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: new Date(nu - 864e5).toISOString(),
+        statistic_ids: ids,
+        period: "hour",
+        types: ["mean"],
+      });
+      this._wattHistory = {
+        ...this._wattHistory,
+        ...Object.fromEntries(
+          ids.map((e) => [
+            e,
+            arr(R?.[e])
+              .filter((x) => x.mean != null)
+              .map((x) => x.mean),
+          ]),
+        ),
+      };
+    } catch (x) {
+      console.warn("husly: could not load appliance usage", x);
+    }
+  }
+  // Large screen: one shared tile for everything in the rooms. Icon at the top, something to tap or read on the right, name and status below.
+  tile(e, { icon, name, text, right, cls = "", fill, vis }) {
+    return html`<div class="fx ${cls}" style=${fill == null ? nothing : `--v:${fill}%`}>
+      <button
+        class="fo"
+        aria-label="${msg(
+          "{0}, {1}. Show details",
+          name,
+          []
+            .concat(text ?? [])
+            .filter((x) => typeof x === "string")
+            .join(", "),
+        )}"
+        @click=${vis ?? (() => this.info(e))}
+      ></button>
+      <div class="f1">
+        <button class="fi" aria-label="${msg("{0} in Home Assistant", name)}" @click=${() => this.info(e)}>${this.ic(icon)}</button
+        ><span class="fh2">${right ?? nothing}</span>
+      </div>
+      <b>${name}</b><span class="f2">${text}</span>
+    </div>`;
+  }
+  tiles(l, f) {
+    return html`<div class="fg">${repeat(l, (e) => e, f)}</div>`;
+  }
+  applianceTiles(r, l) {
+    this._loadWatts(l.map((e) => r.auto.info[e]?.c?.power));
+    return this.tiles(l, (e) => (e.startsWith("vacuum.") ? this.robotTile(r, e) : this.applianceTile(r, e)));
+  }
+  robotTile(r, e) {
+    const V = this.vac(e),
+      s = this.st(e).state;
+    return this.tile(e, {
+      icon: s === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
+      name: this.name(e),
+      text: this.vacTxt(e, V),
+      cls: s === "error" ? "bad" : s === "cleaning" ? "act" : "",
+      right: this.vacBtns(e),
+      vis: () => {
+        this._go(`robot/${e.split(".")[1]}`);
+        this._from = "room-" + r.name;
+      },
+    });
+  }
+  // Appliance dialog: status, program, what needs refilling, recent runs and usage
+  _showAppliance(r, e) {
+    this._appliance = { r: r.name, e };
+    this._loadAppliance(e, r.auto.info[e]?.c?.power);
+    this.requestUpdate();
+  }
+  async _loadAppliance(e, W) {
+    this._applianceHistory ??= {};
+    const nu = Date.now(),
+      prog = !!this._c.rooms.some((r) => r.auto?.info[e]?.prog);
+    if (nu - (this._applianceHistory[e]?.t ?? 0) < 12e4) return;
+    const from = new Date(nu - 6 * 864e5);
+    from.setHours(0, 0, 0, 0);
+    const o = { t: nu };
+    const [h, w] = await Promise.all([
+      prog
+        ? this._hass
+            .callWS({
+              type: "history/history_during_period",
+              start_time: from.toISOString(),
+              entity_ids: [e],
+              minimal_response: true,
+              no_attributes: true,
+              significant_changes_only: false,
+            })
+            .catch(() => null)
+        : null,
+      W
+        ? this._hass
+            .callWS({ type: "recorder/statistics_during_period", start_time: from.toISOString(), statistic_ids: [W], period: "hour", types: ["mean"] })
+            .catch(() => null)
+        : null,
+    ]);
+    if (h) {
+      const K = [];
+      let k = null;
+      for (const x of arr(h[e])) {
+        const st = x.s ?? x.state,
+          t = (x.lu ?? x.lc) * 1000 || +new Date(x.last_changed);
+        if (st === "run" && !k) k = { a: t };
+        else if (k && !["run", "pause", "unavailable", "unknown"].includes(st)) {
+          k.b = t;
+          K.push(k);
+          k = null;
+        }
+      }
+      if (k) K.push(k);
+      o.runs = K.filter((x) => !x.b || x.b - x.a > 6e4).reverse();
+    }
+    if (w) {
+      const D = new Map();
+      for (let i = 0; i < 7; i++) D.set(day(from, i), 0);
+      arr(w[W]).forEach((x) => {
+        const d = day(new Date(typeof x.start === "number" ? x.start : +new Date(x.start)));
+        if (D.has(d) && x.mean != null) D.set(d, D.get(d) + x.mean / 1000);
+      });
+      o.days = [...D];
+    }
+    this._applianceHistory = { ...this._applianceHistory, [e]: o };
+    this.requestUpdate();
+  }
+  applianceDialog() {
+    const A = this._appliance,
+      r = A && this._c.rooms.find((q) => q.name === A.r),
+      e = A?.e;
+    if (!r || !this.st(e)) return nothing;
+    const shut = () => {
+        this._appliance = null;
+        this.requestUpdate();
+      },
+      x = r.auto?.info[e] ?? {},
+      n = this._roomName(r, e),
+      h = this._hass,
+      id = h.entities?.[e]?.device_id,
+      c = x.c,
+      w = c && this.val(c.power),
+      P = x.prog && this.ok(x.prog)?.state,
+      running = ["run", "pause"].includes(P),
+      b = c?.switch ?? (x.prog ? null : e),
+      s = b && this.ok(b),
+      on = s?.state === "on";
+    const sib = x.prog && id ? Object.keys(h.entities).filter((k) => h.entities[k].device_id === id && this.ok(k)) : [],
+      K = (re, d) =>
+        sib.find(
+          (q) =>
+            (!d || q.startsWith(d + ".")) &&
+            !/hob_zone|_sone_/.test(`${h.entities[q].translation_key} ${q}`) &&
+            re.test(`${h.entities[q].translation_key ?? ""} ${q}`),
+        ),
+      v = (q) => q && this.ok(q)?.state;
+    const card = (q) => {
+      const t = String(this.st(q)?.attributes.friendly_name ?? q);
+      return t.toLowerCase().startsWith(n.toLowerCase() + " ") ? t.slice(n.length + 1).replace(/^./, (z) => z.toUpperCase()) : t;
+    };
+    const prg = (q) => {
+      const t = v(q);
+      if (!t || ["unknown", "none", "unavailable"].includes(t)) return null;
+      return PROGRAM[t.split("_").at(-1)] ?? this._hass.formatEntityState?.(this.st(q)) ?? t;
+    };
+    const duration = (m) => (m >= 60 ? msg("{0} h{1}", Math.floor(m / 60), m % 60 ? ` ${m % 60} min` : "") : msg("{0} min", m)),
+      min = (q) => {
+        const z = this.val(q);
+        return z == null ? 0 : Math.round(z * ({ h: 60, min: 1, s: 1 / 60 }[this.st(q).attributes.unit_of_measurement] ?? 1));
+      };
+    const remaining = running ? min(x.remaining) : 0,
+      progress = running ? this.val(x.progress) : null,
+      phase = running && PHASE[String(v(K(/program_phase|programfase/))).toLowerCase()],
+      doneAt = new Date(Date.now() + remaining * 6e4);
+    const status = x.prog
+        ? P
+          ? (RUN_STATE[P] ?? P)
+          : msg("Unavailable")
+        : !s
+          ? msg("Unavailable")
+          : on
+            ? w >= 5
+              ? msg("Active|running")
+              : msg("On")
+            : msg("Off"),
+      H = this._applianceHistory?.[e],
+      F = [];
+    const pr = prg(K(/active_program|aktivt_program/)) ?? (x.prog ? prg(K(/select_program|valgt_program/)) : null);
+    if (pr) F.push([running ? msg("Program") : msg("Selected program"), pr]);
+    if (this.ok(x.door)) F.push([msg("Door"), v(x.door) === "on" ? msg("Open") : msg("Closed")]);
+    const ot = K(/oven_current_temperature|ovn_temperatur$/, "sensor"),
+      os = K(/setpoint_temperature|innstilt_temperatur/, "number");
+    if (ot) F.push([msg("Temperature"), `${num(this.val(ot), 0)}°${running && this.val(os) != null ? msg(" of {0}°", num(this.val(os), 0)) : ""}`]);
+    for (const [re, l] of [
+      [/sensor_salt|_salt$/, msg("Salt")],
+      [/rinse_aid|glansemiddel/, msg("Rinse aid")],
+    ]) {
+      const q = v(K(re, "sensor"));
+      if (q) F.push([l, { full: msg("Full"), nearly_empty: msg("Nearly empty"), empty: msg("Empty") }[q] ?? q, /empty/.test(q)]);
+    }
+    if (w != null) F.push([msg("Power now|appliance"), `${num(w, 0)} W`]);
+    const weekKwh = H?.days?.reduce((q, y) => q + y[1], 0),
+      price = this.val(this._c.electricity_price) != null ? this.priceNow()?.v : null;
+    if (weekKwh >= 0.05) {
+      F.push([msg("Last 7 days"), `${num(weekKwh, 1)} kWh`]);
+      if (price != null) F.push([msg("Approx."), msg("{0} {cur}", num(weekKwh * price, weekKwh * price < 10 ? 2 : 0))]);
+    }
+    const zones = sib
+      .filter((q) => /hob_zone_state|sone_\d+_tilstand/.test(`${h.entities[q].translation_key} ${q}`))
+      .map((q) => ({ q, z: q.match(/(\d+)_[a-z]+$/)?.[1], t: v(q) }))
+      .filter((q) => ["active", "residuelheat"].includes(q.t));
+    const warning = sib.filter((q) => q.startsWith("binary_sensor.") && this.st(q).attributes.device_class === "problem" && v(q) === "on"),
+      options = sib.filter(
+        (q) => q.startsWith("switch.") && !h.entities[q].entity_category && !/power_state|_av_pa$/.test(`${h.entities[q].translation_key} ${q}`),
+      ),
+      stopButton =
+        running &&
+        x.prog &&
+        Object.keys(h.entities).find(
+          (q) =>
+            q.startsWith("button.") &&
+            h.entities[q].device_id === id &&
+            /abort_program|_avbryt$/.test(`${h.entities[q].translation_key} ${q}`) &&
+            h.states[q] &&
+            h.states[q].state !== "unavailable",
+        );
+    const dn = (t) => {
+        const d = new Date(t),
+          i = Math.round((new Date(day(new Date()) + "T12:00") - new Date(day(d) + "T12:00")) / 864e5);
+        return i === 0 ? msg("Today") : i === 1 ? msg("Yesterday") : d.toLocaleDateString(locale(), { weekday: "long" }).replace(/^./, (z) => z.toUpperCase());
+      },
+      kl = (t) => {
+        const d = new Date(t);
+        return `${formatTime(d.getHours(), d.getMinutes())}`;
+      },
+      peakValue = Math.max(0.01, ...arr(H?.days).map((y) => y[1]));
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && !this._ask && shut()}>
+      <section class="dlg appv" role="dialog" aria-modal="true" aria-label=${n} @click=${(k) => k.stopPropagation()}>
+        <header>
+          <span class="fi ${running || w >= 5 ? "paa" : ""}">${this.ic(x.icon ?? "mdi:power-plug")}</span
+          ><span class="an"><b>${n}</b><span>${[status, phase].filter(Boolean).join(", ")}</span></span
+          >${
+            s
+              ? html`<button
+                  class="tog"
+                  role="switch"
+                  aria-checked=${on}
+                  aria-label="${msg("{0}, power", n)}"
+                  @click=${() => {
+                    const run = () => this.call("homeassistant", on ? "turn_off" : "turn_on", {}, b);
+                    on && c?.confirm ? this.ask(msg("Turn off {0}?", n.toLowerCase()), msg("Turn off"), run) : run();
+                  }}
+                >
+                  ${KNOB}
+                </button>`
+              : nothing
+          }<button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <section class="ar">
+          ${
+            running
+              ? html`<section class="ag">
+                  <p>
+                    <strong>${remaining ? duration(remaining) : msg("In progress")}</strong
+                    >${remaining && P === "run" ? html`<span>${msg("done around")} ${kl(doneAt)}</span>` : nothing}
+                  </p>
+                  ${progress != null ? html`<i class="prog"><u style="width:${progress}%"></u></i>` : nothing}
+                </section>`
+              : nothing
+          }
+          ${warning.map((q) => html`<p class="av">${this.ic("mdi:alert-outline")}${card(q)}</p>`)}
+          ${
+            F.length
+              ? html`<dl>
+                  ${F.map(
+                    ([l, t, obs]) =>
+                      html`<span class=${obs ? "obs" : ""}
+                        ><dt>${l}</dt>
+                        <dd>${t}</dd></span
+                      >`,
+                  )}
+                </dl>`
+              : nothing
+          }
+          ${
+            zones.length
+              ? html`<h3>${msg("Zones")}</h3>
+                  ${zones.map((q) => html`<p class="al"><b>${msg("Zone")} ${q.z}</b><span>${q.t === "active" ? msg("In use") : msg("Residual heat")}</span></p>`)}`
+              : nothing
+          }
+          ${
+            H?.days && weekKwh >= 0.05
+              ? html`<h3>${msg("Usage per day")}</h3>
+                  <section class="ad">
+                    ${H.days.map(([d, k]) => html`<span><em>${k >= 0.05 ? num(k, 1) : ""}</em><i style="height:${Math.max(3, (k / peakValue) * 72)}px"></i><small>${new Date(d + "T12:00").toLocaleDateString(locale(), { weekday: "short" }).replace(".", "")}</small></span>`)}
+                  </section>`
+              : nothing
+          }
+          ${
+            x.prog
+              ? html`<h3>${msg("Recent runs")}</h3>
+                  ${!H ? html`<p class="ak">${msg("Loading history.")}</p>` : !H.runs?.length ? html`<p class="ak">${msg("No runs in the last week.")}</p>` : html`${H.runs.slice(0, 5).map((k) => html`<p class="al"><b>${dn(k.a)}</b><span>${msg("at")} ${kl(k.a)}${k.b ? msg(" to {0}", kl(k.b)) : ""}</span><em>${k.b ? duration(Math.max(1, Math.round((k.b - k.a) / 6e4))) : msg("In progress")}</em></p>`)}${H.runs.length > 5 ? html`<p class="ak">${H.runs.length} ${msg("runs in the last week")}</p>` : nothing}`}`
+              : nothing
+          }
+          ${
+            options.length
+              ? html`<h3>${msg("Settings")}</h3>
+                  ${options.map((q) => html`<p class="al"><b>${card(q)}</b><button class="tog" role="switch" aria-checked=${v(q) === "on"} aria-label=${card(q)} @click=${() => this.call("switch", v(q) === "on" ? "turn_off" : "turn_on", {}, q)}>${KNOB}</button></p>`)}`
+              : nothing
+          }
+          ${stopButton ? html`<button class="pill" @click=${() => this.ask(msg("Stop the program on {0}?", n.toLowerCase()), msg("Stop"), () => this.call("button", "press", {}, stopButton))}>${this.ic("mdi:stop")}${msg("Stop the program")}</button>` : nothing}
+          <button
+            class="link"
+            @click=${() => {
+              shut();
+              this.info(e);
+            }}
+          >
+            ${msg("Show in Home Assistant")} ${this.ic("mdi:chevron-right")}
+          </button>
+        </section>
+      </section>
+    </div>`;
+  }
+  applianceTile(r, e) {
+    const y = !r.auto.info[e]?.c && this.type(r, e);
+    if (y) {
+      const n = this._roomName(r, e),
+        on = this.ok(e)?.state === "on";
+      return this.tile(e, {
+        icon: y.icon,
+        name: n,
+        text: y.text,
+        cls: y.runtime ? "act" : "",
+        right: y.button
+          ? html`<button class="pill" aria-label="${y.button.l}, ${n}" @click=${y.button.go}>${this.ic(y.button.i)}${y.button.l}</button>`
+          : y.switch && this.ok(e)
+            ? html`<button
+                class="tog"
+                role="switch"
+                aria-checked=${on}
+                aria-label=${n}
+                @click=${() => this.call("homeassistant", on ? "turn_off" : "turn_on", {}, e)}
+              >
+                ${KNOB}
+              </button>`
+            : nothing,
+      });
+    }
+    const x = r.auto.info[e] ?? {},
+      n = this._roomName(r, e),
+      h = this._hass,
+      c = x.c,
+      b = c?.switch ?? (x.prog ? null : e),
+      s = b && this.ok(b),
+      on = s?.state === "on",
+      w = c && this.val(c.power),
+      p = x.prog && this.ok(x.prog),
+      P = p?.state,
+      running = ["run", "pause"].includes(P),
+      act = P === "run" || (w ?? 0) >= 5,
+      L = [],
+      id = h.entities?.[e]?.device_id;
+    const sib = p && id ? Object.keys(h.entities).filter((k) => h.entities[k].device_id === id && this.ok(k)) : [],
+      K = (k) => sib.find((q) => h.entities[q].translation_key === k || q.endsWith("_" + k));
+    let t = p
+        ? (RUN_STATE[P] ?? this._hass.formatEntityState?.(p) ?? P)
+        : on
+          ? w == null
+            ? msg("On")
+            : w >= 5
+              ? msg("Active|running")
+              : msg("Ready")
+          : msg("Off"),
+      time = "",
+      fill;
+    if (running) {
+      const u = this.st(x.remaining)?.attributes.unit_of_measurement,
+        q = this.val(x.remaining),
+        min = q == null ? 0 : Math.round(q * ({ h: 60, min: 1, s: 1 / 60 }[u] ?? 1)),
+        f = new Date(Date.now() + min * 6e4),
+        d = this.val(x.progress);
+      if (d != null) fill = d;
+      const raw = this.ok(K("sensor_program_phase") ?? K("programfase"))?.state,
+        fa = PHASE[String(raw).toLowerCase()];
+      if (fa && P === "run") t = fa;
+      if (min) {
+        time = min >= 60 ? msg("{0} h {1} min", Math.floor(min / 60), min % 60) : msg("{0} min", min);
+        if (P === "run") L.push(msg("done around {0}", formatTime(f.getHours(), f.getMinutes())));
+      }
+    }
+    let warning = null;
+    for (const [k, k2, q] of [
+      ["sensor_salt", "salt", msg("Refill salt")],
+      ["sensor_rinse_aid", "glansemiddel", msg("Refill rinse aid")],
+    ])
+      if (/empty/.test(this.ok(K(k) ?? K(k2))?.state ?? "")) warning ??= q;
+    const W = arr(c && this._wattHistory?.[c.power]),
+      kwh = W.reduce((q, y) => q + y, 0) / 1000,
+      overridesMap = this.val(
+        sib.find((q) => /oven_current_temperature|stekeovn_temperatur|kombiovn_temperatur/.test(`${h.entities[q].translation_key} ${q}`)),
+      ),
+      so = sib.filter((q) => /hob_zone_power_level/.test(h.entities[q].translation_key ?? "") && !["off", "unknown", "0"].includes(this.st(q).state)).length;
+    if (so) L.push(msg("{0} {1} in use", so, so === 1 ? msg("zone") : msg("zones")));
+    if (!running) {
+      if (this.ok(x.door)?.state === "on") L.push(msg("door is open"));
+      if (w >= 5) L.push(`${num(w, 0)} W`);
+      else if (kwh >= 0.05) L.push(msg("{0} kWh last 24 hours", num(kwh, 1)));
+    }
+    const toggle = s
+      ? html`<button
+          class="tog"
+          role="switch"
+          aria-checked=${on}
+          aria-label=${n}
+          @click=${() => {
+            const run = () => this.call("homeassistant", on ? "turn_off" : "turn_on", {}, b);
+            on && c?.confirm ? this.ask(msg("Turn off {0}?", n.toLowerCase()), msg("Turn off"), run) : run();
+          }}
+        >
+          ${KNOB}
+        </button>`
+      : nothing;
+    return this.tile(e, {
+      vis: () => this._showAppliance(r, e),
+      icon: x.icon ?? "mdi:power-plug",
+      name: n,
+      cls: `${act ? "hot" : ""} ${running ? "running" : ""}`,
+      fill,
+      text: warning ? html`<em class="refill">${warning}</em>` : [t, ...L].join(", "),
+      right: html`${time ? html`<strong>${time}</strong>` : overridesMap >= 40 ? html`<strong>${num(overridesMap, 0)}°</strong>` : nothing}${toggle}`,
+    });
+  }
+  _batteryOf(e) {
+    const h = this._hass,
+      id = h.entities?.[e]?.device_id;
+    return (
+      this.ok(e)?.attributes.battery_level ??
+      this.val(
+        id &&
+          Object.keys(h.entities).find((x) => h.entities[x].device_id === id && x.startsWith("sensor.") && this.ok(x)?.attributes.device_class === "battery"),
+      )
+    );
+  }
+  safetyTile(r, e) {
+    const s = this.ok(e),
+      n = this._roomName(r, e),
+      d = e.split(".")[0],
+      important = d !== "lock" || arr(this._c.locks).includes(e),
+      sd = this.changedAt(e),
+      bat = this._batteryOf(e);
+    let ic = HAZARD[this.st(e)?.attributes.device_class]?.[2] ?? "mdi:help-circle-outline",
+      t = msg("Unavailable"),
+      bad = !s,
+      ok = false,
+      btn = nothing;
+    const B = (l, i, go) => html`<button class="pill" aria-label="${l} ${n}" @click=${go}>${this.ic(i)}${l}</button>`;
+    if (d === "lock" && s) {
+      const lk = s.state === "locked";
+      ic = lk ? "mdi:lock" : "mdi:lock-open-variant";
+      t = LOCK[s.state] ?? s.state;
+      bad = (important && !lk) || s.state === "jammed";
+      ok = important && lk;
+      btn = lk
+        ? B(msg("Unlock"), "mdi:lock-open-variant", () =>
+            this.ask(msg("Unlock {0}?", n.toLowerCase()), msg("Unlock"), () => this.call("lock", "unlock", {}, e)),
+          )
+        : B(msg("Lock"), "mdi:lock", () => this.call("lock", "lock", {}, e));
+    } else if (d === "cover" && s) {
+      const cl = s.state === "closed";
+      ic = cl ? "mdi:garage-variant" : "mdi:garage-open-variant";
+      t = COVER[s.state] ?? s.state;
+      bad = !cl;
+      ok = cl;
+      btn = B(cl ? msg("Open|verb") : msg("Close"), cl ? "mdi:arrow-up" : "mdi:arrow-down", () =>
+        this.ask(`${cl ? msg("Open|verb") : msg("Close|question")} ${n.toLowerCase()}?`, cl ? msg("Open|verb") : msg("Close"), () =>
+          this.call("cover", cl ? "open_cover" : "close_cover", {}, e),
+        ),
+      );
+    } else if (s) {
+      const z = HAZARD[s.attributes.device_class];
+      bad = s.state === "on";
+      ok = !bad;
+      ic = z ? z[2] : bad ? "mdi:door-open" : "mdi:door-closed";
+      t = z ? z[bad ? 1 : 0] : bad ? msg("Open") : msg("Closed");
+    }
+    return this.tile(e, {
+      icon: ic,
+      name: n,
+      cls: bad ? "bad" : ok ? "ok" : "",
+      text: [t, sd && !HAZARD[this.st(e)?.attributes.device_class] ? msg("since {0}", sd) : null].filter(Boolean).join(", "),
+      right: btn !== nothing ? btn : bat != null ? html`<small>${this.ic(battery(Number(bat)))}${num(Number(bat), 0)}${percent()}</small>` : nothing,
+    });
+  }
+  sensorTile(r, e) {
+    const x = r.auto.info[e],
+      cl = (k) => this.st(k)?.attributes.device_class,
+      mv = x.s.find((k) => MOVE.includes(cl(k))),
+      large = ["carbon_dioxide", "temperature", "volume", "humidity", "pm25"].map((q) => x.s.find((k) => cl(k) === q && this.ok(k))).find(Boolean),
+      on = mv && this.ok(mv)?.state === "on",
+      h = this._hass,
+      id = h.entities?.[e]?.device_id;
+    const T = {
+        idle: msg("Ready"),
+        printing: msg("Printing"),
+        stopped: msg("Stopped"),
+        in_power_save: msg("Sleep mode"),
+        ready: msg("Ready"),
+        processing: msg("Processing"),
+        tray_empty: msg("Out of paper"),
+        off: msg("Off"),
+      },
+      ink = id
+        ? Object.keys(h.entities)
+            .filter((k) => h.entities[k].device_id === id && this.ok(k)?.attributes.marker_type)
+            .map((k) => this.val(k))
+            .filter((v) => v != null)
+        : [];
+    const L = x.s
+      .filter((k) => k !== large)
+      .map((k) => (cl(k) === "enum" && this.ok(k) ? T[this.st(k).state] : null) ?? this._text(k))
+      .filter(Boolean);
+    if (ink.length) L.push(msg("ink {0}%", num(Math.min(...ink), 0)));
+    return this.tile(e, {
+      icon: x.icon,
+      name: this._roomName(r, e),
+      cls: on ? "act" : "",
+      right: large ? html`<strong>${this._text(large)}</strong>` : nothing,
+      text: (L.length
+        ? L.map((q, i) => (i && /(bevegelse|motion)$/i.test(q) ? q.toLowerCase() : q))
+        : [
+            large
+              ? ({
+                  volume: msg("Water left"),
+                  temperature: msg("Temperature"),
+                  humidity: msg("Humidity"),
+                  carbon_dioxide: msg("CO₂"),
+                  pm25: msg("Particulates"),
+                }[cl(large)] ?? "")
+              : msg("Unavailable"),
+          ]
+      ).join(", "),
+    });
+  }
+  playerTile(r, e) {
+    const s = this.st(e),
+      a = s.attributes,
+      n = this._roomName(r, e),
+      play = s.state === "playing",
+      kan = play || s.state === "paused",
+      f = a.supported_features ?? 0,
+      tv = a.device_class === "tv" || /tv/i.test(e),
+      v = a.volume_level == null ? null : Math.round(a.volume_level * 100),
+      S = (x) => () => this.call("media_player", x, {}, e);
+    const volume =
+      v != null && f & 4
+        ? html`<label class="vol"
+            >${this.ic(a.is_volume_muted ? "mdi:volume-off" : v < 35 ? "mdi:volume-low" : "mdi:volume-high")}<input
+              type="range"
+              min="0"
+              max="100"
+              .value=${live(String(v))}
+              style="--w:${v}%"
+              aria-label="${msg("Volume, {0}", n)}"
+              @input=${(q) => q.target.style.setProperty("--w", q.target.value + "%")}
+              @change=${(q) => this.call("media_player", "volume_set", { volume_level: Number(q.target.value) / 100 }, e)}
+          /></label>`
+        : nothing;
+    if (!kan)
+      return this.tile(e, {
+        icon: tv ? "mdi:television" : "mdi:speaker",
+        name: n,
+        text: { off: msg("Off"), standby: msg("Off"), idle: msg("Not in use"), on: msg("On") }[s.state] ?? s.state,
+      });
+    return html`<div class="fx sp">
+      ${a.entity_picture ? html`<img src=${a.entity_picture} alt="" />` : html`<span class="art">${this.ic(tv ? "mdi:television" : "mdi:music")}</span>`}
+      <div class="sm">
+        <button class="grow" aria-label="${msg("{0}. Show details", n)}" @click=${() => this.info(e)}>
+          <small>${n}</small><b>${a.media_title ?? a.source ?? (play ? msg("Playing") : msg("Pause"))}</b
+          ><span>${a.media_artist ?? a.app_name ?? (play ? msg("Playing now") : msg("Paused"))}</span>
+        </button>
+        <div class="sk">
+          ${f & 16 ? html`<button class="rnd" aria-label="${msg("Previous, {0}", n)}" @click=${S("media_previous_track")}>${this.ic("mdi:skip-previous")}</button>` : nothing}<button
+            class="rnd pri"
+            aria-label="${play ? msg("Pause") : msg("Play")}, ${n}"
+            @click=${S("media_play_pause")}
+          >
+            ${this.ic(play ? "mdi:pause" : "mdi:play")}</button
+          >${f & 32 ? html`<button class="rnd" aria-label="${msg("Next, {0}", n)}" @click=${S("media_next_track")}>${this.ic("mdi:skip-next")}</button>` : nothing}${volume}
+        </div>
+      </div>
+    </div>`;
+  }
+  sensorRow(r, e) {
+    const x = r.auto.info[e],
+      v = x.s.map((k) => this._text(k)).filter(Boolean),
+      mv = x.s.some((k) => k.startsWith("binary_") && this.ok(k)?.state === "on");
+    return html`<div class="row">
+      <button class="ri ${mv ? "act" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>${this.ic(x.icon)}</button
+      ><button class="grow" @click=${() => this.info(e)}>
+        <b>${this._roomName(r, e)}</b
+        ><span>${v.length ? v.map((q, i) => (i && /(bevegelse|motion)$/i.test(q) ? q.toLowerCase() : q)).join(", ") : msg("Unavailable")}</span>
+      </button>
+    </div>`;
+  }
+  player(r, e) {
+    const s = this.st(e),
+      a = s.attributes,
+      p = s.state === "playing",
+      kan = p || s.state === "paused";
+    return html`<div class="row">
+      <button class="ri ${p ? "act" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+        ${this.ic(a.device_class === "tv" || /tv/i.test(e) ? "mdi:television" : "mdi:speaker")}</button
+      ><button class="grow" @click=${() => this.info(e)}>
+        <b>${this._roomName(r, e)}</b
+        ><span
+          >${kan ? [a.media_title, a.media_artist].filter(Boolean).join(", ") || (p ? msg("Playing") : msg("Pause")) : ({ off: msg("Off"), standby: msg("Off"), idle: msg("Not in use"), on: msg("On") }[s.state] ?? s.state)}</span
+        ></button
+      >${kan ? html`<button class="rnd" aria-label="${p ? msg("Pause") : msg("Play")} ${this._roomName(r, e)}" @click=${() => this.call("media_player", "media_play_pause", {}, e)}>${this.ic(p ? "mdi:pause" : "mdi:play")}</button>` : nothing}
+    </div>`;
+  }
+
+  // Modes: switches and selects that automations listen to
+  mode(e) {
+    const s = this.ok(e);
+    if (!s) return nothing;
+    const d = e.split(".")[0],
+      rel = this._rel[e];
+    if (!rel) this._related(e);
+    const au = arr(rel?.automation).filter((a) => this.st(a)),
+      n = au.length,
+      on = s.state === "on",
+      use = !rel
+        ? msg("Checking automations")
+        : n
+          ? msg("Used in {0} {1}", n, n === 1 ? msg("automation") : msg("automations"))
+          : msg("Not used in any automations");
+    const ic = html`<span class="ri ${on ? "act" : ""}"
+        >${this.ic(d === "input_select" && /form-/.test(s.attributes.icon ?? "form-") ? "mdi:tune-variant" : (s.attributes.icon ?? "mdi:tune-variant"))}</span
+      ><button class="grow" @click=${() => this.info(e)}>
+        <b>${this.name(e)}</b><span>${d === "input_select" ? s.state : on ? msg("On") : msg("Off")}</span>
+      </button>`;
+    return html`<section class="card mode">
+      ${
+        d === "input_select"
+          ? html`<div class="row">${ic}</div>
+              <div class="opts" role="group" aria-label=${this.name(e)}>
+                ${s.attributes.options.map((o) => html`<button aria-pressed=${o === s.state} @click=${() => this.call(d, "select_option", { option: o }, e)}>${this.ic(optIcon(o))}${o}</button>`)}
+              </div>`
+          : html`<div class="row">
+              ${ic}<button
+                class="tog"
+                role="switch"
+                aria-checked=${on}
+                aria-label=${this.name(e)}
+                @click=${() => this.ask(`${on ? msg("Turn off") : msg("Turn on")} ${this.name(e)}? ${n ? use + "." : ""}`, on ? msg("Turn off") : msg("Turn on"), () => this.call("homeassistant", on ? "turn_off" : "turn_on", {}, e))}
+              >
+                ${KNOB}
+              </button>
+            </div>`
+      }
+      ${
+        n
+          ? html`<details>
+              <summary>${this.ic("mdi:robot")}${use}</summary>
+              ${au.map((a) => {
+                const x = this.st(a);
+                return html`<button class="auto" @click=${() => this.info(a)}>
+                  <span>${this.name(a)}</span><em>${x.state === "on" ? msg("Active") : x.state === "off" ? msg("Disabled") : msg("Unavailable|state")}</em>
+                </button>`;
+              })}
+            </details>`
+          : html`<p class="hint">${use}</p>`
+      }
+    </section>`;
+  }
+  async _related(e) {
+    this._relQ ??= new Set();
+    if (this._relQ.has(e)) return;
+    this._relQ.add(e);
+    let r = {};
+    try {
+      r = await this._hass.callWS({ type: "search/related", item_type: "entity", item_id: e });
+    } catch (x) {
+      console.warn("husly: could not load automations", x);
+    }
+    this._rel = { ...this._rel, [e]: r };
+  }
+  modes() {
+    return [...new Set([...arr(this._c.modes), ...this._tagged(this._lb("mode"))])].filter((e) => this.ok(e));
+  }
+
+  // Picker for adding entities
+  picker() {
+    const p = this._pick;
+    if (!p) return nothing;
+    const h = this._hass,
+      q = (p.q ?? "").trim().toLowerCase(),
+      r = p.rooms,
+      areaOf = (e) => {
+        let x = h.entities[e],
+          d = h.devices?.[x?.device_id];
+        if (x?.area_id) return x.area_id;
+        for (let i = 0; d && i < 5; i++) {
+          if (d.area_id) return d.area_id;
+          d = h.devices[d.parent_device_id];
+        }
+        return null;
+      };
+    const taken = new Set(
+      r
+        ? [
+            ...arr(r.lights),
+            ...arr(r.blinds),
+            ...arr(r.climate),
+            ...arr(r.devices),
+            ...["security", "appliances", "sensors", "media", "cameras"].flatMap((k) => arr(r.auto?.[k])),
+            r.temperature,
+            r.humidity,
+          ]
+        : this._tagged(p.label),
+    );
+    const all = Object.keys(h.entities)
+      .filter(
+        (e) =>
+          h.states[e] &&
+          !h.entities[e].hidden &&
+          !taken.has(e) &&
+          (!r || arr(r.areaIds).includes(areaOf(e))) &&
+          (q ? `${h.states[e].attributes.friendly_name ?? ""} ${e}`.toLowerCase().includes(q) : !h.entities[e].entity_category),
+      )
+      .sort((a, b) => this.name(a).localeCompare(this.name(b), locale()));
+    const shut = () => (this._pick = null);
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${msg("Add device")}" @click=${(e) => e.stopPropagation()}>
+        <header>
+          <p>${r ? msg("Add to {0}", r.name) : p.title}</p>
+          <button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <label class="search"
+          >${this.ic("mdi:magnify")}<input
+            type="search"
+            placeholder="${msg("Search by name or ID")}"
+            aria-label="${msg("Search by name or ID")}"
+            .value=${p.q ?? ""}
+            @input=${(e) => (this._pick = { ...p, q: e.target.value })}
+        /></label>
+        <div class="res">
+          ${all.slice(0, 60).map(
+            (e) =>
+              html`<div class="row">
+                <div class="grow"><b>${this.name(e)}</b><span>${e}</span></div>
+                <button class="pill" aria-label="${msg("Add {0}", this.name(e))}" @click=${() => this._label(e, p.label, true)}>
+                  ${this.ic("mdi:plus")}${msg("Add")}
+                </button>
+              </div>`,
+          )}${all.length > 60 ? html`<p class="hint">${msg("Showing 60 of {0}. Search to find more.", all.length)}</p>` : all.length ? nothing : this.empty(q ? msg("No matches.") : msg("Everything in this room is already shown."))}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Pages
+  _night(d) {
+    const a = this.st("sun.sun")?.attributes,
+      m = (x) => {
+        const q = new Date(x);
+        return q.getHours() * 60 + q.getMinutes();
+      };
+    if (!a?.next_rising) return d.getHours() < 7 || d.getHours() >= 20;
+    const t = m(d);
+    return t < m(a.next_rising) || t >= m(a.next_setting);
+  }
+  wxi(c, d) {
+    const w = WEATHER[c] ?? [c, "mdi:weather-cloudy"];
+    const n = d && this._night(d);
+    return html`<ha-icon
+      class="wi ${n && c === "partlycloudy" ? "" : (w[2] ?? "")}"
+      .icon=${n && c === "partlycloudy" ? "mdi:weather-night-partly-cloudy" : n && c === "sunny" ? "mdi:weather-night" : w[1]}
+    ></ha-icon>`;
+  }
+  _hourly() {
+    const t = Date.now() - 36e5;
+    return arr(this._wx?.hourly)
+      .map((x) => ({ ...x, d: new Date(x.datetime) }))
+      .filter((x) => x.d > t);
+  }
+  // A short sentence about what is coming: the rest of the day, or through tomorrow in the evening
+  outlook() {
+    const now = new Date(),
+      eve = now.getHours() >= 18,
+      td = day(now),
+      tm = day(now, 1),
+      H = this._hourly().filter((x) => day(x.d) === td || (eve && day(x.d) === tm));
+    if (!H.length) return null;
+    const wet = (x) => (x.precipitation ?? 0) >= 0.1 || (x.precipitation == null && WEATHER[x.condition]?.[2] === "wet"),
+      i = H.findIndex(wet),
+      base = eve ? H.filter((x) => day(x.d) === tm) : H,
+      T = (base.length ? base : H).map((x) => x.temperature),
+      n0 = (v) => num(Math.round(v) || 0, 0);
+    const span = msg("{0}° to {1}°", n0(Math.min(...T)), n0(Math.max(...T))),
+      ice = H.some((x, k) => wet(x) && H.slice(Math.max(0, k - 3), k + 4).some((y) => y.temperature <= 0.5)),
+      gust = Math.max(0, ...H.map((x) => x.wind_gust_speed ?? 0)) / (this._ms() ?? 3.6);
+    const tags = [ice && ["mdi:snowflake-alert", msg("May be slippery")], gust >= 15 && ["mdi:weather-windy", msg("Gusts {0} m/s", num(gust, 0))]].filter(
+      Boolean,
+    );
+    if (i < 0) return { text: msg("Dry {0}", eve ? msg("through tomorrow") : msg("for the rest of the day")), span, eve, tags };
+    let j = i;
+    for (let k = i; k < H.length && k - j <= 3; k++) if (wet(H[k])) j = k;
+    const run = H.slice(i, j + 1).filter(wet),
+      types = [
+        ...new Set(run.map((x) => (WEATHER[x.condition]?.[2] === "wet" ? WEATHER[x.condition][0] : x.temperature <= 0 ? msg("Snow") : msg("Precipitation")))),
+      ]
+        .filter((x, _, l) => x !== msg("Rain") || !l.includes(msg("Heavy rain")))
+        .slice(0, 2),
+      what = types.length > 1 ? msg("{0} and {1}", types[0], types[1].toLowerCase()) : types[0],
+      mm = run.reduce((q, x) => q + (x.precipitation ?? 0), 0);
+    const at = (d, plus = 0) => {
+      const q = new Date(+d + plus * 36e5);
+      return msg("{0}{1}", formatHour(q.getHours()), eve && day(d) === tm ? msg(" tomorrow") : "");
+    };
+    const text =
+      i === 0
+        ? j >= H.length - 1
+          ? `${what} ${eve ? msg("through tomorrow") : msg("for the rest of the day")}`
+          : msg("{0} until around {1}", what, at(H[j].d, 1))
+        : msg("{0} from around {1}", what, at(H[i].d));
+    return { text, span, eve, tags, mm };
+  }
+  _ms() {
+    const u = this.st(this.wxE)?.attributes.wind_speed_unit;
+    return { "km/h": 3.6, "m/s": 1, mph: 2.237, kn: 1.944 }[u];
+  }
+  // One line: temperature now and what is coming. The rest is on the weather page.
+  wx() {
+    const e = this.wxE,
+      s = this.ok(e);
+    if (!s) return nothing;
+    const t = this.val(this._c.outdoor_temperature) ?? s.attributes.temperature,
+      o = this.outlook(),
+      c = (WEATHER[s.state] ?? [s.state])[0],
+      txt = o ? o.text.replace(msg("around "), "").replace(/fra (kl\. \d\d) i morgen/, "i morgen $1") : c,
+      tag = o?.tags ?? [],
+      v = t == null ? "" : `${num(Math.round(t) || 0, 0)}°`;
+    return html`<button
+      class="wl"
+      aria-label="${msg("Weather: {0}", [v, c.toLowerCase(), o?.text, ...tag.map((x) => x[1])].filter(Boolean).join(", "))}"
+      @click=${() => this._go("weather")}
+    >
+      ${this.wxi(s.state, new Date())}${v ? html`<b>${v}</b>` : nothing}<span>${txt}</span>${tag.map(([i]) => html`<ha-icon class="wtag" .icon=${i}></ha-icon>`)}${this.ic("mdi:chevron-right")}
+    </button>`;
+  }
+  // Robot vacuum. Everything comes from the entities on the same device, so nothing is needed in the configuration.
+  vacs() {
+    return this.byDomain("vacuum", undefined, this._c.vacuum);
+  }
+  vac(e) {
+    const h = this._hass,
+      id = h.entities?.[e]?.device_id,
+      all = id ? Object.keys(h.entities).filter((x) => h.entities[x].device_id === id && h.states[x]) : [];
+    const f = (d, k) =>
+        all.find((x) => x.startsWith(d + ".") && h.entities[x].translation_key === k) ?? all.find((x) => x.startsWith(d + ".") && x.endsWith("_" + k)),
+      er = this.ok(f("sensor", "vacuum_error"))?.state;
+    const bat = all.find((x) => x.startsWith("sensor.") && h.states[x].attributes.device_class === "battery"),
+      s = this.st(e);
+    return {
+      f,
+      bat: this.val(bat) ?? s.attributes.battery_level,
+      rooms: this.ok(f("sensor", "current_room"))?.state,
+      error:
+        er && !["none", "unknown", "dock"].includes(er)
+          ? (VACUUM_ERROR[er] ?? this._hass.formatEntityState?.(this.st(f("sensor", "vacuum_error"))) ?? er)
+          : undefined,
+      map: all.find((x) => x.startsWith("image.")),
+    };
+  }
+  vacTxt(e, V) {
+    const s = this.st(e).state;
+    return [
+      s === "error" && V.error ? V.error : s === "docked" && V.bat < 100 ? msg("Charging") : (VACUUM[s] ?? s),
+      s === "cleaning" && V.rooms,
+      V.bat != null && `${num(V.bat, 0)}${percent()}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+  }
+  _vacAll(e) {
+    this.ask(msg("Start {0} in the whole house?", this.name(e)), msg("Start"), () => this.call("vacuum", "start", {}, e));
+  }
+  vacBtns(e, big) {
+    const s = this.st(e).state,
+      n = this.name(e),
+      B = (l, i, svc, pri) =>
+        big
+          ? html`<button class="pill ${pri ? "pri" : ""}" @click=${() => this.call("vacuum", svc, {}, e)}>${this.ic(i)}${l}</button>`
+          : html`<button class="rnd ${pri ? "pri" : ""}" aria-label="${l}, ${n}" @click=${() => this.call("vacuum", svc, {}, e)}>${this.ic(i)}</button>`;
+    const home = B(msg("To dock"), "mdi:home-import-outline", "return_to_base");
+    if (s === "cleaning") return html`${B(msg("Pause"), "mdi:pause", "pause", 1)}${home}`;
+    if (s === "paused") return html`${B(msg("Resume"), "mdi:play", "start", 1)}${home}`;
+    if (s === "returning") return B(msg("Stop"), "mdi:stop", "stop");
+    return html`<button class="pill ${big ? "pri" : ""}" @click=${() => this._vacAll(e)}>
+        ${this.ic("mdi:play")}${big ? msg("Whole house") : msg("Start")}</button
+      >${s === "docked" ? nothing : home}`;
+  }
+  robots(from) {
+    const l = this.vacs();
+    return l.length
+      ? html`${this.head(msg("Vacuum"))}
+          <div class="card list">${l.map((e) => this.robotRow(e, from))}</div>`
+      : nothing;
+  }
+  robotRow(e, from) {
+    const V = this.vac(e),
+      s = this.st(e).state;
+    return html`<div class="row ${s === "error" ? "isopen" : ""}">
+      <button class="ri ${s === "cleaning" ? "act" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+        ${this.ic(s === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum")}</button
+      ><button
+        class="grow"
+        aria-label="${msg("Open {0}", this.name(e))}"
+        @click=${() => {
+          this._go(`robot/${e.split(".")[1]}`);
+          this._from = from;
+        }}
+      >
+        <b>${this.name(e)}</b><span>${this.vacTxt(e, V)}</span></button
+      >${this.vacBtns(e)}
+    </div>`;
+  }
+  // The rooms live in the robot, not in a sensor, and are loaded when the page opens
+  async _loadVac(e) {
+    if (this._vm?.[e] || this._hass.entities?.[e]?.platform !== "roborock") return;
+    this._vm = { ...this._vm, [e]: { rooms: [] } };
+    await null;
+    try {
+      const x = await this._hass.callWS({ type: "call_service", domain: "roborock", service: "get_maps", target: { entity_id: e }, return_response: true });
+      this._vm = {
+        ...this._vm,
+        [e]: {
+          rooms: arr(x.response?.[e]?.maps).map((m) => ({
+            name: m.name,
+            rooms: Object.entries(m.rooms ?? {}).map(([id, n]) => ({ id: Number(id), name: n })),
+          })),
+        },
+      };
+    } catch (x) {
+      console.warn("husly: could not load rooms from the vacuum", x);
+      this._vm = { ...this._vm, [e]: { error: true, rooms: [] } };
+    }
+    this.requestUpdate();
+  }
+  // The map has a lot of empty space around it, which is cropped away
+  _crop(url) {
+    if (!url || this._mapUrl === url) return;
+    this._mapUrl = url;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 460 / im.width),
+          c = document.createElement("canvas");
+        c.width = Math.round(im.width * k);
+        c.height = Math.round(im.height * k);
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0, c.width, c.height);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let x0 = c.width,
+          y0 = c.height,
+          x1 = 0,
+          y1 = 0;
+        for (let y = 0; y < c.height; y++)
+          for (let x = 0; x < c.width; x++)
+            if (d[(y * c.width + x) * 4 + 3] > 20) {
+              if (x < x0) x0 = x;
+              if (x > x1) x1 = x;
+              if (y < y0) y0 = y;
+              if (y > y1) y1 = y;
+            }
+        if (x1 <= x0) return void (this._mapInfo = { src: url });
+        const o = document.createElement("canvas"),
+          w = (x1 - x0 + 1) / k,
+          h = (y1 - y0 + 1) / k;
+        o.width = Math.round(w);
+        o.height = Math.round(h);
+        o.getContext("2d").drawImage(im, x0 / k, y0 / k, w, h, 0, 0, o.width, o.height);
+        this._mapInfo = { src: o.toDataURL() };
+      } catch {
+        this._mapInfo = { src: url };
+      }
+      this.requestUpdate();
+    };
+    im.src = url;
+  }
+  pRobot() {
+    const L = this.vacs(),
+      e = L.find((x) => x.split(".")[1] === this._sub) ?? L[0],
+      back = (n, t) =>
+        html`<header class="rh">
+          <button
+            class="rnd"
+            aria-label="${msg("Back")}"
+            @click=${() => {
+              const f = this._from;
+              this._from = null;
+              this._go(f ?? "home");
+            }}
+          >
+            ${this.ic("mdi:chevron-left")}
+          </button>
+          <div class="grow">
+            <h1>${n}</h1>
+            ${t ? html`<div class="sum"><span>${t}</span></div>` : nothing}
+          </div>
+          ${e ? html`<button class="tb" @click=${() => this.call("vacuum", "locate", {}, e)}>${this.ic("mdi:map-marker-radius-outline")}${msg("Locate")}</button>` : nothing}
+        </header>`;
+    if (!e) return html`${back(msg("Vacuum"))}${this.empty(msg("The vacuum is unavailable."))}`;
+    this._loadVac(e);
+    const V = this.vac(e),
+      s = this.st(e),
+      a = s.attributes,
+      map = this._vm?.[e],
+      selected = this.ok(V.f("select", "selected_map"))?.state,
+      R = (map?.rooms.find((m) => m.name === selected) ?? map?.rooms[0])?.rooms ?? [],
+      sel = (this._vsel ?? []).filter((i) => R.some((x) => x.id === i)),
+      g2 = this._vrep === 2,
+      n = this.name(e),
+      busy = ["cleaning", "returning"].includes(s.state);
+    const url = this.st(V.map)?.attributes.entity_picture;
+    this._crop(url);
+    const start = () =>
+      this.ask(
+        msg(
+          "Vacuum {0}{1}?",
+          sel
+            .map((i) => R.find((x) => x.id === i).name.toLowerCase())
+            .join(", ")
+            .replace(/, ([^,]*)$/, msg(" and $1")),
+          g2 ? msg(" twice") : "",
+        ),
+        msg("Start"),
+        () => {
+          this.call("vacuum", "send_command", { command: "app_segment_clean", params: [{ segments: sel, repeat: g2 ? 2 : 1 }] }, e);
+          this._vsel = [];
+        },
+      );
+    const options = (t, ent, o, cur, run) =>
+      html`<div class="vset">
+        <span>${t}</span>
+        <div class="opts" role="group" aria-label=${t}>
+          ${o.map((x) => html`<button aria-pressed=${x === cur} @click=${() => run(x)}>${SUCTION[x] ?? x}</button>`)}
+        </div>
+      </div>`;
+    const mop = this.ok(V.f("binary_sensor", "mop_attached"))?.state === "on",
+      mi = V.f("select", "mop_intensity"),
+      speed = ["quiet", "gentle", "balanced", "turbo", "max"],
+      fl = arr(a.fan_speed_list),
+      F = [...speed.filter((x) => fl.includes(x)), ...fl.filter((x) => !speed.includes(x) && x !== "off")];
+    const sek = (k) => {
+        const x = V.f("sensor", k),
+          v = this.val(x),
+          u = this.st(x)?.attributes.unit_of_measurement;
+        return v == null ? null : v * ({ s: 1, min: 60, h: 3600, d: 86400 }[u] ?? 1);
+      },
+      end = this.ok(V.f("sensor", "last_clean_end"))?.state,
+      areal = this.val(V.f("sensor", "cleaning_area")),
+      time = sek("cleaning_time");
+    const progress = [
+      [msg("Filter"), "filter_time_left", 150, msg("Replace soon")],
+      [msg("Main brush"), "main_brush_time_left", 300, msg("Replace soon")],
+      [msg("Side brush"), "side_brush_time_left", 200, msg("Replace soon")],
+      [msg("Sensors"), "sensor_time_left", 30, msg("Clean soon")],
+    ]
+      .map(([l, k, max, t]) => ({ l, h: sek(k) == null ? null : sek(k) / 3600, max, t }))
+      .filter((x) => x.h != null);
+    const when = end && new Date(end),
+      dn = when ? Math.round((new Date(day(new Date()) + "T12:00") - new Date(day(when) + "T12:00")) / 864e5) : 0;
+    return html`${back(n, this.vacTxt(e, V))}
+      <div class="narrow mas">
+        <section class="u">
+          ${
+            s.state === "error"
+              ? html`<div class="card list">
+                  <div class="row isopen">
+                    <span class="ri">${this.ic("mdi:robot-vacuum-alert")}</span>
+                    <div class="grow"><b>${V.error ?? msg("Needs help")}</b></div>
+                  </div>
+                </div>`
+              : nothing
+          }
+          <div class="vb">${this.vacBtns(e, true)}</div>
+          ${this._mapInfo && url ? html`<button class="card vkart" aria-label="${msg("Map of {0}, open full size", selected ?? msg("the house"))}" @click=${() => this.info(V.map)}><img src=${this._mapInfo.src} alt="" /></button>` : nothing}
+        </section>
+        ${
+          R.length
+            ? html`<section class="u">
+                ${this.head(msg("Choose rooms"), sel.length ? html`<button class="tb" @click=${() => (this._vsel = [])}>${msg("Clear")}</button>` : nothing, "mdi:floor-plan")}
+                <div class="card vr">
+                  <div class="opts vrom" role="group" aria-label="${msg("Rooms")}">
+                    ${R.map((x) => html`<button aria-pressed=${sel.includes(x.id)} @click=${() => (this._vsel = sel.includes(x.id) ? sel.filter((i) => i !== x.id) : [...sel, x.id])}>${x.name}</button>`)}
+                  </div>
+                  <div class="vgo">
+                    <button class="tb" aria-pressed=${g2} @click=${() => (this._vrep = g2 ? 1 : 2)}>${this.ic("mdi:repeat")}${msg("Twice")}</button
+                    ><button class="pill pri" ?disabled=${!sel.length || busy} @click=${start}>
+                      ${this.ic("mdi:play")}${busy ? msg("Busy") : sel.length ? msg("Start in {0} rooms", sel.length) : msg("Choose rooms first")}
+                    </button>
+                  </div>
+                </div>
+              </section>`
+            : map?.error
+              ? html`<p class="hint">${msg("Could not load the rooms from")} ${n}.</p>`
+              : nothing
+        }
+        ${
+          F.length || (mop && mi)
+            ? html`<section class="u">
+                ${this.head(msg("Settings"), undefined, "mdi:tune-variant")}
+                <div class="card vr">
+                  ${F.length ? options(msg("Suction"), e, F, a.fan_speed, (x) => this.call("vacuum", "set_fan_speed", { fan_speed: x }, e)) : nothing}${
+                    mop && this.ok(mi)
+                      ? options(
+                          msg("Mop water"),
+                          mi,
+                          arr(this.st(mi).attributes.options).filter((x) => x !== "custom_water_flow"),
+                          this.st(mi).state,
+                          (x) => this.call("select", "select_option", { option: x }, mi),
+                        )
+                      : nothing
+                  }
+                </div>
+              </section>`
+            : nothing
+        }
+        ${
+          when
+            ? html`<section class="u">
+                ${this.head(msg("Last run"), undefined, "mdi:history")}
+                <div class="card list">
+                  <div class="row">
+                    <div class="grow">
+                      <b
+                        >${dn === 0 ? msg("Today") : dn === 1 ? msg("Yesterday") : when.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}
+                        ${msg("at")} ${formatTime(when.getHours(), when.getMinutes())}</b
+                      ><span>${[time && msg("{0} min", num(time / 60, 0)), areal && `${num(areal, 0)} m²`].filter(Boolean).join(", ")}</span>
+                    </div>
+                  </div>
+                </div>
+              </section>`
+            : nothing
+        }
+        ${
+          progress.length
+            ? html`<section class="u">
+                ${this.head(msg("Maintenance"), undefined, "mdi:wrench-clock")}
+                <div class="card list">
+                  ${progress.map((x) => {
+                    const p = Math.max(0, Math.min(100, (x.h / x.max) * 100)),
+                      l = x.h <= 0;
+                    return html`<div class="row use ${l || p < 10 ? "warn" : "good"}" style="--w:${p}%">
+                      <div class="grow"><b>${x.l}</b><i class="meter"></i></div>
+                      <span class="tag">${l ? x.t : msg("{0} hours left", num(x.h, 0))}</span>
+                    </div>`;
+                  })}
+                </div>
+              </section>`
+            : nothing
+        }
+      </div>`;
+  }
+  pWeather() {
+    const e = this.wxE,
+      s = this.ok(e),
+      back = html`<header class="rh">
+        <button class="rnd" aria-label="${msg("Back")}" @click=${() => this._go("home")}>${this.ic("mdi:chevron-left")}</button>
+        <div class="grow"><h1>${msg("Weather")}</h1></div>
+      </header>`;
+    if (!s) return html`${back}${this.empty(msg("No weather service found in Home Assistant."))}`;
+    const a = s.attributes,
+      t = this.val(this._c.outdoor_temperature),
+      o = this.outlook(),
+      H = this._hourly().slice(0, 24),
+      D = arr(this._wx?.daily).map((x) => ({ ...x, d: new Date(x.datetime) })),
+      ms = this._ms(),
+      sun = this.st("sun.sun")?.attributes,
+      hm = (x) => {
+        const d = new Date(x);
+        return `${formatTime(d.getHours(), d.getMinutes())}`;
+      },
+      n0 = (v) => num(Math.round(v) || 0, 0);
+    const lo = Math.min(...D.map((x) => x.templow ?? x.temperature)),
+      hi = Math.max(...D.map((x) => x.temperature)),
+      q = Math.max(hi - lo, 1),
+      mm = (v) => (v >= 0.1 ? num(v, 1) : "");
+    const F = [
+      ["mdi:weather-windy", a.wind_speed != null && ms && `${num(a.wind_speed / ms, 0)} m/s`, msg("Wind")],
+      ["mdi:water-percent", a.humidity != null && `${num(a.humidity, 0)}${percent()}`, msg("Humidity|short")],
+      ["mdi:weather-sunset-up", sun?.next_rising && hm(sun.next_rising), msg("Sunrise")],
+      ["mdi:weather-sunset-down", sun?.next_setting && hm(sun.next_setting), msg("Sunset")],
+    ].filter((x) => x[1]);
+    const card = html`<div class="card wxn">
+        ${this.wxi(s.state, new Date())}
+        <div class="grow"><strong>${n0(t ?? a.temperature)}°</strong><span>${(WEATHER[s.state] ?? [s.state])[0]}</span></div>
+        ${
+          o
+            ? html`<p>${o.text}, ${o.eve && !o.text.includes(msg("tomorrow ").trim()) ? msg("tomorrow ") : ""}${o.span}.</p>
+                ${o.tags.length ? html`<div class="wt">${o.tags.map(([i, x]) => html`<em>${this.ic(i)}${x}</em>`)}</div>` : nothing}`
+            : nothing
+        }
+        <div class="wf">${F.map(([i, v, n]) => html`<div>${this.ic(i)}<b>${v}</b><span>${n}</span></div>`)}</div>
+      </div>`,
+      source = html`${!H.length && !D.length ? this.empty(msg("Waiting for the forecast.")) : nothing}
+        <p class="src">
+          ${msg("The numbers below the hours are precipitation in mm.")}${/met\.no/i.test(a.attribution ?? "") ? msg(" Forecast from MET Norway.") : a.attribution ? ` ${a.attribution}` : ""}
+        </p>`,
+      dag = (x) => {
+        const k = day(x.d);
+        return k === day(new Date()) ? msg("Today") : k === day(new Date(), 1) ? msg("Tomorrow") : x.d.toLocaleDateString(locale(), { weekday: "long" });
+      };
+    if (this._size === "l")
+      return html`${back}
+        <div class="wxl ${H.length > 1 ? "" : "solo"}">${card}${H.length > 1 ? this.wxGraf(H, mm, n0) : nothing}</div>
+        ${
+          D.length
+            ? html`${this.head(msg("Coming days"), undefined, "mdi:calendar-week")}
+                <div class="wdl">
+                  ${D.map(
+                    (x) =>
+                      html`<div class="card">
+                        <b>${dag(x)}</b>${this.wxi(x.condition)}<span class="tt"
+                          ><strong>${n0(x.temperature)}°</strong><i>${n0(x.templow ?? x.temperature)}°</i></span
+                        ><em>${x.precipitation >= 0.1 ? html`${this.ic("mdi:water")}${num(x.precipitation, 1)} mm` : msg("Dry|surface")}</em>
+                      </div>`,
+                  )}
+                </div>`
+            : nothing
+        }${source}`;
+    return html`${back}${card}
+    ${
+      H.length
+        ? html`${this.head(msg("Next 24 hours"), undefined, "mdi:clock-outline")}
+            <div class="card wh" tabindex="0" role="group" aria-label="${msg("Hour by hour")}">
+              ${H.map((x, i) => html`<div><span>${i && x.d.getHours() === 0 ? x.d.toLocaleDateString(locale(), { weekday: "short" }).replace(".", "") : tickHour(x.d.getHours())}</span>${this.wxi(x.condition, x.d)}<b>${n0(x.temperature)}°</b><em>${mm(x.precipitation)}</em></div>`)}
+            </div>`
+        : nothing
+    }
+    ${
+      D.length
+        ? html`${this.head(msg("Coming days"), undefined, "mdi:calendar-week")}
+            <div class="card list wd">
+              ${D.map((x) => {
+                const l = x.templow ?? x.temperature,
+                  k = day(x.d);
+                return html`<div class="row">
+                  <b
+                    >${k === day(new Date()) ? msg("Today") : k === day(new Date(), 1) ? msg("Tomorrow") : x.d.toLocaleDateString(locale(), { weekday: "long" })}</b
+                  >${this.wxi(x.condition)}<em>${x.precipitation >= 0.1 ? `${num(x.precipitation, 1)} mm` : ""}</em><span>${n0(l)}°</span
+                  ><i><u style="left:${((l - lo) / q) * 100}%;right:${((hi - x.temperature) / q) * 100}%"></u></i><b class="hi">${n0(x.temperature)}°</b>
+                </div>`;
+              })}
+            </div>`
+        : nothing
+    }
+    ${source}`;
+  }
+  // Outdoor and Christmas lights are often on for a reason when it is dark, so "Turn off indoors" leaves them alone
+  _inside(l) {
+    const u = arr(this._c.light_exceptions ?? ["Outdoors", "Outside", "Garden", "Utendørs", "Ute", "Hage", "Christmas", "Jul"]),
+      low = (x) =>
+        String(x ?? "")
+          .trim()
+          .toLowerCase(),
+      names = u.map(low),
+      keep = new Set(u.filter((x) => String(x).startsWith("light.")));
+    for (const x of [...arr(this._base.rooms), ...this._c.rooms]) if (names.includes(low(x.name))) for (const e of arr(x.lights)) keep.add(e);
+    for (const e of this._tagged(this._lb("christmas"))) keep.add(e);
+    if (!this._c.light_exceptions || names.some((n) => ["jul", "christmas"].includes(n)))
+      for (const e of Object.keys(this._hass.states)) if (/^light\.(jul|christmas|xmas)/.test(e)) keep.add(e);
+    for (const e of [...keep]) for (const m of arr(this.st(e)?.attributes.entity_id)) keep.add(m);
+    return l.filter((e) => !keep.has(e) && !names.includes(low(this.areaName(e))) && !arr(this.st(e)?.attributes.entity_id).some((m) => keep.has(m)));
+  }
+  offBtn(cls, icon) {
+    const l = this._inside(this.on(this.lights()));
+    return l.length
+      ? html`<button
+          class=${cls || "pill"}
+          @click=${() => this.ask(msg("Turn off {0} lights indoors? Outdoor and Christmas lights stay on.", l.length), msg("Turn off"), () => this.call("light", "turn_off", {}, l))}
+        >
+          ${this.ic(icon)}${msg("Turn off indoors")}
+        </button>`
+      : nothing;
+  }
+  // Temperature curve and precipitation hour by hour
+  wxGraf(H, mm, n0) {
+    const T = H.map((x) => x.temperature),
+      lo = Math.min(...T),
+      q = Math.max(Math.max(...T) - lo, 3),
+      y = (v) => 88 - ((v - lo) / q) * 58,
+      N = H.length,
+      X = (i) => ((i + 0.5) / N) * 100,
+      top = Math.max(2, ...H.map((x) => x.precipitation ?? 0)),
+      P = H.map((x, i) => `${X(i).toFixed(2)},${y(x.temperature).toFixed(1)}`);
+    return html`<div class="card wg" role="group" aria-label="${msg("Next 24 hours, hour by hour")}" style="--n:${N}">
+      <h2>${this.ic("mdi:clock-outline")}${msg("Next 24 hours")}</h2>
+      <div class="wr">
+        ${H.map((x, i) => html`<div><span>${i && x.d.getHours() === 0 ? x.d.toLocaleDateString(locale(), { weekday: "short" }).replace(".", "") : tickHour(x.d.getHours())}</span>${this.wxi(x.condition, x.d)}</div>`)}
+      </div>
+      <div class="wp">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="${X(0)},100 ${P.join(" ")} ${X(N - 1)},100" />
+          <polyline points=${P.join(" ")} /></svg
+        >${H.map((x, i) => html`<b style="left:${X(i)}%;top:${y(x.temperature)}%">${n0(x.temperature)}°</b>`)}
+      </div>
+      <div class="wr regn">
+        ${H.map((x) => html`<div><i style="height:${((x.precipitation ?? 0) / top) * 100}%"></i><em>${mm(x.precipitation)}</em></div>`)}
+      </div>
+    </div>`;
+  }
+  // Profile picture with a menu. The sidebar and notifications open with the same events Home Assistant uses.
+  _fire(t) {
+    this.dispatchEvent(new CustomEvent(t, { bubbles: true, composed: true, detail: {} }));
+  }
+  _nav(path) {
+    history.pushState(null, "", path);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  }
+  // Finds the dashboard the card is in, to open the raw configuration without the header
+  get _lovelace() {
+    for (let n = this; n; n = n.assignedSlot ?? n.parentNode ?? n.host) if (n !== this && n.lovelace?.enableFullEditMode) return n.lovelace;
+    return null;
+  }
+  _editYaml() {
+    const l = this._lovelace;
+    if (l?.mode === "storage") l.enableFullEditMode();
+    else if (l) this._toast(msg("This dashboard is edited in its YAML file"));
+    else this._nav(`${location.pathname}?edit=1&disable_km`);
+  }
+  _subNt() {
+    const C = this._hass?.connection;
+    if (!this.isConnected || !C?.subscribeMessage || this._ntSub) return;
+    const S = (this._ntSub = {});
+    let N = {};
+    S.p = C.subscribeMessage(
+      (m) => {
+        if (m.type === "current") N = { ...m.notifications };
+        else if (m.type === "removed") {
+          N = { ...N };
+          for (const k in m.notifications) delete N[k];
+        } else N = { ...N, ...m.notifications };
+        this._nt = Object.keys(N).length;
+      },
+      { type: "persistent_notification/subscribe" },
+    );
+    S.p.catch((e) => console.warn("husly: could not subscribe to notifications", e));
+  }
+  _closeMenu(focus) {
+    this._menu = false;
+    if (focus) this.renderRoot.querySelector(".ava")?.focus();
+  }
+  async _openMenu() {
+    this._menu = true;
+    await this.updateComplete;
+    this.renderRoot.querySelector(".menu button")?.focus({ preventScroll: true });
+  }
+  avatar() {
+    const u = this._hass.user,
+      S = this._hass.states,
+      pe = Object.keys(S).find((e) => e.startsWith("person.") && u?.id && S[e].attributes.user_id === u.id),
+      pic = pe && S[pe].attributes.entity_picture,
+      n = this._nt ?? 0;
+    const ini = String(u?.name ?? "?")
+        .trim()
+        .split(/\s+/)
+        .map((x) => x[0])
+        .filter((_, i, l) => i === 0 || i === l.length - 1)
+        .join("")
+        .toUpperCase(),
+      img =
+        pic && this._picErr !== pic
+          ? html`<img
+              src=${pic}
+              alt=""
+              @error=${() => {
+                this._picErr = pic;
+                this.requestUpdate();
+              }}
+            />`
+          : html`<span>${ini}</span>`;
+    const M = [
+      ...(!this.admin && this._lovelace?.config?.kiosk_mode?.non_admin_settings?.kiosk
+        ? []
+        : [["mdi:menu", msg("Sidebar"), () => this._fire("hass-toggle-menu")]]),
+      ["mdi:bell-outline", msg("Notifications"), () => this._fire("hass-show-notifications"), n],
+      ["mdi:pencil-outline", msg("Edit Home"), () => this._editHome()],
+      ["mdi:account-circle-outline", msg("Profile settings"), () => this._nav("/profile")],
+      ...(this.admin
+        ? [
+            ["mdi:cog-outline", msg("Settings"), () => this._nav("/config")],
+            ["mdi:code-braces", msg("Edit YAML"), () => this._editYaml()],
+          ]
+        : []),
+    ];
+    const key = (e) => {
+      const b = [...this.renderRoot.querySelectorAll(".menu button")],
+        i = b.indexOf(this.renderRoot.activeElement);
+      if (e.key === "Escape") this._closeMenu(true);
+      else if (e.key === "Tab") this._closeMenu();
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus();
+      }
+    };
+    return html`<div class="avw">
+      <button
+        class="ava"
+        aria-haspopup="menu"
+        aria-expanded=${!!this._menu}
+        aria-label="${msg("{0}, menu{1}", u?.name ?? msg("Profile"), n ? `, ${n} ${n === 1 ? msg("notification") : msg("notifications")}` : "")}"
+        @click=${() => (this._menu ? this._closeMenu() : this._openMenu())}
+      >
+        ${img}</button
+      >${n ? html`<i class="bdg" aria-hidden="true">${n > 9 ? "9+" : n}</i>` : nothing}
+      ${
+        this._menu
+          ? html`<div class="away" @click=${() => this._closeMenu()}></div>
+              <div class="menu" role="menu" aria-label="${msg("Profile menu")}" @keydown=${key}>
+                ${M.map(
+                  ([i, t, f, c]) =>
+                    html`<button
+                      role="menuitem"
+                      @click=${() => {
+                        this._closeMenu();
+                        f();
+                      }}
+                    >
+                      ${this.ic(i)}<span>${t}</span>${c ? html`<em>${c}</em>` : nothing}
+                    </button>`,
+                )}
+              </div>`
+          : nothing
+      }
+    </div>`;
+  }
+  pHome() {
+    const d = new Date(),
+      h = d.getHours();
+    const hi = h < 5 ? msg("Good night") : h < 10 ? msg("Good morning") : h < 18 ? msg("Hello") : msg("Good evening");
+    if (this._edit)
+      return html`<header>
+          <h1>${msg("Home")}</h1>
+          ${this.editBtn()}
+        </header>
+        ${this.homeBody()}`;
+    return html`<header>
+        <div>
+          <h1>${hi}${this._hass.user?.name ? ` ${this._hass.user.name.trim().split(/\s+/)[0]}` : ""}</h1>
+          <p>
+            ${d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}${this.wxE || this.val(this._c.outdoor_temperature) == null ? "" : msg(", {0}° outside", num(this.val(this._c.outdoor_temperature), 0))}
+          </p>
+        </div>
+        ${this._size === "l" && !this._homeOff().includes("alerts") ? this.alerts() : nothing}${this.avatar()}
+      </header>
+      ${this._size === "l" && !this._homeOff().includes("now") ? this.topCards() : nothing} ${this.homeBody()}`;
+  }
+  // The sections on Home in the chosen order. On a large screen the side column is to the right of the rooms.
+  homeSections() {
+    const S = [
+      ["now", msg("Weather, energy, mail and waste"), () => this.today()],
+      ["alerts", msg("Alerts"), () => this.alerts()],
+      ["quick", msg("Mode and quick actions"), () => this.quick()],
+      ["rom", msg("Rooms"), () => this.rooms()],
+      ["locks", msg("Alarm and locks"), () => this.locksSection(), 1],
+      ["media", msg("Now playing"), () => this.media(), 1],
+      ["cameras", msg("Cameras"), () => this.cameras(), 1],
+      ["energy", msg("Power now"), () => this.power(true), 1],
+      this.ok(this._c.main_climate) && ["heat_pump", msg("Heat pump"), () => this.dial(this._c.main_climate), 1],
+      this.vacs().length && ["robot", msg("Vacuum"), () => this.robots(), 1],
+    ].filter(Boolean);
+    // Sections added after the order was saved get their default position
+    const o = [...arr(this._pref?.lister?.home)],
+      ids = S.map((x) => x[0]);
+    if (o.length)
+      ids.forEach((k, i) => {
+        if (!o.includes(k))
+          o.splice(
+            o.indexOf(
+              ids
+                .slice(0, i)
+                .reverse()
+                .find((q) => o.includes(q)),
+            ) + 1,
+            0,
+            k,
+          );
+      });
+    return o.length ? S.sort((x, y) => o.indexOf(x[0]) - o.indexOf(y[0])) : S;
+  }
+  // The heat pump and the vacuum have their own places in Climate and More, and are off on Home until turned on in Edit
+  _homeOff() {
+    return this._pref?.lister?.["home-off"] ?? ["heat_pump", "robot"];
+  }
+  // Alarm on Home: status and the modes the alarm supports
+  alarmCard(e) {
+    const s = this.ok(e);
+    if (!s) return nothing;
+    const a = s.attributes,
+      f = a.supported_features ?? 0,
+      n = this.name(e),
+      av = s.state === "disarmed",
+      ut = s.state === "triggered",
+      M = [
+        ["disarmed", msg("Off"), "mdi:shield-off-outline", "alarm_disarm", msg("Disarm the alarm?"), 0],
+        ["armed_home", msg("Home|alarm"), "mdi:shield-home", "alarm_arm_home", msg("Arm home?"), 1],
+        ["armed_away", msg("Away"), "mdi:shield-lock", "alarm_arm_away", msg("Arm the whole house?"), 2],
+        ["armed_night", msg("Night"), "mdi:shield-moon", "alarm_arm_night", msg("Arm for the night?"), 4],
+      ].filter((x) => !x[5] || f & x[5]),
+      needsCode = (m) => a.code_format && (m === "disarmed" || a.code_arm_required !== false);
+    return html`<section class="card hp">
+      <div class="row ${ut ? "isopen" : ""}">
+        <button class="ri ${!av && !ut ? "safe" : ""}" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(ut ? "mdi:alarm-light" : av ? "mdi:shield-off-outline" : "mdi:shield-check")}</button
+        ><button class="grow" @click=${() => this.info(e)}>
+          <b>${n}</b><span>${ALARM[s.state] ?? s.state}${a.changed_by ? `, ${String(a.changed_by).split(" ")[0]}` : ""}</span>
+        </button>
+      </div>
+      <div class="hpm" role="group" aria-label=${n}>
+        ${M.map(([k, l, i, svc, q]) => html`<button aria-pressed=${s.state === k} @click=${() => s.state !== k && (needsCode(k) ? this.info(e) : this.ask(q, k === "disarmed" ? msg("Turn off") : msg("Turn on"), () => this.call("alarm_control_panel", svc, {}, e)))}>${this.ic(i)}${l}</button>`)}
+      </div>
+    </section>`;
+  }
+  locksSection() {
+    const al = this.ok(this._c.alarm),
+      l = [...arr(this._c.locks), this._c.garage_door].filter((e) => this.ok(e));
+    return al || l.length
+      ? html`${this.head(al ? (l.length ? msg("Alarm and locks") : msg("Alarm")) : msg("Locks and garage"), undefined, al ? "mdi:shield-home-outline" : "mdi:lock-outline")}
+          <div class="stack">
+            ${al ? this.alarmCard(this._c.alarm) : nothing}${l.length ? html`<div class="card list">${l.map((e) => this.safetyRow({}, e))}</div>` : nothing}
+          </div>`
+      : nothing;
+  }
+  _editHome() {
+    this._edit = true;
+    window.scrollTo(0, 0);
+  }
+  homeBody() {
+    const A = this.homeSections(),
+      av = this._homeOff(),
+      S = A.filter((x) => !av.includes(x[0]));
+    if (this._edit)
+      return html`${this.head(msg("Sections"), undefined, "mdi:view-agenda-outline")}${this.sorter(
+          "home",
+          A.map(([k, n]) => ({ id: k, name: n, sub: av.includes(k) ? msg("Not shown") : "" })),
+          (n) => this._saveList("home", n),
+          (k) =>
+            k === "rom"
+              ? nothing
+              : html`<button
+                  class="tog"
+                  role="switch"
+                  aria-checked=${!av.includes(k)}
+                  aria-label="${msg("Show {0} on Home", A.find((x) => x[0] === k)[1])}"
+                  @click=${() => this._saveList("home-off", av.includes(k) ? av.filter((x) => x !== k) : [...av, k])}
+                >
+                  ${KNOB}
+                </button>`,
+        )}
+        <p class="hint">
+          ${msg("Empty sections, such as “Now playing” when nothing is playing, are not shown.")}${this._size === "l" ? msg(" On large screens, alerts, weather, energy, mail, waste and quick actions are always at the top, some sections are to the right of the rooms, and energy is below.") : ""}
+        </p>
+        ${this.rooms()}`;
+    if (this._size !== "l")
+      return html`<div class="sec">
+        ${repeat(
+          S,
+          (x) => x[0],
+          (x) => html`<div>${x[2]()}</div>`,
+        )}
+      </div>`;
+    return html`${av.includes("quick") ? nothing : this.quick()}
+      <div class="cols">
+        <div>${this.rooms()}${S.filter((x) => x[0] === "energy").map((x) => x[2]())}</div>
+        <aside>${S.filter((x) => x[3] && x[0] !== "energy").map((x) => html`<div>${x[2]()}</div>`)}</aside>
+      </div>`;
+  }
+  pLights() {
+    const all = this.lights().filter((e) => this.ok(e)),
+      on = this.on(all),
+      f = this._filter,
+      show = (e) => this.ok(e) && (f === "all" || (f === "on") === (this.st(e).state === "on"));
+    const groups = this._c.rooms.map((r) => [r.name, this._sorted(r, r.lights).filter(show)]).filter((g) => g[1].length);
+    const ed = this._edit;
+    return html`<header>
+        <h1>${msg("Lights")}</h1>
+        ${this.editBtn()}
+      </header>
+      ${
+        ed
+          ? html`<p class="hint lead">${msg("Change the order of the rooms on Home.")}</p>
+              ${this._c.rooms
+                .filter((x) => arr(x.lights).some((e) => this.ok(e)))
+                .map(
+                  (x) =>
+                    html`${this.head(x.name, undefined, x.icon)}${this.sorter(
+                      "lights-" + x.name,
+                      this._sorted(
+                        x,
+                        arr(x.lights).filter((e) => this.ok(e)),
+                      ).map((e) => ({ id: e, name: this.name(e) })),
+                      (n) => this._saveIn(x, n),
+                    )}`,
+                )}`
+          : html`<div class="frow">
+                <div class="filter" role="group" aria-label="${msg("Filter lights")}">
+                  ${[
+                    ["on", msg("On"), on.length],
+                    ["off", msg("Off"), all.length - on.length],
+                    ["all", msg("All"), all.length],
+                  ].map(([k, l, n]) => html`<button aria-pressed=${f === k} @click=${() => (this._filter = k)}>${l}<em>${n}</em></button>`)}
+                </div>
+                ${this.offBtn("", "mdi:lightbulb-off-outline")}
+              </div>
+              ${
+                groups.length && this._size === "l"
+                  ? html`<div class="lk">
+                      ${repeat(
+                        groups,
+                        (g) => g[0],
+                        ([n, l]) => {
+                          const R = this._c.rooms.find((r) => r.name === n),
+                            al = arr(R?.lights).filter((e) => this.ok(e)),
+                            o = this.on(al);
+                          return html`<section class="card ${o.length ? "" : "off"}">
+                            <header>
+                              <button class="grow" aria-label="${msg("Open {0}", n)}" @click=${() => this._go("room-" + n)}>
+                                ${this.ic(R?.icon ?? "mdi:floor-plan")}<b>${n}</b
+                                ><span>${o.length ? msg("{0} of {1} on", o.length, al.length) : msg("Off")}</span></button
+                              ><button
+                                class="tog"
+                                role="switch"
+                                aria-checked=${o.length > 0}
+                                aria-label="${msg("All lights, {0}", n)}"
+                                @click=${() => this.call("light", o.length ? "turn_off" : "turn_on", {}, o.length ? o : al)}
+                              >
+                                ${KNOB}
+                              </button>
+                            </header>
+                            ${repeat(
+                              l,
+                              (e) => e,
+                              (e) => this.light(e),
+                            )}
+                          </section>`;
+                        },
+                      )}
+                    </div>`
+                  : groups.length
+                    ? html`<div class="groups">
+                        ${repeat(
+                          groups,
+                          (g) => g[0],
+                          ([n, l]) =>
+                            html`<section>
+                              ${this.head(n, undefined, this._c.rooms.find((r) => r.name === n)?.icon)}
+                              <div class="lights">
+                                ${repeat(
+                                  l,
+                                  (e) => e,
+                                  (e) => this.light(e),
+                                )}
+                              </div>
+                            </section>`,
+                        )}
+                      </div>`
+                    : this.empty(f === "on" ? msg("All lights are off.") : msg("No lights here."))
+              }`
+      }`;
+  }
+  pClimate() {
+    const c = this._c,
+      cs = [...new Set([...c.rooms.flatMap((r) => arr(r.climate)), ...arr(c.climate)])].filter((e) => e !== c.main_climate && this.ok(e)),
+      cable = (e) => /kabel|kabler|gulv|floor|heating cable/i.test(`${e} ${this.name(e)}`);
+    const H = [
+      ["heaters", msg("Heaters"), cs.filter((e) => !cable(e))],
+      ["floor_heating", msg("Floor heating"), cs.filter(cable)],
+    ].filter((g) => g[2].length);
+    const cov = this.covers().filter((e) => this.ok(e)),
+      out = cov.filter((e) => hit(e, c.outdoor_covers ?? ["cover.*zipscreen*", "cover.*markise*", "cover.*awning*", "cover.*pergola*"])),
+      inn = cov.filter((e) => !out.includes(e)),
+      blind = (e) => this.placed(e, /rullegardin|roller (blind|shade)|blinds?|shades?|curtains?/i);
+    const tr = c.rooms.filter((r) => this.val(r.temperature) != null || this.val(r.humidity) != null),
+      lim = c.humidity_limit ?? 65;
+    const large = this._size === "l",
+      grp = ([k, n, l]) =>
+        html`${this.head(n)}
+          <div class="card list">${this._ord(k, l).map((e) => this.heater(e, k === "floor_heating"))}</div>`;
+    if (large && (!this._sub || this._sub === "heating" || !["indoor", "shades"].includes(this._sub)))
+      this._loadHeat([c.main_climate, ...cs].filter((e) => this.ok(e)));
+    return this.subs(msg("Climate"), [
+      (cs.length || this.ok(c.main_climate)) && [
+        "heating",
+        msg("Heating"),
+        () =>
+          large
+            ? html`${this.heatLegend()}
+                <div class="vk">
+                  ${[...(this.ok(c.main_climate) ? [[c.main_climate, this.name(c.main_climate), msg("Main heating")]] : []), ...H.flatMap(([k, n, l]) => this._ord(k, l).map((e) => [e, k === "floor_heating" ? this.cableName(e) : this.heaterName(e), k === "floor_heating" ? msg("Floor heating") : msg("Heater")]))].map((x) => this.heatCard(...x))}
+                </div>`
+            : html`<div class="duo">
+                <div>${this.dial(c.main_climate)}</div>
+                <div>${H.map(grp)}</div>
+              </div>`,
+        (H.length || this.ok(c.main_climate)) &&
+          (() => [
+            ...(this.ok(c.main_climate)
+              ? [html`${this.head(msg("Main heating"), undefined, "mdi:heat-pump-outline")}${this.sortEnt("main_heating", [c.main_climate])}`]
+              : []),
+            ...H.map(([k, n, l]) => html`${this.head(n)}${this.sortEnt(k, l, (e) => (k === "floor_heating" ? this.cableName(e) : this.heaterName(e)))}`),
+          ]),
+      ],
+      tr.length && [
+        "indoor",
+        msg("Indoor climate"),
+        () =>
+          html`<div class="key">
+              <span class="tmp"><i></i>${msg("Temperature")}</span><span class="hum"><i></i>${msg("Humidity")}</span><em>${msg("Last 24 hours")}</em>
+            </div>
+            <div class="temps">
+              ${tr.map((r) => {
+                const t = this.val(r.temperature),
+                  h = this.val(r.humidity),
+                  hi = h > lim;
+                return html`<button
+                  class="card temp"
+                  aria-label="${msg("Show indoor climate over time, {0}", r.name)}"
+                  @click=${() => {
+                    this._climateRoom = r.name;
+                    if (this._range === "u") this._setRange("u", [r.temperature, r.humidity]);
+                    this.requestUpdate();
+                  }}
+                >
+                  <span>${r.name}</span>
+                  <div>
+                    ${t == null ? nothing : html`<strong>${num(t)}°</strong>`}${this.hvac(r) ? html`<ha-icon class="hv ${this.hvac(r)[0]}" .icon=${this.hvac(r)[1]} role="img" aria-label=${this.hvac(r)[2]}></ha-icon>` : nothing}${h == null ? nothing : html`<em class=${hi ? "high" : ""}>${this.ic(hi ? "mdi:water-alert" : "mdi:water-percent")}${num(h, 0)}${percent()}${hi ? msg(" high") : ""}</em>`}
+                  </div>
+                  ${this.spark2(r)}
+                </button>`;
+              })}
+            </div>`,
+        () =>
+          html`<p class="hint lead">${msg("The same order is used on Home and Lights.")}</p>
+            ${this.sorter(
+              "room-climate",
+              tr.map((r) => ({ id: r.name, name: r.name })),
+              (n) => this._saveRooms(n),
+            )}`,
+      ],
+      cov.length && [
+        "shades",
+        msg("Shades"),
+        () =>
+          large
+            ? this.blinds(this._ord("outdoor_covers", out), this._ord("blinds", inn), blind)
+            : html`<div class="narrow">
+                ${
+                  out.length
+                    ? html`${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}
+                        <div class="card list">${this._ord("outdoor_covers", out).map((e) => this.cover(e))}</div>`
+                    : nothing
+                }${
+                  inn.length
+                    ? html`${this.head(msg("Blinds"))}
+                        <div class="card grp">
+                          <div class="both">
+                            <button
+                              class="pill"
+                              aria-label="${msg("Open all blinds to {0} percent. Tap three times to open fully.", c.blind_partial ?? 75)}"
+                              @click=${() => this._openAll(inn)}
+                            >
+                              ${this.ic("mdi:chevron-double-up")}${msg("Open all")}</button
+                            ><button
+                              class="pill"
+                              aria-label="${msg("Close all blinds")}"
+                              @click=${() => {
+                                this._taps = 0;
+                                this.call("cover", "close_cover", {}, inn);
+                                this._toast(msg("Closing the blinds"));
+                              }}
+                            >
+                              ${this.ic("mdi:chevron-double-down")}${msg("Close all")}
+                            </button>
+                          </div>
+                          <p>${msg("One tap opens to {0}%, three taps open fully.", c.blind_partial ?? 75)}</p>
+                        </div>
+                        <div class="card list">${this._ord("blinds", inn).map((e) => this.cover(e, blind(e)))}</div>`
+                    : nothing
+                }
+              </div>`,
+        () =>
+          html`${out.length > 0 ? html`${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}${this.sortEnt("outdoor_covers", out)}` : nothing}${inn.length ? html`${this.head(msg("Blinds"))}${this.sortEnt("blinds", inn, blind)}` : nothing}`,
+      ],
+    ]);
+  }
+  pEnergy() {
+    const tm = this.mine("raw_tomorrow", 1),
+      o = this._c.price_override;
+    const dev = this._energyDevices()
+        .filter((d) => this.ok(d.switch))
+        .map((d) => {
+          const s = this.st(d.switch),
+            cl = d.switch.startsWith("climate."),
+            act = cl ? s.attributes.hvac_action === "heating" : s.state === "on";
+          return { ...d, s, on: s.state !== "off", w: this.val(d.power) ?? (d.watt && act ? d.watt : 0) };
+        }),
+      sf = this._ui("usage", "usage"),
+      byW = [...dev].sort((a, b) => b.w - a.w || b.on - a.on);
+    const list =
+      sf === "name" ? [...dev].sort((a, b) => a.name.localeCompare(b.name, locale())) : sf === "custom" ? this._ord("usage", dev, (d) => d.switch) : byW;
+    const mx = Math.max(...dev.map((d) => d.w), 1),
+      A = this._c.meter,
+      av = (k) => (A ? this.val(`${A}_${k}`) : undefined);
+    const am = [
+        [msg("Today"), "dayuse", "kWh", 1],
+        [msg("Cost today"), "daycost", currency(), 2],
+        [msg("This month"), "monthuse", "kWh", 0],
+        [msg("Cost this month"), "monthcost", currency(), 0],
+      ].map(([l, k, u, d]) => [l, av(k), u, d, `${A}_${k}`]),
+      pk = ["peaks0", "peaks1", "peaks2"].map(av).filter((v) => v > 0),
+      tr = av("threshold");
+    const L = this._size === "l",
+      usage = () => {
+        const v = html`<div class="narrow live">
+          ${this.head(
+            `${L ? msg("Appliances, ") : ""}${num(
+              dev.reduce((a, d) => a + d.w, 0),
+              0,
+            )} W`,
+            this.sortBy("usage", sf, [
+              ["usage", msg("Usage")],
+              ["name", msg("Name")],
+              ["custom", msg("Custom order")],
+            ]),
+            "mdi:flash",
+          )}
+          <div class="card list">
+            ${list.map(
+              (d) =>
+                html`<div class="row use" style="--w:${(d.w / mx) * 100}%">
+                  <span class="ri ${d.on && d.w >= 5 ? "hot" : ""}">${this.ic(d.icon ?? "mdi:power-plug")}</span
+                  ><button class="grow" @click=${() => this.info(d.switch)}>
+                    <b>${d.name}</b><span>${!d.on ? msg("Off") : d.w > 0 ? num(d.w, 0) + " W" : msg("Inactive")}</span><i class="meter"></i>
+                  </button>
+                  <button
+                    class="tog"
+                    role="switch"
+                    aria-checked=${d.on}
+                    aria-label=${d.name}
+                    @click=${() => {
+                      const run = () => this.call(d.switch.split(".")[0], d.on ? "turn_off" : "turn_on", {}, d.switch);
+                      d.on && d.confirm ? this.ask(msg("Turn off {0}?", d.name.toLowerCase()), msg("Turn off"), run) : run();
+                    }}
+                  >
+                    ${KNOB}
+                  </button>
+                </div>`,
+            )}
+          </div>
+        </div>`;
+        return v;
+      },
+      fSort = () =>
+        html`<p class="hint lead">${msg("Used when you sort by “Custom order”.")}</p>
+          ${this.sorter(
+            "usage",
+            this._ord("usage", dev, (d) => d.switch).map((d) => ({ id: d.switch, name: d.name })),
+            (n) => {
+              this._setUi("usage", "custom");
+              this._saveList("usage", n);
+            },
+          )}`;
+    return this.subs(msg("Energy"), [
+      [
+        "price",
+        L && dev.length ? msg("Price and usage") : msg("Price"),
+        () => {
+          const mor = html`${
+            tm.length
+              ? html`${this.head(msg("Tomorrow"))}
+                  <div class="card tm">${this.bars(tm, false)}</div>`
+              : nothing
+          }
+          ${
+            this.ok(o)
+              ? html`<div class="card list">
+                  <div class="row">
+                    <button class="grow" @click=${() => this.info(o)}>
+                      <b>${this.name(o)}</b
+                      ><span>${this.st(o).state === "on" ? msg("Controlled by the electricity price") : msg("Overridden, controlled manually")}</span></button
+                    ><button
+                      class="tog"
+                      role="switch"
+                      aria-checked=${this.st(o).state === "on"}
+                      aria-label=${this.name(o)}
+                      @click=${() => this.call("homeassistant", "toggle", {}, o)}
+                    >
+                      ${KNOB}
+                    </button>
+                  </div>
+                </div>`
+              : nothing
+          }`;
+          return L && dev.length
+            ? html`<div class="duo">
+                <div>${this.power(false)}${mor}</div>
+                ${usage()}
+              </div>`
+            : html`<div class="duo">
+                <div>${this.power(false)}</div>
+                <div>${mor}</div>
+              </div>`;
+        },
+        L && dev.length > 1 && fSort,
+      ],
+      am.some(([, v]) => v != null) && [
+        "meter",
+        msg("Meter"),
+        () => {
+          this._loadCost();
+          const o = this.scheme(),
+            B = this.bill(),
+            D = this.bill(undefined, day(new Date())),
+            U = this._pref?.energy ?? {},
+            n = this.grid(day(new Date())),
+            average = pk.length ? pk.reduce((a, b) => a + b, 0) / pk.length : null,
+            ti = average == null || !n ? -1 : n.tiers.findIndex(([g]) => average < g),
+            T = n?.tiers[ti],
+            N = n?.tiers[ti + 1],
+            kap = T?.[1] ?? 0,
+            fixed = U.fixed ?? 0,
+            tot = B && B.sum + kap + fixed;
+          const alt = o === "norgespris" ? "support" : "norgespris",
+            A2 = B && this.bill(alt),
+            sum2 = A2 && A2.sum + kap + fixed,
+            kr = (v) => msg("{0}{1} {cur}", v < 0 ? "−" : "", num(Math.abs(v), 0)),
+            lower = T ? (n.tiers[ti - 1]?.[0] ?? 0) : 0,
+            top2 = [...pk].sort((a, b) => b - a).slice(0, 2),
+            ny = pk.length === 3 && T ? 3 * T[0] - top2[0] - top2[1] : null;
+          const F = [
+              [msg("Today"), av("dayuse"), "kWh", 1],
+              [msg("Cost today"), D ? D.sum : null, currency(), D?.sum < 100 ? 2 : 0],
+              [msg("This month"), av("monthuse"), "kWh", 0],
+              [msg("Cost so far"), tot, currency(), 0],
+            ].filter(([, v]) => v != null),
+            line = (l, v, sub) =>
+              html`<div class="row">
+                <div class="grow"><b>${l}</b>${sub ? html`<span>${sub}</span>` : nothing}</div>
+                <span class="tag ${v < 0 ? "minus" : ""}">${kr(v)}</span>
+              </div>`;
+          return html`<div class="narrow mal">
+            <div class="card meterbox">
+              <div class="facts">
+                ${F.map(([l, v, u, d]) => html`<div><span>${l}</span><b>${u === currency() ? amount(num(v, d)) : `${num(v, d)} ${u}`}</b></div>`)}
+              </div>
+            </div>
+            <div class="mas">
+              <section class="u">
+                ${
+                  B
+                    ? html`${this.head(msg("Your bill so far"), undefined, "mdi:receipt-text-outline")}
+                        <div class="card list bill">
+                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num((B.spot / B.kwh) * 100, 0)))}${o === "none" ? nothing : line(SCHEME[o], B.adj)}${
+                            B.markup + fixed
+                              ? line(msg("Markup and fixed fee"), B.markup + fixed)
+                              : html`<div class="row">
+                                  <div class="grow"><b>${msg("Supplier markup")}</b><span>${msg("Not set")}</span></div>
+                                  <button class="pill" @click=${() => this._go("energy/contract")}>${msg("Set")}</button>
+                                </div>`
+                          }${n ? line(msg("Grid tariff, energy"), B.grid, msg("{0}, {1} {sub}/kWh including taxes", n.name, num(this.kwh(0).gridCost * 100, 2))) : nothing}${T ? line(msg("Grid tariff, capacity"), kap, msg("Tier {0} to {1} kW", lower, T[0])) : nothing}
+                          <div class="row tot">
+                            <div class="grow"><b>${msg("Total")}</b></div>
+                            <b>${kr(tot)}</b>
+                          </div>
+                        </div>
+                        <p class="src">
+                          ${msg("Same usage with")} ${alt === "support" ? msg("electricity support") : msg("Norgespris")}:
+                          <b>${kr(sum2)}</b>${msg(". Calculated from hourly usage and price. Your bill may differ slightly.")}
+                        </p>`
+                    : this._costL
+                      ? html`<p class="src">${msg("Calculating the cost.")}</p>`
+                      : nothing
+                }
+              </section>
+              ${
+                pk.length
+                  ? html`<section class="u">
+                      ${this.head(msg("Power peaks this month"))}
+                      <div class="card list">
+                        ${pk.map(
+                          (v) =>
+                            html`<div class="row use" style="--w:${(v / Math.max(...pk)) * 100}%">
+                              <div class="grow"><b>${num(v, 2)} kWh/h</b><i class="meter"></i></div>
+                            </div>`,
+                        )}
+                        ${
+                          T
+                            ? html`<div class="row">
+                                  <div class="grow">
+                                    <b>${msg("Average of the three peaks")}</b
+                                    ><span>${msg("Tier {0} to {1} kW, {2} {cur}/month", lower, T[0], num(kap, 0))}</span>
+                                  </div>
+                                  <span class="tag">${num(average, 2)} kW</span>
+                                </div>
+                                ${
+                                  N && ny != null
+                                    ? html`<div class="row cap ${T[0] - average < 0.5 ? "near" : ""}">
+                                        ${this.ic("mdi:arrow-up-bold-circle-outline")}
+                                        <div class="grow">
+                                          <b>${T[0] - average < 0.5 ? msg("Close to the next tier") : msg("To the next tier")}</b
+                                          ><span>${msg("A new daily peak of {0} kWh/h adds {1} {cur}", num(ny, 2), num(N[1] - kap, 0))}</span>
+                                        </div>
+                                      </div>`
+                                    : nothing
+                                }`
+                            : tr == null
+                              ? nothing
+                              : html`<div class="row">
+                                  <div class="grow"><b>${msg("Capacity tier limit")}</b></div>
+                                  <span class="tag">${num(tr, 0)} kW</span>
+                                </div>`
+                        }
+                      </div>
+                    </section>`
+                  : nothing
+              }
+            </div>
+          </div>`;
+        },
+      ],
+      !L && dev.length && ["usage", msg("Usage"), usage, fSort],
+      this.ok(this._c.electricity_price) && ["contract", msg("Contract"), () => html`<div class="narrow">${this.contract()}</div>`],
+    ]);
+  }
+  // When the state last changed. After a restart everything gets the same time, and then it is not shown.
+  changedAt(e) {
+    const s = this.st(e),
+      t = Date.parse(s?.last_changed ?? "");
+    if (!t) return null;
+    this._rs ??= new Map();
+    if (!this._rs.has(t)) this._rs.set(t, Object.values(this._hass.states).filter((x) => Math.abs(Date.parse(x.last_changed) - t) < 15000).length > 100);
+    if (this._rs.get(t)) return null;
+    const d = new Date(t),
+      n = Math.round((new Date(day(new Date()) + "T12:00") - new Date(day(d) + "T12:00")) / 864e5);
+    return msg(
+      "{0} {1}",
+      n === 0 ? msg("today") : n === 1 ? msg("yesterday") : d.toLocaleDateString(locale(), { day: "numeric", month: "long" }),
+      formatTime(d.getHours(), d.getMinutes()),
+    );
+  }
+  securityTile(e) {
+    const s = this.ok(e);
+    if (!s) return nothing;
+    const a = s.attributes,
+      d = e.split(".")[0],
+      h = this._hass,
+      id = h.entities?.[e]?.device_id,
+      sib = id ? Object.keys(h.entities).filter((x) => x !== e && h.entities[x].device_id === id && this.ok(x)) : [],
+      bat = a.battery_level ?? this.val(sib.find((x) => this.st(x).attributes.device_class === "battery" && x.startsWith("sensor."))),
+      n = this.name(e),
+      sd = this.changedAt(e),
+      av = a.changed_by && d !== "cover" ? String(a.changed_by).split(" ")[0] : null;
+    const L = [];
+    if (sd) L.push(["mdi:clock-outline", msg("Since {0}{1}", sd, av ? `, ${av}` : "")]);
+    else if (av) L.push(["mdi:account-outline", msg("Last changed by {0}", av)]);
+    let ic,
+      t,
+      good = true,
+      button;
+    if (d === "lock") {
+      const lk = s.state === "locked",
+        dr = sib.find((x) => x.startsWith("binary_sensor.") && DOORS.includes(this.st(x).attributes.device_class));
+      good = lk;
+      ic = lk ? "mdi:lock" : "mdi:lock-open-variant";
+      t = LOCK[s.state] ?? s.state;
+      if (dr)
+        L.unshift([
+          this.st(dr).state === "on" ? "mdi:door-open" : "mdi:door-closed",
+          this.st(dr).state === "on" ? msg("The door is open") : msg("The door is closed"),
+          this.st(dr).state === "on",
+        ]);
+      button = html`<button
+        class="pill ${lk ? "" : "pri"}"
+        @click=${() => (lk ? this.ask(msg("Unlock {0}?", n.toLowerCase()), msg("Unlock"), () => this.call("lock", "unlock", {}, e)) : this.call("lock", "lock", {}, e))}
+      >
+        ${this.ic(lk ? "mdi:lock-open-variant" : "mdi:lock")}${lk ? msg("Unlock") : msg("Lock")}
+      </button>`;
+    } else if (d === "cover") {
+      const cl = s.state === "closed";
+      good = cl;
+      ic = cl ? "mdi:garage-variant" : "mdi:garage-open-variant";
+      t = COVER[s.state] ?? s.state;
+      button = html`<button
+        class="pill ${cl ? "" : "pri"}"
+        @click=${() => this.ask(cl ? msg("Open the garage door?") : msg("Close the garage door?"), cl ? msg("Open|verb") : msg("Close"), () => this.call("cover", cl ? "open_cover" : "close_cover", {}, e))}
+      >
+        ${this.ic(cl ? "mdi:garage-open-variant" : "mdi:garage-variant")}${cl ? msg("Open|verb") : msg("Close")}
+      </button>`;
+    } else {
+      const f = a.supported_features ?? 0,
+        M = [
+          ["disarmed", msg("Off"), "mdi:shield-off-outline", "alarm_disarm", msg("Disarm the alarm?"), 0],
+          ["armed_home", msg("Home|alarm"), "mdi:shield-home", "alarm_arm_home", msg("Arm home?"), 1],
+          ["armed_away", msg("Away"), "mdi:shield-lock", "alarm_arm_away", msg("Arm the whole house?"), 2],
+          ["armed_night", msg("Night"), "mdi:shield-moon", "alarm_arm_night", msg("Arm for the night?"), 4],
+        ].filter((x) => !x[5] || f & x[5]),
+        needsCode = (m) => a.code_format && (m === "disarmed" || a.code_arm_required !== false);
+      good = s.state !== "triggered";
+      ic = s.state === "triggered" ? "mdi:alarm-light" : s.state === "disarmed" ? "mdi:shield-off-outline" : "mdi:shield-check";
+      t = ALARM[s.state] ?? s.state;
+      const openSensors = arr(a.open_sensors && Object.keys(a.open_sensors));
+      if (openSensors.length) L.unshift(["mdi:alert-outline", msg("Open: {0}", openSensors.map((x) => this.name(x)).join(", ")), true]);
+      button = html`<div class="opts am" role="group" aria-label=${n}>
+        ${M.map(([k, l, i, svc, q]) => html`<button aria-pressed=${s.state === k} @click=${() => s.state !== k && (needsCode(k) ? this.info(e) : this.ask(q, k === "disarmed" ? msg("Turn off") : msg("Turn on"), () => this.call("alarm_control_panel", svc, {}, e)))}>${this.ic(i)}${l}</button>`)}
+      </div>`;
+    }
+    return html`<section class="card ff ${good ? "" : "bad"}">
+      <button class="ft" aria-label="${msg("{0}, {1}. Show details", n, t)}" @click=${() => this.info(e)}>
+        <span class="ri">${this.ic(ic)}</span><span class="fn"><span>${n}</span><strong>${t}</strong></span
+        >${bat == null || Number.isNaN(Number(bat)) ? nothing : html`<em class=${this.batt(Number(bat))}>${this.ic(battery(Number(bat)))}${num(Number(bat), 0)}${percent()}</em>`}
+      </button>
+      <div class="fl">${L.map(([i, x, b]) => html`<span class=${b ? "bad" : ""}>${this.ic(i)}${x}</span>`)}</div>
+      ${button}
+    </section>`;
+  }
+  pSecurity() {
+    const c = this._c,
+      op = this.openings(),
+      doors = this.doors(),
+      dg = this.dangers();
+    const units = [c.alarm, ...arr(c.locks), c.garage_door].filter((e) => this.ok(e)),
+      cams = this.byDomain("camera", undefined, c.cameras),
+      dOrd = this._ord("doors", doors);
+    const doorList = () =>
+      html`<div class="card list">
+        ${[...dOrd.filter((e) => op.includes(e)), ...dOrd.filter((e) => !op.includes(e))].map(
+          (e) =>
+            html`<div class="row ${op.includes(e) ? "isopen" : ""}">
+              <span class="ri">${this.ic(op.includes(e) ? "mdi:door-open" : this.ok(e) ? "mdi:door-closed" : "mdi:help-circle-outline")}</span
+              ><button class="grow" @click=${() => this.info(e)}><b>${this.short(e)}</b></button
+              ><span class="tag ${op.includes(e) || !this.ok(e) ? "bad" : ""}"
+                >${op.includes(e) ? msg("Open") : this.ok(e) ? msg("Closed") : msg("Unavailable")}</span
+              >
+            </div>`,
+        )}
+      </div>`;
+    const detectorList = () =>
+        html`<div class="card list">
+          ${this._ord("detectors", dg).map((e) => {
+            const x = this.ok(e),
+              h = HAZARD[this.st(e).attributes.device_class],
+              bad = x?.state === "on";
+            return html`<div class="row ${bad ? "isopen" : ""}">
+              <span class="ri">${this.ic(h[2])}</span
+              ><button class="grow" @click=${() => this.info(e)}>
+                <b>${this.short(e)}</b>${this.areaName(e) ? html`<span>${this.areaName(e)}</span>` : nothing}</button
+              ><span class="tag ${bad || !x ? "bad" : ""}">${!x ? msg("Unavailable") : bad ? h[1] : h[0]}</span>
+            </div>`;
+          })}
+        </div>`,
+      L = this._size === "l";
+    return this.subs(msg("Security"), [
+      [
+        "status",
+        msg("Status"),
+        () => {
+          return !L
+            ? html`<div class="stack narrow">
+                ${(() => {
+                  const U = this._ord("security", units),
+                    l = U.filter((e) => e !== c.alarm),
+                    al = U.includes(c.alarm) ? this.alarmCard(c.alarm) : nothing,
+                    li = l.length ? html`<div class="card list">${l.map((e) => this.safetyRow({}, e))}</div>` : nothing;
+                  return U[0] === c.alarm ? html`${al}${li}` : html`${li}${al}`;
+                })()}
+              </div>`
+            : html`${units.length ? html`<div class="sf">${this._ord("security", units).map((e) => this.securityTile(e))}</div>` : nothing}
+                <div class="tre s3">
+                  ${doors.length ? html`<div>${this.head(msg("Doors"), undefined, "mdi:door")}${doorList()}</div>` : nothing}${dg.length ? html`<div>${this.head(msg("Detectors"), undefined, "mdi:smoke-detector-outline")}${detectorList()}</div>` : nothing}${cams.length ? html`<div>${this.cameras()}</div>` : nothing}
+                </div>`;
+        },
+        (units.length > 0 || L) &&
+          (() =>
+            !L
+              ? this.sortEnt("security", units)
+              : html`${[
+                  ["security", msg("Locks and alarm"), units],
+                  ["doors", msg("Doors"), doors],
+                  ["detectors", msg("Detectors"), dg],
+                ]
+                  .filter((x) => x[2].length)
+                  .map(([k, n, l]) => html`${this.head(n)}${this.sortEnt(k, l, k === "security" ? undefined : (e) => this.short(e))}`)}`),
+      ],
+      !L &&
+        (doors.length || c.doors) && [
+          "doors",
+          msg("Doors"),
+          () => html`<div class="narrow">${doors.length ? doorList() : this.empty(msg("No door sensors match “doors” in the configuration."))}</div>`,
+          doors.length > 0 &&
+            (() =>
+              html`<p class="hint lead">${msg("Open doors are always shown first.")}</p>
+                ${this.sortEnt("doors", doors, (e) => this.short(e))}`),
+        ],
+      !L &&
+        dg.length && [
+          "detectors",
+          msg("Detectors"),
+          () => html`<div class="narrow">${detectorList()}</div>`,
+          dg.length > 0 && (() => this.sortEnt("detectors", dg, (e) => this.short(e))),
+        ],
+      cams.length && ["cameras", msg("Cameras"), () => this.cameras(false), cams.length > 0 && (() => this.sortEnt("cameras", cams))],
+    ]);
+  }
+  pMore() {
+    const c = this._c,
+      dead = this.dead(),
+      bat = this.byDomain(
+        "sensor",
+        (s) => s.attributes.device_class === "battery" && s.attributes.unit_of_measurement === "%" && !Number.isNaN(parseFloat(s.state)),
+        c.batteries,
+      ).sort((a, b) => this.val(a) - this.val(b));
+    const gone = Object.keys(this._hass.states).filter(
+      (e) =>
+        e.startsWith("sensor.") &&
+        !hit(e, c.hide) &&
+        (!c.batteries || hit(e, c.batteries)) &&
+        !this._hass.entities?.[e]?.hidden &&
+        this.st(e).attributes.device_class === "battery" &&
+        this.st(e).state === "unavailable",
+    );
+    const days = (s) => {
+      const t = Date.parse(s.state.replace(" ", "T"));
+      return Number.isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 864e5));
+    };
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const done = (e) => {
+      const old = this.st(e).state,
+        back = () => this.call("input_datetime", "set_datetime", a.has_date === false ? { time: old } : a.has_time ? { datetime: old } : { date: old }, e);
+      const a = this.st(e).attributes,
+        t = new Date().toTimeString().slice(0, 8);
+      this.call("input_datetime", "set_datetime", a.has_date === false ? { time: t } : a.has_time ? { datetime: `${today()} ${t}` } : { date: today() }, e);
+      this._toast(msg("{0}: set to today", this.name(e)), null, /^\d/.test(old) ? back : null);
+    };
+    const vis = arr(c.other)
+        .map((g) => ({ ...g, entities: arr(g.entities).filter((e) => this.ok(e)) }))
+        .filter((g) => g.entities.length),
+      an = this._tagged(this._lb("other")).filter((e) => this.ok(e)),
+      md = this.modes(),
+      ad = this.admin;
+    const sc = [
+        ...new Set([...arr(c.quick_actions).map((q) => q.entity), ...Object.keys(this._hass.states).filter((e) => e.startsWith("scene.") && !hit(e, c.hide))]),
+      ].filter((e) => this.st(e) && this.st(e).state !== "unavailable"),
+      qn = (e) => arr(c.quick_actions).find((q) => q.entity === e);
+    const add = (label, title) =>
+      ad ? html`<button class="pill add" @click=${() => (this._pick = { label, title })}>${this.ic("mdi:plus")}${msg("Add")}</button>` : nothing;
+    const adm = [...new Set([...arr(c.admin), ...this._tagged(this._lb("admin"))])].filter((e) => this.ok(e)),
+      hid = this._tagged(this._lb("hide"));
+    return this.subs(msg("More"), [
+      (md.length || sc.length || ad) && [
+        "mode",
+        msg("Mode"),
+        () =>
+          html`<div class="narrow mas">
+            <section class="u">
+              ${this.head(msg("Modes"), add(this._lb("mode"), msg("Add mode")), "mdi:tune-variant")}${md.length ? html`<div class="stack">${this._ord("modes", md).map((e) => this.mode(e))}</div>` : this.empty(msg("No modes added."))}
+            </section>
+            ${
+              sc.length
+                ? html`<section class="u">
+                    ${this.head(msg("Scenes"), undefined, "mdi:palette-outline")}
+                    <div class="scenes">
+                      ${this._ord("scenes", sc).map((e) => html`<button class="card ${this._ran === e ? "ran" : ""}" @click=${() => this._run(e)}>${this.ic(this._ran === e ? "mdi:check" : (qn(e)?.icon ?? this.st(e).attributes.icon ?? "mdi:palette"))}<span>${qn(e)?.name ?? this.name(e)}</span></button>`)}
+                    </div>
+                  </section>`
+                : nothing
+            }
+          </div>`,
+        () =>
+          html`${md.length ? html`${this.head(msg("Modes"), undefined, "mdi:tune-variant")}${this.sortEnt("modes", md, undefined, (e) => (this._tagged(this._lb("mode")).includes(e) && ad ? html`<button class="rnd" aria-label="${msg("Remove {0}", this.name(e))}" @click=${() => this._label(e, this._lb("mode"), false)}>${this.ic("mdi:close")}</button>` : nothing))}` : nothing}${
+            sc.length
+              ? html`${this.head(msg("Scenes"), undefined, "mdi:palette-outline")}
+                  <p class="hint lead">${msg("Also sets the order of the quick actions on Home.")}</p>
+                  ${this.sortEnt("scenes", sc, (e) => qn(e)?.name ?? this.name(e))}`
+              : nothing
+          }`,
+      ],
+      (this.vacs().length || arr(c.maintenance).some((e) => this.st(e))) && [
+        "maintenance",
+        msg("Upkeep"),
+        () =>
+          html`<div class="narrow">
+            ${this.vacs().length ? html`${this.robots("more/maintenance")}${arr(c.maintenance).some((e) => this.st(e)) ? this.head(msg("Tasks"), undefined, "mdi:calendar-check-outline") : nothing}` : nothing}
+            <p class="hint lead" ?hidden=${!arr(c.maintenance).some((e) => this.st(e))}>${msg("“Done” sets the date to today and restarts the count.")}</p>
+            <div class="card list">
+              ${this._ord(
+                "maintenance",
+                arr(c.maintenance).filter((e) => this.st(e)),
+              ).map((e) => {
+                const n = days(this.st(e));
+                return html`<div class="row">
+                  <span class="ri">${this.ic(this.st(e).attributes.icon ?? "mdi:calendar-check-outline")}</span
+                  ><button class="grow" @click=${() => this.info(e)}>
+                    <b>${this.name(e)}</b
+                    ><span>${n == null ? msg("Not recorded") : n === 0 ? msg("Today") : n === 1 ? msg("Yesterday") : msg("{0} days ago", n)}</span></button
+                  ><button class="pill" @click=${() => done(e)}>${this.ic("mdi:check")}${msg("Done|task")}</button>
+                </div>`;
+              })}
+            </div>
+          </div>`,
+        () =>
+          this.sortEnt(
+            "maintenance",
+            arr(c.maintenance).filter((e) => this.st(e)),
+          ),
+      ],
+      bat.length + gone.length && [
+        "batteries",
+        msg("Batteries"),
+        () => {
+          const st = this._ui("batt", "all"),
+            so = this._ui("battsort", "level"),
+            kind = (e) => (gone.includes(e) ? "gone" : this.batt(this.val(e))),
+            all = [...bat, ...gone],
+            cnt = (k) => all.filter((e) => k === "all" || kind(e) === k).length;
+          const ro = c.rooms.map((r) => r.name),
+            rp = (a) => {
+              const i = ro.indexOf(a);
+              return i < 0 ? 99 : i;
+            },
+            A = (e) => this.areaName(e) ?? msg("No area"),
+            N = (a, b) => this.short(a).localeCompare(this.short(b), locale()),
+            L = (a, b) => (this.val(a) ?? -1) - (this.val(b) ?? -1) || N(a, b);
+          const l = all
+            .filter((e) => st === "all" || kind(e) === st)
+            .sort(
+              so === "name"
+                ? N
+                : so === "rom"
+                  ? (a, b) => rp(A(a)) - rp(A(b)) || A(a).localeCompare(A(b), locale()) || L(a, b)
+                  : so === "high"
+                    ? (a, b) => L(b, a)
+                    : L,
+            );
+          const row = (e, sub) => {
+            const v = this.val(e),
+              k = kind(e);
+            return html`<div class="row use ${k}" style="--w:${v ?? 0}%">
+              <span class="ri">${this.ic(k === "gone" ? "mdi:battery-unknown" : battery(v))}</span
+              ><button class="grow" @click=${() => this.info(e)}>
+                <b>${this.short(e)}</b>${sub ? html`<span>${A(e)}</span>` : nothing}<i class="meter"></i></button
+              ><span class="tag">${k === "gone" ? msg("Offline") : num(v, 0) + percent()}</span>
+            </div>`;
+          };
+          return html`<div class="narrow bt">
+            <div class="filter stat" role="group" aria-label="${msg("Filter by status")}">
+              ${[
+                ["all", msg("All")],
+                ["crit", msg("Critical")],
+                ["warn", msg("Low|battery")],
+                ["good", msg("OK")],
+                ["gone", msg("Offline")],
+              ].map(([k, n]) => html`<button class=${k} aria-pressed=${st === k} @click=${() => this._setUi("batt", k)}><em>${cnt(k)}</em>${n}</button>`)}
+            </div>
+            ${this.head(
+              `${l.length} ${l.length === 1 ? msg("battery") : msg("batteries")}`,
+              this.sortBy("battsort", so, [
+                ["level", msg("Lowest level")],
+                ["high", msg("Highest level")],
+                ["rom", msg("Rooms")],
+                ["name", msg("Name")],
+              ]),
+              "mdi:battery-outline",
+            )}
+            ${
+              !l.length
+                ? this.empty(msg("No batteries with this status."))
+                : so === "rom"
+                  ? [...new Set(l.map(A))].map(
+                      (a) =>
+                        html`<h3 class="lbl">${a}</h3>
+                          <div class="card list">${l.filter((e) => A(e) === a).map((e) => row(e))}</div>`,
+                    )
+                  : html`<div class="card list">
+                      ${repeat(
+                        l,
+                        (e) => e,
+                        (e) => row(e, true),
+                      )}
+                    </div>`
+            }
+          </div>`;
+        },
+      ],
+      (vis.length || an.length || ad) && [
+        "other",
+        msg("Other"),
+        () =>
+          html`<div class="narrow mas">
+            ${this._ord("other", vis, (g) => g.name).map(
+              (g) =>
+                html`<section class="u">
+                  ${this.head(g.name, undefined, g.icon)}
+                  <div class="card list">${this._ord("other-" + g.name, g.entities).map((e) => this.item(e))}</div>
+                </section>`,
+            )}
+            <section class="u">
+              ${an.length || ad ? this.head(msg("Added"), add(this._lb("other"), msg("Add to Other")), "mdi:playlist-plus") : nothing}${an.length ? html`<div class="card list">${this._ord("other-own", an).map((e) => this.item(e))}</div>` : ad ? html`<p class="hint">${msg("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>` : nothing}
+            </section>
+          </div>`,
+        () =>
+          html`${
+            vis.length > 0
+              ? html`${this.head(msg("Groups"), undefined, "mdi:format-list-group")}${this.sorter(
+                  "other",
+                  this._ord("other", vis, (g) => g.name).map((g) => ({ id: g.name, name: g.name })),
+                  (n) => this._saveList("other", n),
+                )}`
+              : nothing
+          }${this._ord("other", vis, (g) => g.name)
+            .filter((g) => g.entities.length > 0)
+            .map(
+              (g) => html`${this.head(g.name, undefined, g.icon)}${this.sortEnt("other-" + g.name, g.entities)}`,
+            )}${an.length ? html`${this.head(msg("Added"), undefined, "mdi:playlist-plus")}${this.sortEnt("other-own", an, undefined, (e) => (ad ? html`<button class="rnd" aria-label="${msg("Remove {0}", this.name(e))}" @click=${() => this._label(e, this._lb("other"), false)}>${this.ic("mdi:close")}</button>` : nothing))}` : nothing}`,
+      ],
+      ad && [
+        "admin",
+        msg("Admin"),
+        () =>
+          html`<div class="narrow mas">
+            <section class="u">
+              <p class="hint lead">${msg("Only shown to administrators.")}</p>
+              ${this.head(msg("Tools"), add(this._lb("admin"), msg("Add to Admin")), "mdi:tools")}${adm.length ? html`<div class="card list">${this._ord("admin", adm).map((e) => this.item(e, msg("Turn on {0}?{1}", this.name(e), /permit_join/.test(e) ? msg(" The Zigbee network will be opened to new devices.") : "")))}</div>` : html`<p class="hint">${msg("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>`}
+            </section>
+            ${
+              dead.length
+                ? html`<section class="u">
+                    ${this.head(msg("Unavailable ({0})", dead.length), undefined, "mdi:lan-disconnect")}
+                    <div class="card list">
+                      ${dead.map(
+                        (e) =>
+                          html`<div class="row">
+                            <span class="ri">${this.ic("mdi:lan-disconnect")}</span>
+                            <div class="grow">
+                              <b>${this.st(e) ? this.name(e) : e}</b><span>${this.st(e) ? e : msg("Does not exist in Home Assistant")}</span>
+                            </div>
+                          </div>`,
+                      )}
+                    </div>
+                  </section>`
+                : nothing
+            }
+            ${
+              hid.length
+                ? html`<section class="u">
+                    ${this.head(msg("Hidden devices ({0})", hid.length), undefined, "mdi:eye-off-outline")}
+                    <div class="card list">
+                      ${hid.map(
+                        (e) =>
+                          html`<div class="row">
+                            <div class="grow"><b>${this.name(e)}</b><span>${e}</span></div>
+                            <button class="pill" @click=${() => this._label(e, this._lb("hide"), false)}>${this.ic("mdi:eye-outline")}${msg("Show")}</button>
+                          </div>`,
+                      )}
+                    </div>
+                  </section>`
+                : nothing
+            }
+          </div>`,
+      ],
+    ]);
+  }
+  pRoom(r) {
+    const live = (l) =>
+        this._sorted(
+          r,
+          arr(l).filter((e) => this.ok(e)),
+        ),
+      ls = live(r.lights),
+      cv = live(r.blinds),
+      au = r.auto ?? {},
+      hk =
+        this.ok(this._c.main_climate) && arr(r.areaIds).some((a) => this._hass.areas?.[a]?.name === this.areaName(this._c.main_climate))
+          ? this._c.main_climate
+          : null,
+      kl = live(r.climate),
+      en = live(r.devices),
+      t = this.val(r.temperature),
+      h = this.val(r.humidity),
+      lx = this.val(r.lux),
+      ed = this._edit;
+    const list = (l, f) => html`<div class="card list">${repeat(l, (e) => e, f)}</div>`;
+    const sk = this._sorted(r, au.security),
+      ap = live(au.appliances),
+      se = this._sorted(r, au.sensors),
+      me = live(au.media),
+      ka = live(au.cameras);
+    const large = this._size === "l";
+    const S = {
+      lights: ls.length && [
+        msg("Lights"),
+        ls,
+        () =>
+          html`<div class="lights ${large ? "rl" : ""}">
+            ${repeat(
+              ls,
+              (e) => e,
+              (e) => this.light(e),
+            )}
+          </div>`,
+        () =>
+          html`<button
+            class="tog"
+            role="switch"
+            aria-checked=${!!this.on(ls).length}
+            aria-label="${msg("All lights in {0}", r.name)}"
+            @click=${() => this.toggleLights(ls)}
+          >
+            ${KNOB}
+          </button>`,
+      ],
+      heating: (kl.length || hk) && [
+        msg("Heating"),
+        kl,
+        () =>
+          this._size === "l"
+            ? (this._loadHeat([hk, ...kl].filter(Boolean)),
+              html`<div class="vk en">
+                  ${[hk, ...kl].filter(Boolean).map((e) => this.heatCard(e, this._ownName(e), e === hk ? msg("Main heating") : r.name))}
+                </div>
+                ${this.heatLegend()}`)
+            : html`<div class="stack">
+                ${hk ? this.dial(hk) : nothing}${kl.length ? list(kl, (e) => this.heater(e, /varmekab|gulvvarme|floor heating|heating cable/i.test(this._ownName(e)), this._ownName(e))) : nothing}
+              </div>`,
+      ],
+      shades: cv.length && [
+        msg("Shades"),
+        cv,
+        () => (large ? html`<div class="gg rg">${cv.map((e) => this.blindTile(e, this._ownName(e)))}</div>` : list(cv, (e) => this.cover(e))),
+      ],
+      security: sk.length && [
+        msg("Doors and security"),
+        sk,
+        () => (large ? this.tiles(sk, (e) => this.safetyTile(r, e)) : list(sk, (e) => this.safetyRow(r, e))),
+      ],
+      appliances: ap.length && [msg("Appliances"), ap, () => (this._size === "l" ? this.applianceTiles(r, ap) : list(ap, (e) => this.appliance(r, e)))],
+      sensors: se.length && [msg("Sensors"), se, () => (large ? this.tiles(se, (e) => this.sensorTile(r, e)) : list(se, (e) => this.sensorRow(r, e)))],
+      media: me.length && [
+        msg("Audio and video"),
+        me,
+        () =>
+          large
+            ? this.tiles(me, (e) => this.playerTile(r, e))
+            : (() => {
+                const sp = me.filter((e) => ["playing", "paused"].includes(this.st(e).state)),
+                  ro = me.filter((e) => !sp.includes(e));
+                return html`${sp.length ? html`<div class="fg compact">${sp.map((e) => this.playerTile(r, e))}</div>` : nothing}${ro.length ? list(ro, (e) => this.player(r, e)) : nothing}`;
+              })(),
+      ],
+      cameras: ka.length && [
+        msg("Camera"),
+        ka,
+        () =>
+          html`<div class="cams">
+            ${ka.map((e) => html`<button class="cam" @click=${() => this.info(e)}><img src=${this.st(e).attributes.entity_picture ?? ""} alt="" loading="lazy" /><span>${this.name(e)}</span></button>`)}
+          </div>`,
+      ],
+      devices: en.length && [msg("Devices"), en, () => list(en, (e) => this.item(e))],
+      trend: (t != null || h != null) && [
+        msg("Trend"),
+        [],
+        () => this.climate(r),
+        () =>
+          html`<div class="filter mini" role="group" aria-label="${msg("Period")}">
+            ${[
+              ["d", msg("24 h")],
+              ["u", msg("7 d")],
+            ].map(([k, l]) => html`<button aria-pressed=${this._range === k} @click=${() => this._setRange(k, [r.temperature, r.humidity])}>${l}</button>`)}
+          </div>`,
+      ],
+    };
+    const all = Object.keys(S),
+      o = arr(this._pref?.roomPrefs?.[r.name]?.sections).filter((k) => all.includes(k)),
+      full = [...o];
+    all.forEach((k, i) => {
+      if (!full.includes(k)) full.splice(i ? full.indexOf(all[i - 1]) + 1 : 0, 0, k);
+    });
+    const keys = full.filter((k) => S[k]);
+    const arrows = (n, i, len, go) =>
+      html`<div class="seg">
+        <button aria-label="${msg("Move {0} up", n)}" ?disabled=${i === 0} @click=${() => go(-1)}>${this.ic("mdi:chevron-up")}</button
+        ><button aria-label="${msg("Move {0} down", n)}" ?disabled=${i === len - 1} @click=${() => go(1)}>${this.ic("mdi:chevron-down")}</button>
+      </div>`;
+    const facts = [
+      [r.temperature, t, "mdi:thermometer", (v) => num(v) + "°", msg("Temperature")],
+      [r.humidity, h, "mdi:water-percent", (v) => num(v, 0) + percent(), msg("Humidity")],
+      [r.lux, lx, "mdi:brightness-5", (v) => num(v, 0) + " lux", msg("Brightness outside")],
+    ].filter((x) => x[1] != null);
+    return html`<header class="rh">
+        <button
+          class="rnd"
+          aria-label="${msg("Back")}"
+          @click=${() => {
+            this._edit = false;
+            this._go(this._tab);
+          }}
+        >
+          ${this.ic("mdi:chevron-left")}
+        </button>
+        <div class="grow">
+          <h1>${r.name}</h1>
+          ${facts.length ? html`<div class="sum">${facts.map(([e, v, i, f, n]) => html`<button aria-label="${n} ${f(v)}" @click=${() => this.info(e)}>${this.ic(i)}${f(v)}</button>`)}</div>` : nothing}
+        </div>
+        <button class="tb" aria-pressed=${!!ed} @click=${() => (this._edit = !ed)}>
+          ${this.ic(ed ? "mdi:check" : "mdi:pencil-outline")}${ed ? msg("Done") : msg("Edit")}
+        </button>
+      </header>
+      <div class=${ed ? "" : "mas"}>
+        ${repeat(
+          keys,
+          (k) => k,
+          (k, i) => {
+            const [n, l, view, extra] = S[k];
+            return ed
+              ? html`${this.head(
+                  n,
+                  arrows(n, i, keys.length, (d) => this._roomPref(r, { sections: this._move(keys, i, d) })),
+                )}${
+                  l.length
+                    ? this.sorter(
+                        "room-" + r.name + k,
+                        l.map((e) => ({ id: e, name: this._roomName(r, e) })),
+                        (n) => this._saveIn(r, n),
+                        (e) =>
+                          this.admin
+                            ? html`<button
+                                class="rnd"
+                                aria-label="${k === "devices" ? msg("Remove") : msg("Hide")} ${this.name(e)}"
+                                @click=${() => (k === "devices" ? this._label(e, this._lb("show"), false) : this._label(e, this._lb("hide"), true))}
+                              >
+                                ${this.ic(k === "devices" ? "mdi:close" : "mdi:eye-off-outline")}
+                              </button>`
+                            : nothing,
+                      )
+                    : nothing
+                }`
+              : html`<section class="u">${this.head(n, extra?.())}${view()}</section>`;
+          },
+        )}
+      </div>
+      ${ed && this.admin && arr(r.areaIds).length ? html`<button class="pill add wide" @click=${() => (this._pick = { rooms: r, label: this._lb("show") })}>${this.ic("mdi:plus")}${msg("Add device")}</button>` : nothing}`;
+  }
+  render() {
+    if (!this._hass || !this._c) return nothing;
+    this._seen = new Set();
+    const r = this._room && this._c.rooms.find((x) => x.name === this._room);
+    if (this._pick?.rooms && r) this._pick.rooms = r;
+    const page = r
+      ? this.pRoom(r)
+      : {
+          weather: () => this.pWeather(),
+          robot: () => this.pRobot(),
+          home: () => this.pHome(),
+          lights: () => this.pLights(),
+          climate: () => this.pClimate(),
+          energy: () => this.pEnergy(),
+          security: () => this.pSecurity(),
+          more: () => this.pMore(),
+        }[this._tab]();
+    return html`<div class="app">
+        <nav aria-label="${msg("Main menu")}">
+          ${this._tabs().map(([k, l, i]) => html`<button aria-current=${!r && (["weather", "robot"].includes(this._tab) ? "home" : this._tab) === k ? "page" : nothing} @click=${() => this._go(k)}>${this.ic(i)}<span>${l}</span></button>`)}
+        </nav>
+        <main>${page}</main>
+      </div>
+      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}
+      ${
+        this._ask
+          ? html`<div class="scrim" @click=${() => (this._ask = null)}>
+              <div class="dlg" role="alertdialog" aria-modal="true" aria-label=${this._ask.text} @click=${(e) => e.stopPropagation()}>
+                <p>${this._ask.text}</p>
+                <div>
+                  <button class="pill" @click=${() => (this._ask = null)}>${msg("Cancel")}</button
+                  ><button
+                    class="pill pri"
+                    @click=${() => {
+                      const a = this._ask;
+                      this._ask = null;
+                      a.run();
+                    }}
+                  >
+                    ${this._ask.label}
+                  </button>
+                </div>
+              </div>
+            </div>`
+          : nothing
+      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${
+        this._msg
+          ? html`<div class="toast" role="status">
+              ${this._msg}${
+                this._undo
+                  ? html`<button
+                      @click=${() => {
+                        const u = this._undo;
+                        this._msg = null;
+                        this._undo = null;
+                        u();
+                      }}
+                    >
+                      ${msg("Undo")}
+                    </button>`
+                  : nothing
+              }
+            </div>`
+          : nothing
+      }`;
+  }
+
+  static styles = styles;
+}
+
+if (!customElements.get("husly-dashboard")) customElements.define("husly-dashboard", HuslyDashboard);
+
+window.customCards = window.customCards || [];
+
+window.customCards.push({
+  type: "husly-dashboard",
+  name: "Husly",
+  description: "A complete home dashboard that builds itself from your areas",
+  documentationURL: "https://github.com/OnlyDrey/husly",
+});

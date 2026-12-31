@@ -1,0 +1,68 @@
+# Shows most options with invented entities. Copy only the parts you need: nothing here is required.
+views:
+  - title: Home
+    path: home
+    type: panel
+    cards:
+      - type: custom:husly-dashboard
+        theme: auto
+        outdoor_temperature: sensor.garden_temperature
+        night_from: 21
+        humidity_limit: 65
+        battery_threshold: 20
+
+        # Security
+        alarm: alarm_control_panel.home
+        locks: [lock.front_door, lock.patio_door]
+        garage_door: cover.garage_door
+
+        # Climate
+        main_climate: climate.living
+        heat_pump_modes: ["off", heat, cool]
+        outdoor_covers: ["cover.*awning*"]
+        blind_partial: 75
+
+        # Energy
+        electricity_price: sensor.electricity_price
+        power: sensor.house_power
+        devices:
+          - name: Washing machine
+            icon: mdi:washing-machine
+            switch: switch.washing_machine
+            power: sensor.washing_machine_power
+            confirm: true
+          - name: Bathroom floor
+            icon: mdi:heating-coil
+            switch: climate.bathroom
+            watt: 800
+        grid_tariffs:
+          - from: "2026-01-01"
+            name: My grid company
+            energy: 0.15
+            tiers: [[5, 150], [10, 250], [15, 350]]
+
+        # Home and More
+        quick_actions:
+          - { name: Good morning, icon: "mdi:weather-sunset-up", entity: scene.good_morning, from: 5, to: 10 }
+          - { name: Good night, icon: "mdi:weather-night", entity: scene.good_night, from: 20, to: 2 }
+        modes: [input_select.house_mode]
+        maintenance: [input_datetime.filter_cleaned]
+        other:
+          - name: Garden
+            icon: mdi:flower
+            entities: [sensor.garden_light, binary_sensor.garden_motion]
+
+        # Rooms
+        exclude_areas: [Laundry]
+        room_order: [Living room, Kitchen, Bedroom]
+        rooms:
+          - name: Kids room
+            icon: mdi:teddy-bear
+          - name: Upstairs
+            areas: [Bedroom, Office]
+            icon: mdi:stairs-up
+
+        # Names and hiding
+        names:
+          binary_sensor.kitchen_window: Kitchen window
+        hide: ["media_player.kitchen"]

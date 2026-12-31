@@ -1,0 +1,7 @@
+# The whole dashboard. Rooms and devices are found automatically.
+views:
+  - title: Home
+    path: home
+    type: panel
+    cards:
+      - type: custom:husly-dashboard
