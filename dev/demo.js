@@ -145,6 +145,9 @@ const lock = (a, name, state, battery) =>
   ]);
 lock("hall", "Front door", "locked", 77);
 lock("living", "Patio door", "locked", 61);
+// Two door sensors with the same name in different rooms
+device("hall", "Door sensor", "Contact", [["binary_sensor.hall_contact", "off", { device_class: "door" }]]);
+device("laundry", "Door sensor", "Contact", [["binary_sensor.laundry_contact", "on", { device_class: "door" }]]);
 device("garden", "Shed", "Door lock", [["lock.shed", "unlocked"]]);
 device("garage", "Garage door", "Opener", [["cover.garage_door", "closed", { device_class: "garage", supported_features: 3 }]]);
 device("kitchen", "Kitchen window", "Contact", [

@@ -15,7 +15,7 @@ Husly decides what to show in this order. The first one that says something wins
 | Temperature and humidity | A device in the room that measures both |
 | Lights, blinds, heaters | Domain and area |
 | Heat pump | The first climate entity that can also cool |
-| Doors and windows | Binary sensors with the class door, window, opening or garage door. Doors in appliances and locks are left out |
+| Doors and windows | Binary sensors with the class door, window, opening or garage door. Contact sensors in locks count too. Doors in appliances are shown with the appliance |
 | Alarm, locks, garage door | The first alarm panel, all locks with an area, the first cover of the class garage. |
 | Smoke, water, gas and carbon monoxide | Binary sensors with those classes |
 | Cameras | One stream per device |
@@ -45,11 +45,12 @@ Your picture at the top right is on every page. Press it and choose **Edit page*
 | Add a section with any devices | **Add section** at the bottom of the page |
 | Choose what is on Home | Edit Home and use the switches under **Sections** |
 | Silence a type of alert on Home | Edit Home and use the switches under **Alerts** |
-| Silence a single door, lock or vacuum | Press its name and turn off **Alert on Home** |
+| Silence a single device | Press the type under **Alerts** and choose device by device |
+| Move the alarm above or below the locks | Edit Security and use the arrows next to the heading |
 
 Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
 
-A triggered alarm, smoke, water, gas and carbon monoxide are always shown as alerts. You can hide a detector, but Husly asks first, since it will no longer warn you.
+All alerts can be turned off, also for smoke, water, gas and a triggered alarm. Husly asks first for those, since it will no longer warn you on Home.
 
 ### Own sections
 

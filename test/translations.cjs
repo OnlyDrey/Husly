@@ -46,3 +46,14 @@ console.log(
     },
   });
 }
+
+// {sub} is the minor unit of the currency and must stand alone, not inside a word
+const glued = [
+  ...require("fs")
+    .readFileSync("src/i18n/nb.js", "utf8")
+    .matchAll(/.*(\p{L}\{sub\}|\{sub\}\p{L}).*/gu),
+].map((m) => m[0]);
+if (glued.length) {
+  console.log("{sub} inside a word", glued);
+  process.exitCode = 1;
+}

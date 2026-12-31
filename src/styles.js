@@ -4341,12 +4341,26 @@ export const styles = css`
   .own > .cams {
     margin-bottom: 10px;
   }
+  .alst .grow b ha-icon {
+    --mdc-icon-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    vertical-align: -4px;
+    color: var(--mut);
+  }
+  .deep {
+    padding-left: 16px;
+  }
+  .deep .grow b {
+    font-weight: 500;
+  }
   .ownedit {
     margin-top: 22px;
   }
   :host([size="l"]) .subpage .own,
   :host([size="l"]) .subpage .ownedit {
-    max-width: 760px;
+    max-width: 680px;
   }
   .grp2 {
     margin-top: 14px;

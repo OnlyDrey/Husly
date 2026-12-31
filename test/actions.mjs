@@ -100,7 +100,7 @@ for (const width of [393, 1440]) {
   await page.getByRole("switch", { name: "Show alert: Open doors and windows" }).click();
   check("room and alert are stored", await stored(), { hiddenRooms: { Laundry: true }, alertsOff: { doors: true } });
   await button("Done").click();
-  check("room and alert are gone", /Laundry|Kitchen open/.test((await text()).replace(/Laundry is hidden/, "")), false);
+  check("room and alert are gone", /Laundry|window open|windows open/.test((await text()).replace(/Laundry is hidden/, "")), false);
 
   await go("security/status");
   await menu("Edit page");
@@ -154,6 +154,31 @@ for (const width of [393, 1440]) {
   const before = await page.evaluate(() => JSON.stringify(window.prefs.system));
   await restart(`system=${encodeURIComponent(before)}`, "room-Kitchen");
   check("own sections are there after a restart", await page.locator(".own .light").count(), 1);
+
+  await go("home");
+  await menu("Edit page");
+  const sw = (n) => page.getByRole("switch", { name: "Show alert: " + n, exact: true });
+  await button(/^Open doors and windows/).click();
+  await sw("Kitchen window, Kitchen").click();
+  await button(/^Smoke, water and gas/).click();
+  await sw("Leak, Laundry")
+    .or(page.getByRole("switch", { name: /Leak sensor, Laundry/ }))
+    .first()
+    .click();
+  check("turning off a smoke or leak alert asks first", (await stored()).alertsOff, { "binary_sensor.kitchen_window": true });
+  await button("Cancel").click();
+  await button("Done").click();
+  check("the rest of the type is still shown, with the room", /Door sensor, Laundry open/.test(await text()), true);
+  await go("security/status");
+  check(
+    "the door sensor in a lock is a door",
+    await page.evaluate(() => document.querySelector("husly-dashboard").doors().includes("binary_sensor.front_door_door")),
+    true,
+  );
+  await menu("Edit page");
+  await button("Move Alarm down").click();
+  await button("Move Alarm down").click();
+  check("the alarm can be placed last", (await stored()).lister["security-groups"], ["locks", "garage", "alarm"]);
 
   await go("room-Kitchen");
   await menu("Edit page");
