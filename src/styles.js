@@ -4349,6 +4349,33 @@ export const styles = css`
     vertical-align: -4px;
     color: var(--mut);
   }
+  .avis .avl {
+    overflow-y: auto;
+    max-height: min(56vh, 460px);
+    padding: 0 16px;
+  }
+  .avis .kn2 {
+    margin: 0;
+    padding: 12px 16px 16px;
+  }
+  .avis .kn2.alle {
+    grid-template-columns: 1fr;
+    padding-bottom: 0;
+  }
+  .avis .kn2 .pill {
+    flex: 1;
+    justify-content: center;
+  }
+  .avis .avl .list {
+    padding: 0;
+  }
+  .avis .avl .row {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .avis .deep {
+    padding-left: 0;
+  }
   .deep {
     padding-left: 16px;
   }

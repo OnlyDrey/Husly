@@ -85,6 +85,8 @@ class HuslyDashboard extends LitElement {
     _dnd: { state: true },
     _undo: { state: true },
     _menu: { state: true },
+    _alertView: { state: true },
+    _alertPick: { state: true },
     _alertOpen: { state: true },
     _look: { state: true },
     _hiddenOpen: { state: true },
@@ -1176,12 +1178,6 @@ class HuslyDashboard extends LitElement {
     // "Kitchen window" in the kitchen keeps its name, since "Kitchen, Kitchen" says nothing
     return this._c.names?.[e] ?? (k && k !== this.areaName(e) ? k : n);
   }
-  // "Door sensor, Hall" when several devices are called the same
-  _withRoom(e, all) {
-    const n = this.short(e),
-      a = this.areaName(e);
-    return a && all.some((x) => x !== e && this.short(x) === n) ? `${n}, ${a}` : n;
-  }
   // Under "Floor heating" the room is enough: "Floor heating bathroom" becomes "Bathroom"
   cableName(e) {
     const o = this._pref?.overrides?.[e]?.name;
@@ -1204,6 +1200,10 @@ class HuslyDashboard extends LitElement {
   }
   lights() {
     return [...new Set(this._c.rooms.flatMap((r) => arr(r.lights)))];
+  }
+  // Awnings, screens and pergolas: outdoors, and not part of "Open all"
+  _outdoor(e) {
+    return hit(e, this._c.outdoor_covers ?? ["cover.*zipscreen*", "cover.*markise*", "cover.*awning*", "cover.*pergola*"]);
   }
   covers() {
     return this._c.rooms.flatMap((r) => arr(r.blinds));
@@ -1579,7 +1579,7 @@ class HuslyDashboard extends LitElement {
               ${repeat(
                 of("light"),
                 (e) => e,
-                (e) => this.light(e),
+                (e) => this.light(e, true),
               )}
             </div>`
           : nothing
@@ -1609,7 +1609,7 @@ class HuslyDashboard extends LitElement {
         <span class="ri">${this.ic("mdi:help-circle-outline")}</span
         ><button class="grow" @click=${() => this.info(e)}><b>${this.name(e)}</b><span>${msg("Unavailable")}</span></button>
       </div>`;
-    if (d === "cover") return cls === "garage" ? this.safetyRow({}, e) : this.cover(e);
+    if (d === "cover") return cls === "garage" ? this.safetyRow({}, e) : this.cover(e, undefined, true);
     if (d === "climate") return this.heater(e, false, this.name(e));
     if (d === "lock" || (d === "binary_sensor" && (DOORS.includes(cls) || HAZARD[cls]))) return this.safetyRow({}, e);
     if (d === "media_player") return this.player({}, e);
@@ -1813,7 +1813,7 @@ class HuslyDashboard extends LitElement {
     return html`<p class="empty">${t}</p>`;
   }
 
-  light(e) {
+  light(e, room) {
     const s = this.st(e),
       v = this._dragLight?.e === e ? this._dragLight.v : pct(s),
       on = v > 0,
@@ -1841,7 +1841,7 @@ class HuslyDashboard extends LitElement {
         ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? (on ? "mdi:lightbulb-on" : "mdi:lightbulb-off-outline"))}
       </button>
       <button class="txt" @click=${() => Date.now() - (this._noClick ?? 0) > 300 && this.info(e)}>
-        <b>${this.name(e)}</b><span>${on ? (dim ? v + percent() : msg("On")) : msg("Off")}</span>
+        <b>${this.name(e)}</b><span>${on ? (dim ? v + percent() : msg("On")) : msg("Off")}${room && this.areaName(e) ? ", " + this.areaName(e) : ""}</span>
       </button>
     </div>`;
   }
@@ -1860,7 +1860,7 @@ class HuslyDashboard extends LitElement {
     if (not.length) this.call("cover", "open_cover", {}, not);
     this._toast(pos === 100 ? msg("Opening the blinds fully") : msg("Opening the blinds to {0}%", pos));
   }
-  cover(e, label) {
+  cover(e, label, room) {
     const s = this.st(e),
       p = s.attributes.current_position,
       kan = this._size !== "l" && !!((s.attributes.supported_features ?? 0) & 4),
@@ -1870,7 +1870,9 @@ class HuslyDashboard extends LitElement {
           ${this.ic(this._ownIcon(e) ?? (s.state === "closed" ? "mdi:roller-shade-closed" : "mdi:roller-shade"))}</button
         ><button class="grow" aria-expanded=${kan ? this._expanded === k : nothing} @click=${() => (kan ? this._toggleExpanded(k) : this.info(e))}>
           <b>${label ?? this.name(e)}</b
-          ><span>${s.state === "open" && p != null && p < 100 ? msg("{0}% open", p) : (COVER[s.state] ?? s.state)}${kan ? this._chevron(k) : nothing}</span>
+          ><span
+            >${room && this.areaName(e) ? `${this.areaName(e)}, ` : ""}${((t) => (room && this.areaName(e) ? t.toLowerCase() : t))(s.state === "open" && p != null && p < 100 ? msg("{0}% open", p) : (COVER[s.state] ?? s.state))}${kan ? this._chevron(k) : nothing}</span
+          >
         </button>
         <div class="seg">
           ${[
@@ -1966,7 +1968,7 @@ class HuslyDashboard extends LitElement {
       </div>
     </div>`;
   }
-  blinds(outdoor, indoor, name) {
+  blinds(outdoor, indoor, name, outdoorFirst) {
     const c = this._c,
       progress = c.blind_partial ?? 75;
     return html`<div class="gx">
@@ -2001,7 +2003,9 @@ class HuslyDashboard extends LitElement {
           : nothing
       }${
         outdoor.length
-          ? html`<section style="flex:${outdoor.length} 1 ${Math.min(outdoor.length, 4) * 212}px;max-width:${outdoor.length * 360}px">
+          ? html`<section
+              style="order:${outdoorFirst ? -1 : 0};flex:${outdoor.length} 1 ${Math.min(outdoor.length, 4) * 212}px;max-width:${outdoor.length * 360}px"
+            >
               ${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}
               <div class="gg">${outdoor.map((e) => this.blindTile(e, this.name(e)))}</div>
             </section>`
@@ -3083,47 +3087,45 @@ class HuslyDashboard extends LitElement {
   alerts() {
     const c = this._c,
       off = (k) => this._alertOff(k),
-      L = off("lights") ? 0 : this.on(this.lights()).filter((e) => !off(e)).length,
-      G = off("blinds") ? 0 : this.covers().filter((e) => !off(e) && this.ok(e)?.state === "open").length,
-      D = off("doors") ? [] : this.openings().filter((e) => e !== c.garage_door && !off(e)),
-      B = off("batteries") ? [] : this.lowBatteries().filter((e) => !off(e)),
       V = off("vacuum") ? [] : this.vacs().filter((e) => !off(e)),
       out = [];
     const add = (cls, icon, text, go) => out.push(html`<button class="chip ${cls}" @click=${go}>${this.ic(icon)}${text}</button>`);
     if (!off("triggered") && this.ok(c.alarm)?.state === "triggered") add("bad", "mdi:alarm-light", msg("Alarm triggered"), () => this.info(c.alarm));
-    const danger = (off("hazards") ? [] : this.dangers()).filter((e) => !off(e) && this.ok(e)?.state === "on");
-    danger.forEach((e) =>
-      add("bad", HAZARD[this.st(e).attributes.device_class][2], `${HAZARD[this.st(e).attributes.device_class][1]}: ${this.short(e)}`, () =>
-        this._go("security/detectors"),
-      ),
+    const many = (k, cls, icon, text) => {
+      const l = this._active(k);
+      if (l.length) add(typeof cls === "function" ? cls(l) : cls, typeof icon === "function" ? icon(l) : icon, text(l.length, l), () => (this._alertView = k));
+    };
+    many(
+      "hazards",
+      "bad",
+      (l) => HAZARD[this.st(l[0]).attributes.device_class][2],
+      (n, l) =>
+        n === 1 ? `${HAZARD[this.st(l[0]).attributes.device_class][1]}: ${this.areaName(l[0]) ?? this.short(l[0])}` : msg("{0} detectors triggered", n),
     );
-    arr(off("locks") ? [] : c.locks)
-      .filter((e) => !off(e) && this.ok(e) && this.st(e).state !== "locked")
-      .forEach((e) =>
-        add("bad", "mdi:lock-open-variant", `${this._withRoom(e, arr(c.locks))} ${(LOCK[this.st(e).state] ?? "").toLowerCase()}`, () => this._go("security")),
-      );
-    if (!off("garage") && !off(c.garage_door) && this.ok(c.garage_door) && this.st(c.garage_door).state !== "closed")
-      add("bad", "mdi:garage-open-variant", msg("Garage door open"), () => this._go("security"));
+    many("locks", "bad", "mdi:lock-open-variant", (n) => msg("{0} unlocked", n));
+    many("doors", "bad", "mdi:door-open", (n, l) => {
+      const w = l.filter((e) => this.st(e).attributes.device_class === "window").length;
+      if (w === n) return n === 1 ? msg("1 window open") : msg("{0} windows open", n);
+      return w ? msg("{0} doors or windows open", n) : n === 1 ? msg("1 door open") : msg("{0} doors open", n);
+    });
     V.filter((e) => this.st(e).state === "error").forEach((e) =>
       add("bad", "mdi:robot-vacuum-alert", `${this.name(e)}: ${this.vac(e).error ?? msg("needs help")}`, () => this._go(`robot/${e.split(".")[1]}`)),
     );
     V.filter((e) => this.st(e).state === "cleaning").forEach((e) =>
       add("", "mdi:robot-vacuum", msg("{0} is cleaning", this.name(e)), () => this._go(`robot/${e.split(".")[1]}`)),
     );
-    if (D.length)
-      add("bad", "mdi:door-open", D.length === 1 ? msg("{0} open", this._withRoom(D[0], this.doors())) : msg("{0} doors or windows open", D.length), () =>
-        this._go("security/doors"),
-      );
-    if (L)
-      add("warm", "mdi:lightbulb-on", msg("{0} lights on", L), () => {
-        this._filter = "on";
-        this._go("lights");
-      });
-    if (G) add("", "mdi:roller-shade", `${G} ${G === 1 ? msg("blind open") : msg("blinds open")}`, () => this._go("climate/shades"));
-    if (B.length)
-      add(B.some((e) => this.batt(this.val(e)) === "crit") ? "bad" : "warn", "mdi:battery-alert-variant-outline", msg("{0} low battery", B.length), () =>
-        this._go("more/batteries"),
-      );
+    many("lights", "warm", "mdi:lightbulb-on", (n) => msg("{0} lights on", n));
+    many("blinds", "", "mdi:roller-shade", (n, l) => {
+      const o = l.filter((e) => this._outdoor(e)).length;
+      if (o === n) return n === 1 ? msg("1 screen open") : msg("{0} screens open", n);
+      return o ? msg("{0} blinds and screens open", n) : `${n} ${n === 1 ? msg("blind open") : msg("blinds open")}`;
+    });
+    many(
+      "batteries",
+      (l) => (l.some((e) => this.batt(this.val(e)) === "crit") ? "bad" : "warn"),
+      "mdi:battery-alert-variant-outline",
+      (n) => msg("{0} low battery", n),
+    );
     if (!off("armed") && this.ok(c.alarm)?.state.startsWith("armed"))
       add("", "mdi:shield-check", ALARM[this.st(c.alarm).state] ?? msg("Armed away"), () => this._go("security"));
     return out.length ? html`<div class="chips">${out}</div>` : nothing;
@@ -3546,7 +3548,7 @@ class HuslyDashboard extends LitElement {
       und = [
         r.name ? null : this.areaName(e),
         btn === nothing ? null : r.name || !this.areaName(e) ? t : t.toLowerCase(),
-        sd ? `${btn === nothing ? msg("Since") : msg("since")} ${sd}` : null,
+        sd ? `${btn === nothing && (r.name || !this.areaName(e)) ? msg("Since") : msg("since")} ${sd}` : null,
       ]
         .filter(Boolean)
         .join(", "),
@@ -5305,8 +5307,8 @@ class HuslyDashboard extends LitElement {
       ><button aria-label="${msg("Move {0} down", n)}" ?disabled=${i === len - 1} @click=${() => go(1)}>${this.ic("mdi:chevron-down")}</button>
     </div>`;
   }
-  securityEdit() {
-    const G = this._securityGroups();
+  // Groups with a heading each: the arrows move the group, and the list sorts what is in it
+  groupEdit(key, G, list = (k) => k) {
     return G.map(
       ([k, n, i, l], x) =>
         html`${this.head(
@@ -5314,7 +5316,7 @@ class HuslyDashboard extends LitElement {
           G.length > 1
             ? this.arrows(n, x, G.length, (d) =>
                 this._saveList(
-                  "security-groups",
+                  key,
                   this._move(
                     G.map((g) => g[0]),
                     x,
@@ -5324,8 +5326,11 @@ class HuslyDashboard extends LitElement {
               )
             : undefined,
           i,
-        )}${this.sortEnt("security", l)}`,
+        )}${this.sortEnt(list(k), l)}`,
     );
+  }
+  securityEdit() {
+    return this.groupEdit("security-groups", this._securityGroups(), () => "security");
   }
   locksSection() {
     const al = this.ok(this._c.alarm),
@@ -5382,10 +5387,9 @@ class HuslyDashboard extends LitElement {
       sorted = (l) => [...l].sort((a, b) => `${this.areaName(a) ?? ""} ${this.short(a)}`.localeCompare(`${this.areaName(b) ?? ""} ${this.short(b)}`, locale()));
     return [
       ["locks", msg("Unlocked locks"), sorted(arr(c.locks))],
-      ["garage", msg("Garage door open"), c.garage_door ? [c.garage_door] : []],
-      ["doors", msg("Open doors and windows"), sorted(this.doors().filter((e) => e !== c.garage_door))],
+      ["doors", msg("Open doors and windows"), sorted([...new Set([...this.doors(), ...arr(c.garage_door)])])],
       ["lights", msg("Lights that are on"), sorted(this.lights())],
-      ["blinds", msg("Open blinds"), sorted(this.covers())],
+      ["blinds", msg("Open blinds and screens"), sorted(this.covers())],
       ["batteries", msg("Low battery"), sorted(this.batteries())],
       ["vacuum", msg("Vacuum"), this.vacs()],
       ["armed", msg("Armed alarm"), c.alarm ? [c.alarm] : []],
@@ -5393,13 +5397,109 @@ class HuslyDashboard extends LitElement {
       ["hazards", msg("Smoke, water and gas"), sorted(this.dangers()), 1],
     ].filter((x) => x[2].length);
   }
+  _alertSwitch(key, n, important) {
+    const off = this._alertOff(key),
+      run = () => {
+        // The garage door used to have a type of its own
+        if (off && key === this._c.garage_door && this._pref?.alertsOff?.garage)
+          this._setPref({ alertsOff: { ...this._pref.alertsOff, garage: false, [key]: false } });
+        else this._setAlert(key, !off);
+      };
+    return html`<button
+      class="tog"
+      role="switch"
+      aria-checked=${!off}
+      aria-label="${msg("Show alert: {0}", n)}"
+      @click=${() => (!off && important ? this.ask(msg("Turn off alerts for {0}? Husly will no longer warn you on Home.", n), msg("Turn off"), run) : run())}
+    >
+      ${KNOB}
+    </button>`;
+  }
+  _alertDevices(l, important) {
+    return l.map((e) => {
+      const name = this.short(e),
+        a = this.areaName(e);
+      return html`<div class="row deep">
+        <div class="grow"><b>${name}</b>${a ? html`<span>${a}</span>` : nothing}</div>
+        ${this._alertSwitch(e, [name, a].filter(Boolean).join(", "), important)}
+      </div>`;
+    });
+  }
+  // Pressing an alert: the devices it is about, with their controls, and which ones it should include
+  alertDialog() {
+    const k = this._alertView;
+    if (!k) return nothing;
+    const kind = this._alertKinds().find((x) => x[0] === k),
+      l = this._active(k),
+      shut = () => ((this._alertView = null), (this._alertPick = false)),
+      // One press for all of them. Awnings and screens are left alone, as with "Open all"
+      some = k === "blinds" ? l.filter((e) => !this._outdoor(e)) : l,
+      all = {
+        locks: ["mdi:lock", msg("Lock all"), "lock", "lock"],
+        lights: ["mdi:lightbulb-off-outline", msg("Turn off all"), "light", "turn_off"],
+        blinds: ["mdi:chevron-double-down", msg("Close all blinds"), "cover", "close_cover"],
+      }[k],
+      go = {
+        locks: "security/status",
+        doors: "security/doors",
+        lights: "lights",
+        blinds: "climate/shades",
+        batteries: "more/batteries",
+        hazards: "security/detectors",
+      }[k];
+    if (!kind) return nothing;
+    return html`<div class="scrim" @click=${shut} @keydown=${(e) => e.key === "Escape" && shut()}>
+      <section class="sheet appv avis" role="dialog" aria-modal="true" aria-label=${kind[1]} @click=${(e) => e.stopPropagation()}>
+        <header>
+          <span class="an"><b>${this._alertPick ? msg("Included in the alert") : kind[1]}</b></span
+          ><button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <div class="avl">
+          ${
+            this._alertPick
+              ? html`<div class="list">${this._alertDevices(kind[2], kind[3])}</div>`
+              : !l.length
+                ? html`<p class="ak">${msg("None right now.")}</p>`
+                : k === "lights"
+                  ? html`<div class="lights">
+                      ${repeat(
+                        l,
+                        (e) => e,
+                        (e) => this.light(e, true),
+                      )}
+                    </div>`
+                  : html`<div class="list">
+                      ${repeat(
+                        l,
+                        (e) => e,
+                        (e) => this.anyRow(e),
+                      )}
+                    </div>`
+          }
+        </div>
+        ${
+          all && some.length > 1 && !this._alertPick
+            ? html`<span class="kn2 alle"
+                ><button class="pill pri" @click=${() => this.call(all[2], all[3], {}, some)}>${this.ic(all[0])}${all[1]}</button></span
+              >`
+            : nothing
+        }
+        <span class="kn2"
+          >${this._canEdit ? html`<button class="pill" @click=${() => (this._alertPick = !this._alertPick)}>${this.ic(this._alertPick ? "mdi:arrow-left" : "mdi:tune-variant")}${this._alertPick ? msg("Back") : msg("Choose devices")}</button>` : nothing}<button
+            class="pill"
+            @click=${() => {
+              shut();
+              if (k === "lights") this._filter = "on";
+              this._go(go);
+            }}
+          >
+            ${msg("Show all")}${this.ic("mdi:chevron-right")}
+          </button></span
+        >
+      </section>
+    </div>`;
+  }
   alertsEdit() {
-    const sw = (n, off, run) =>
-      html`<button class="tog" role="switch" aria-checked=${!off} aria-label="${msg("Show alert: {0}", n)}" @click=${run}>${KNOB}</button>`;
-    const set = (key, n, off, important) =>
-      off && important
-        ? this.ask(msg("Turn off alerts for {0}? Husly will no longer warn you on Home.", n), msg("Turn off"), () => this._setAlert(key, true))
-        : this._setAlert(key, off);
     return html`${this.head(msg("Alerts"), undefined, "mdi:bell-ring-outline")}
       <div class="card list alst">
         ${this._alertKinds().map(([k, n, l, important]) => {
@@ -5416,27 +5516,34 @@ class HuslyDashboard extends LitElement {
                     </button>`
                   : html`<div class="grow"><b>${n}</b>${sub ? html`<span>${sub}</span>` : nothing}</div>`
               }
-              ${sw(n, off, () => set(k, n, !off, important))}
+              ${this._alertSwitch(k, n, important)}
             </div>
-            ${
-              open
-                ? l.map((e) => {
-                    const x = this._alertOff(e),
-                      name = this.short(e),
-                      full = [name, this.areaName(e)].filter(Boolean).join(", ");
-                    return html`<div class="row deep">
-                      <div class="grow"><b>${name}</b>${this.areaName(e) ? html`<span>${this.areaName(e)}</span>` : nothing}</div>
-                      ${sw(full, x, () => set(e, full, !x, important))}
-                    </div>`;
-                  })
-                : nothing
-            }`;
+            ${open ? this._alertDevices(l, important) : nothing}`;
         })}
       </div>
       <p class="hint">${msg("Press a type to choose device by device.")}</p>`;
   }
   _alertOff(k) {
-    return !!this._pref?.alertsOff?.[k];
+    const o = this._pref?.alertsOff;
+    return !!(o?.[k] || (k && k === this._c.garage_door && o?.garage));
+  }
+  // The devices behind each alert on Home right now
+  _active(k) {
+    const c = this._c,
+      off = (x) => this._alertOff(x);
+    if (off(k)) return [];
+    const l = {
+      locks: () => arr(c.locks).filter((e) => this.ok(e) && this.st(e).state !== "locked"),
+      doors: () => [
+        ...this.openings().filter((e) => e !== c.garage_door),
+        ...arr(c.garage_door).filter((e) => this.ok(e) && !["closed", "off"].includes(this.st(e).state)),
+      ],
+      lights: () => this.on(this.lights()),
+      blinds: () => this.covers().filter((e) => this.ok(e)?.state === "open"),
+      batteries: () => this.lowBatteries(),
+      hazards: () => this.dangers().filter((e) => this.ok(e)?.state === "on"),
+    }[k]();
+    return l.filter((e) => !off(e));
   }
   _setAlert(k, off) {
     this._setPref({ alertsOff: { ...this._pref?.alertsOff, [k]: off } });
@@ -5584,9 +5691,17 @@ class HuslyDashboard extends LitElement {
       ["floor_heating", msg("Floor heating"), cs.filter(cable)],
     ].filter((g) => g[2].length);
     const cov = this.covers().filter((e) => this.ok(e)),
-      out = cov.filter((e) => hit(e, c.outdoor_covers ?? ["cover.*zipscreen*", "cover.*markise*", "cover.*awning*", "cover.*pergola*"])),
+      out = cov.filter((e) => this._outdoor(e)),
       inn = cov.filter((e) => !out.includes(e)),
       blind = (e) => this.placed(e, /rullegardin|roller (blind|shade)|blinds?|shades?|curtains?/i);
+    const shades = this._ord(
+      "shade-groups",
+      [
+        ["outdoor_covers", msg("Outdoor shades"), "mdi:weather-sunny", this._ord("outdoor_covers", out)],
+        ["blinds", msg("Blinds"), "mdi:roller-shade", this._ord("blinds", inn)],
+      ].filter((g) => g[3].length),
+      (g) => g[0],
+    );
     const tr = c.rooms.filter((r) => this.val(r.temperature) != null || this.val(r.humidity) != null),
       lim = c.humidity_limit ?? 65;
     const large = this._size === "l",
@@ -5659,44 +5774,45 @@ class HuslyDashboard extends LitElement {
         msg("Shades"),
         () =>
           large
-            ? this.blinds(this._ord("outdoor_covers", out), this._ord("blinds", inn), blind)
+            ? this.blinds(
+                this._ord("outdoor_covers", out),
+                this._ord("blinds", inn),
+                blind,
+                shades.length > 1 && shades[0][0] === "outdoor_covers" && !!this._pref?.lister?.["shade-groups"],
+              )
             : html`<div class="narrow">
-                ${
-                  out.length
-                    ? html`${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}
-                        <div class="card list">${this._ord("outdoor_covers", out).map((e) => this.cover(e))}</div>`
-                    : nothing
-                }${
-                  inn.length
-                    ? html`${this.head(msg("Blinds"))}
-                        <div class="card grp">
-                          <div class="both">
-                            <button
-                              class="pill"
-                              aria-label="${msg("Open all blinds to {0} percent. Tap three times to open fully.", c.blind_partial ?? 75)}"
-                              @click=${() => this._openAll(inn)}
-                            >
-                              ${this.ic("mdi:chevron-double-up")}${msg("Open all")}</button
-                            ><button
-                              class="pill"
-                              aria-label="${msg("Close all blinds")}"
-                              @click=${() => {
-                                this._taps = 0;
-                                this.call("cover", "close_cover", {}, inn);
-                                this._toast(msg("Closing the blinds"));
-                              }}
-                            >
-                              ${this.ic("mdi:chevron-double-down")}${msg("Close all")}
-                            </button>
-                          </div>
-                          <p>${msg("One tap opens to {0}%, three taps open fully.", c.blind_partial ?? 75)}</p>
-                        </div>
-                        <div class="card list">${this._ord("blinds", inn).map((e) => this.cover(e, blind(e)))}</div>`
-                    : nothing
-                }
+                ${shades.map(
+                  ([k, n, ic, l]) =>
+                    html`${this.head(n, undefined, ic)}${
+                        k === "blinds" && l.length > 1
+                          ? html`<div class="card grp">
+                              <div class="both">
+                                <button
+                                  class="pill"
+                                  aria-label="${msg("Open all blinds to {0} percent. Tap three times to open fully.", c.blind_partial ?? 75)}"
+                                  @click=${() => this._openAll(inn)}
+                                >
+                                  ${this.ic("mdi:chevron-double-up")}${msg("Open all")}</button
+                                ><button
+                                  class="pill"
+                                  aria-label="${msg("Close all blinds")}"
+                                  @click=${() => {
+                                    this._taps = 0;
+                                    this.call("cover", "close_cover", {}, inn);
+                                    this._toast(msg("Closing the blinds"));
+                                  }}
+                                >
+                                  ${this.ic("mdi:chevron-double-down")}${msg("Close all")}
+                                </button>
+                              </div>
+                              <p>${msg("One tap opens to {0}%, three taps open fully.", c.blind_partial ?? 75)}</p>
+                            </div>`
+                          : nothing
+                      }
+                      <div class="card list">${l.map((e) => this.cover(e, undefined, true))}</div>`,
+                )}
               </div>`,
-        () =>
-          html`${out.length > 0 ? html`${this.head(msg("Outdoor shades"), undefined, "mdi:weather-sunny")}${this.sortEnt("outdoor_covers", out)}` : nothing}${inn.length ? html`${this.head(msg("Blinds"))}${this.sortEnt("blinds", inn, blind)}` : nothing}`,
+        () => this.groupEdit("shade-groups", shades),
       ],
     ]);
   }
@@ -6647,7 +6763,7 @@ class HuslyDashboard extends LitElement {
               </div>
             </div>`
           : nothing
-      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.hiddenDialog()}${this.lookDialog()}${
+      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.hiddenDialog()}${this.alertDialog()}${this.lookDialog()}${
         this._msg
           ? html`<div class="toast" role="status">
               ${this._msg}${

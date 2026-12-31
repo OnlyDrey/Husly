@@ -45,8 +45,8 @@ Your picture at the top right is on every page. Press it and choose **Edit page*
 | Add a section with any devices | **Add section** at the bottom of the page |
 | Choose what is on Home | Edit Home and use the switches under **Sections** |
 | Silence a type of alert on Home | Edit Home and use the switches under **Alerts** |
-| Silence a single device | Press the type under **Alerts** and choose device by device |
-| Move the alarm above or below the locks | Edit Security and use the arrows next to the heading |
+| Choose which devices an alert includes | Press the alert on Home and then **Choose devices**, or press the type under **Alerts** while editing Home |
+| Move a group, such as the alarm above the locks or outdoor shades below the blinds | Edit the page and use the arrows next to the heading |
 
 Hiding works the same way whether a device was found automatically or is in the YAML configuration. A hidden room is left out everywhere, together with its lights, blinds and heating, also from "Turn off indoors" and "Open all". Its locks, doors and detectors stay on Security until you hide them there.
 

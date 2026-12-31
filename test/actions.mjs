@@ -94,13 +94,50 @@ for (const width of [393, 1440]) {
   check("profile picture has the same place on every page", new Set(corners).size, 1);
 
   await go("home");
-  check("an unlocked lock gives an alert", /Shed unlocked/.test(await text()), true);
+  const seen = await text();
+  check(
+    "alerts are counted by type",
+    [/1 unlocked/, /2 doors or windows open/].map((r) => r.test(seen)),
+    [true, true],
+  );
+  await button("1 unlocked").click();
+  await page.locator(".avis").getByRole("button", { name: "Lock Shed" }).click();
+  check("the alert opens what it is about, with controls", await calls(), [["lock.lock", {}, "lock.shed"]]);
+  await page.locator(".avis").getByRole("button", { name: "Close", exact: true }).click();
+  await button("2 doors or windows open").click();
+  check("only the open doors are listed", await page.locator(".avis .row").count(), 2);
+  await button("Choose devices").click();
+  await page.locator(".avis").getByRole("switch", { name: "Show alert: Kitchen window, Kitchen" }).click();
+  await page.locator(".avis").getByRole("button", { name: "Close", exact: true }).click();
+  check("the alert only counts chosen devices", /1 door open/.test(await text()), true);
+  await go("home");
+  await button(/blinds and screens open/).click();
+  await button("Close all").click();
+  check(
+    "all open blinds can be closed from the alert",
+    (await calls()).map((c) => c[0]),
+    ["cover.close_cover"],
+  );
+  await go("climate/shades");
+  await menu("Edit page");
+  await button("Move Outdoor shades down").click();
+  check("groups of shades can be moved", (await stored()).lister["shade-groups"], ["blinds", "outdoor_covers"]);
+  await button("Hide Awning").click();
+  await button("Done").click();
+  check("a screen can be hidden", (await text()).replace(/Awning is hidden/, "").includes("Awning"), false);
+  await go("lights");
+  const lit = () => page.evaluate(() => document.querySelector("husly-dashboard")._active("lights").length);
+  const all = await lit();
+  await menu("Edit page");
+  await button("Hide Night light").click();
+  check("a light hidden on Lights is not counted", await lit(), all - 1);
+  await go("home");
   await menu("Edit page");
   await button("Hide Laundry").click();
   await page.getByRole("switch", { name: "Show alert: Open doors and windows" }).click();
   check("room and alert are stored", await stored(), { hiddenRooms: { Laundry: true }, alertsOff: { doors: true } });
   await button("Done").click();
-  check("room and alert are gone", /Laundry|window open|windows open/.test((await text()).replace(/Laundry is hidden/, "")), false);
+  check("room and alert are gone", /Laundry|(door|window|windows|doors) open/.test((await text()).replace(/Laundry is hidden/, "")), false);
 
   await go("security/status");
   await menu("Edit page");
@@ -108,7 +145,7 @@ for (const width of [393, 1440]) {
   await button("Done").click();
   await page.evaluate(() => (location.hash = "home"));
   await page.waitForTimeout(150);
-  check("hiding a lock also removes its alert", /Shed unlocked/.test(await text()), false);
+  check("hiding a lock also removes its alert", /1 unlocked/.test(await text()), false);
 
   await go("security/status");
   await menu("Edit page");
@@ -168,7 +205,7 @@ for (const width of [393, 1440]) {
   check("turning off a smoke or leak alert asks first", (await stored()).alertsOff, { "binary_sensor.kitchen_window": true });
   await button("Cancel").click();
   await button("Done").click();
-  check("the rest of the type is still shown, with the room", /Door sensor, Laundry open/.test(await text()), true);
+  check("the rest of the type is still shown", /1 door open/.test(await text()), true);
   await go("security/status");
   check(
     "the door sensor in a lock is a door",
