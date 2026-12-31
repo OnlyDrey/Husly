@@ -82,6 +82,9 @@ class HuslyDashboard extends LitElement {
     _temp: { state: true },
     _sub: { state: true },
     _sel: { state: true },
+    _contractDraft: { state: true },
+    _month: { state: true },
+    _daySel: { state: true },
     _edit: { state: true },
     _dnd: { state: true },
     _undo: { state: true },
@@ -2955,8 +2958,18 @@ class HuslyDashboard extends LitElement {
   get _norway() {
     return this._hass?.config?.country === "NO";
   }
-  scheme() {
-    return this._norway ? (this._pref?.energy?.scheme ?? "support") : "none";
+  // Electricity contracts, newest first. Each one applies from its date until the next. Without a date it applies from the beginning,
+  // which is also how the contract was stored before it had dates.
+  contracts() {
+    const u = this._pref?.energy ?? {},
+      l = Array.isArray(u.contracts) ? u.contracts : [{ from: "", scheme: u.scheme, markup: u.markup, fixed: u.fixed }];
+    return l.map((x) => ({ ...x, from: x.from ?? "", scheme: x.scheme ?? "support" })).sort((a, b) => (a.from < b.from ? 1 : -1));
+  }
+  contractAt(d = day(new Date())) {
+    return this.contracts().find((x) => d >= x.from);
+  }
+  scheme(d) {
+    return this._norway ? (this.contractAt(d)?.scheme ?? "support") : "none";
   }
   _setEnergy(v) {
     this._setPref({ energy: { ...this._pref?.energy, ...v } });
@@ -2965,22 +2978,27 @@ class HuslyDashboard extends LitElement {
   tariffs() {
     const own = arr(this._pref?.energy?.grid_tariffs);
     return [...own, ...arr(this._c.grid_tariffs).filter((x) => !own.some((o) => o.from === x.from))]
-      .map((x) => ({ ...x, energy: x.energy ?? 0, tiers: arr(x.tiers) }))
+      .map((x) => ({ ...x, from: x.from ?? "", energy: x.energy ?? 0, tiers: arr(x.tiers) }))
       .sort((a, b) => (a.from < b.from ? 1 : -1));
   }
   grid(d) {
-    const t = this.tariffs();
-    return t.find((x) => d >= x.from) ?? t.at(-1);
+    return this.tariffs().find((x) => d >= x.from);
   }
-  _newTariff() {
-    const n = this.tariffs()[0] ?? { energy: 0, tiers: this._norway ? [5, 10, 15, 20, 25].map((g) => [g, 0]) : [] },
+  _newTariff(old) {
+    const n = old ?? this.tariffs()[0] ?? { energy: 0, tiers: this._norway ? [5, 10, 15, 20, 25].map((g) => [g, 0]) : [] },
       q = (v) => (isLang("nb") ? v.toFixed(2).replace(".", ",") : v.toFixed(2));
-    this._tariffDraft = { from: "", energy: q(n.energy * 100), tiers: n.tiers.slice(0, 5).map(([g, v]) => [g, q(v)]) };
+    this._tariffDraft = {
+      from: old?.from ?? "",
+      was: old?.from,
+      name: n.name,
+      energy: q(n.energy * 100),
+      tiers: n.tiers.slice(0, 5).map(([g, v]) => [g, q(v)]),
+    };
     this.requestUpdate();
   }
   _saveTariff() {
     const f = this._tariffDraft,
-      n = this.tariffs()[0] ?? { name: msg("Grid tariff"), tiers: [] },
+      n = this.tariffs().find((x) => x.from === f.was) ?? this.tariffs()[0] ?? { name: msg("Grid tariff"), tiers: [] },
       t = (v) => {
         const x = String(v).replace(/\s/g, "").replace(",", ".");
         return x !== "" && +x >= 0 ? +x : NaN;
@@ -2991,12 +3009,35 @@ class HuslyDashboard extends LitElement {
     if ([e, ...tr.map((x) => x[1])].some(Number.isNaN)) return this._toast(msg("All prices must be numbers"));
     this._setEnergy({
       grid_tariffs: [
-        ...arr(this._pref?.energy?.grid_tariffs).filter((x) => x.from !== f.from),
+        ...arr(this._pref?.energy?.grid_tariffs).filter((x) => x.from !== f.from && x.from !== f.was),
         { from: f.from, name: n.name, energy: e / 100, tiers: [...tr, ...n.tiers.slice(5)] },
       ],
     });
     this._tariffDraft = null;
-    this._toast(msg("New grid tariff saved"));
+    this._toast(msg("Grid tariff saved"));
+  }
+  _num2(v) {
+    const x = String(v ?? "")
+      .replace(/\s/g, "")
+      .replace(",", ".");
+    return x === "" ? null : +x >= 0 ? +x : NaN;
+  }
+  _editContract(old) {
+    const q = (v) => (v == null ? "" : String(v).replace(".", isLang("nb") ? "," : ".")),
+      n = old ?? this.contracts()[0];
+    this._contractDraft = { was: old?.from, from: old?.from ?? "", scheme: n.scheme, markup: q(n.markup), fixed: q(n.fixed) };
+  }
+  _saveContract() {
+    const f = this._contractDraft,
+      markup = this._num2(f.markup),
+      fixed = this._num2(f.fixed);
+    if (!f.from && f.was !== "") return this._toast(msg("Choose the date the contract is valid from"));
+    if (Number.isNaN(markup) || Number.isNaN(fixed)) return this._toast(msg("All prices must be numbers"));
+    this._setEnergy({
+      contracts: [...this.contracts().filter((x) => x.from !== f.from && x.from !== f.was), { from: f.from, scheme: f.scheme, markup, fixed }],
+    });
+    this._contractDraft = null;
+    this._toast(msg("Contract saved"));
   }
   gridTariffView() {
     const now = day(new Date()),
@@ -3021,8 +3062,8 @@ class HuslyDashboard extends LitElement {
     const line = (x, t) =>
       html`<div class="row">
         <span class="grow"><b>${t}</b><span>${x.name}${msg(", from")} ${dt(x.from)}</span></span
-        ><span class="tag">${num(this.kwh(0, x.from > now ? x.from : now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</span
-        >${this.admin && own.some((o) => o.from === x.from) ? html`<button class="rnd" aria-label="${msg("Delete grid tariff from {0}", dt(x.from))}" @click=${() => this.ask(msg("Delete the grid tariff valid from {0}?", dt(x.from)), msg("Delete"), () => this._setEnergy({ grid_tariffs: own.filter((o) => o.from !== x.from) }))}>${this.ic("mdi:trash-can-outline")}</button>` : nothing}
+        ><span class="tag">${num(this.kwh(0, x.from || now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</span
+        >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change grid tariff from {0}", dt(x.from))}" @click=${() => this._newTariff(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${this.admin && own.some((o) => o.from === x.from) ? html`<button class="rnd" aria-label="${msg("Delete grid tariff from {0}", dt(x.from))}" @click=${() => this.ask(msg("Delete the grid tariff valid from {0}?", dt(x.from)), msg("Delete"), () => this._setEnergy({ grid_tariffs: own.filter((o) => o.from !== x.from) }))}>${this.ic("mdi:trash-can-outline")}</button>` : nothing}
       </div>`;
     return html`${this.head(msg("Grid tariff"), this.admin && !f ? html`<button class="pill" @click=${() => this._newTariff()}>${this.ic("mdi:plus")}${msg("New price")}</button>` : undefined, "mdi:transmission-tower")}
       <div class="card contract">
@@ -3033,7 +3074,9 @@ class HuslyDashboard extends LitElement {
               : html`<div class="row">
                   <span class="grow"><b>${msg("No grid tariff added")}</b><span>${msg("Prices are shown without grid tariff.")}</span></span>
                 </div>`
-          }${next.map((x) => line(x, msg("Upcoming")))}
+          }${next.map((x) => line(x, msg("Upcoming")))}${this.tariffs()
+            .filter((x) => x.from <= now && x.from !== n?.from)
+            .map((x) => line(x, msg("Earlier")))}
         </div>
         ${
           !f
@@ -3081,9 +3124,9 @@ class HuslyDashboard extends LitElement {
     const t = RATES.find((x) => d >= x.from) ?? RATES.at(-1),
       n = this.grid(d),
       over = usedKwh >= SUPPORT_CAP,
-      adj = over || ord === "none" ? 0 : ord === "norgespris" ? t.norgespris - spot : -0.9 * Math.max(0, spot - t.threshold);
+      adj = over || ord === "none" ? 0 : ord === "norgespris" && t.norgespris ? t.norgespris - spot : -0.9 * Math.max(0, spot - t.threshold);
     const gridCost = n ? n.energy + (this._norway ? t.tax : 0) : 0,
-      markup = (this._pref?.energy?.markup ?? 0) / 100;
+      markup = (this.contractAt(d)?.markup ?? 0) / 100;
     return { spot, adj, gridCost, markup, sum: spot + adj + gridCost + markup };
   }
   mine(key, n = 0) {
@@ -3108,109 +3151,230 @@ class HuslyDashboard extends LitElement {
           })())
     );
   }
-  // This month's bill, hour by hour from the statistics in Home Assistant
-  async _loadCost() {
-    const { electricity_price: P, power: W } = this._c;
-    if (!P || !W || this._costL || Date.now() - (this._costT ?? 0) < 6e5) return;
-    this._costL = true;
-    this._costT = Date.now();
+  // Hourly usage and price for one month, from the statistics in Home Assistant
+  _monthKey(ago = 0) {
+    const n = new Date();
+    return day(new Date(n.getFullYear(), n.getMonth() - ago, 1)).slice(0, 7);
+  }
+  _hourly2(W, x) {
+    return (this._isEnergy(W) ? Math.max(0, x.change ?? 0) : (x.mean ?? 0)) * (/^(W|Wh)$/.test(this.st(W)?.attributes.unit_of_measurement) ? 0.001 : 1);
+  }
+  _isEnergy(e) {
+    return /Wh$/.test(this.st(e)?.attributes.unit_of_measurement ?? "");
+  }
+  get _usageStat() {
+    return this._c.power ?? this._gridEnergy;
+  }
+  async _loadMonth(key) {
+    const P = this._c.electricity_price,
+      W = this._usageStat,
+      M = (this._months ??= new Map()),
+      old = M.get(key),
+      now = key === this._monthKey();
+    if (!W || old?.busy || (old && (!now || Date.now() - old.at < 6e5) && old.W === W && old.P === P)) return;
+    M.set(key, { ...old, busy: true, at: Date.now(), W, P });
+    const [y, m] = key.split("-").map(Number),
+      a = new Date(y, m - 1, 1),
+      b = new Date(y, m, 1),
+      ms = (x) => (typeof x === "number" ? x : +new Date(x));
+    let t = null;
     try {
-      const a = new Date();
-      a.setDate(1);
-      a.setHours(0, 0, 0, 0);
       const R = await this._hass.callWS({
           type: "recorder/statistics_during_period",
           start_time: a.toISOString(),
-          statistic_ids: [P, W],
+          end_time: b.toISOString(),
+          statistic_ids: [P, W].filter(Boolean),
           period: "hour",
-          types: ["mean", "state"],
+          types: ["mean", "state", "change"],
         }),
-        ms = (x) => (typeof x === "number" ? x : +new Date(x)),
         pr = new Map(arr(R[P]).map((x) => [ms(x.start), x.state ?? x.mean]));
-      this._cost = {
-        from: +a,
-        t: arr(R[W])
-          .map((x) => ({ d: new Date(ms(x.start)), q: (x.mean ?? 0) / 1000, p: pr.get(ms(x.start)) }))
-          .filter((x) => x.p != null),
-      };
+      t = arr(R[W])
+        .filter((x) => ms(x.start) >= +a && ms(x.start) < +b)
+        .map((x) => ({ d: new Date(ms(x.start)), q: this._hourly2(W, x), p: pr.get(ms(x.start)) ?? null }));
     } catch (e) {
       console.warn("husly: could not load hourly usage", e);
-      this._cost = null;
     }
-    this._costL = false;
+    M.set(key, { t, at: Date.now(), W, P, hours: Math.round((Math.min(+b, Date.now()) - a) / 36e5) });
     this.requestUpdate();
   }
-  bill(ord, only) {
-    const T = this._cost?.t;
-    if (!T?.length || this._cost.from < +new Date(new Date().getFullYear(), new Date().getMonth(), 1)) return null;
+  // Usage per month as far back as there are statistics, for the overview
+  async _loadYears() {
+    const W = this._usageStat;
+    if (!W || this._years?.W === W) return;
+    this._years = { W, m: new Map() };
+    try {
+      const a = new Date();
+      a.setFullYear(a.getFullYear() - 5);
+      const R = await this._hass.callWS({
+          type: "recorder/statistics_during_period",
+          start_time: a.toISOString(),
+          statistic_ids: [W],
+          period: "day",
+          types: ["mean", "change"],
+        }),
+        m = new Map();
+      for (const x of arr(R[W])) {
+        const k = day(new Date(typeof x.start === "number" ? x.start : +new Date(x.start))).slice(0, 7),
+          o = m.get(k) ?? { q: 0, n: 0 };
+        o.q += this._hourly2(W, x) * (this._isEnergy(W) ? 1 : 24);
+        o.n++;
+        m.set(k, o);
+      }
+      this._years = { W, m };
+    } catch (e) {
+      console.warn("husly: could not load monthly usage", e);
+    }
+    this.requestUpdate();
+  }
+  // What the usage has cost. With "only", for one day of the month.
+  bill(ord, only, key = this._monthKey()) {
+    const T = this._months?.get(key)?.t,
+      now = key === this._monthKey(),
+      x0 = now && this.priceNow();
+    if (!T || (!T.some((x) => x.p != null) && !x0)) return null;
     const o = { kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0 };
     let b = 0;
+    const add = (q, k) => {
+      o.kwh += q;
+      o.spot += q * k.spot;
+      o.adj += q * k.adj;
+      o.grid += q * k.gridCost;
+      o.markup += q * k.markup;
+    };
     for (const x of T) {
-      const d = day(x.d),
-        k = this.kwh(x.p, d, ord ?? this.scheme(d), b);
+      const d = day(x.d);
+      if (x.p != null && (!only || d === only)) add(x.q, this.kwh(x.p, d, ord, b));
       b += x.q;
-      if (only && d !== only) continue;
-      o.kwh += x.q;
-      o.spot += x.q * k.spot;
-      o.adj += x.q * k.adj;
-      o.grid += x.q * k.gridCost;
-      o.markup += x.q * k.markup;
     }
     // The current hour is not in the statistics yet
-    const ny = Math.max(0, (this.val(`${this._c.meter}_dayuse`) ?? 0) - T.filter((x) => day(x.d) === day(new Date())).reduce((a, x) => a + x.q, 0)),
-      nå = this.priceNow();
-    if (nå && ny < 15) {
-      const k = this.kwh(nå.spot, undefined, ord, b);
-      o.kwh += ny;
-      o.spot += ny * k.spot;
-      o.adj += ny * k.adj;
-      o.grid += ny * k.gridCost;
-      o.markup += ny * k.markup;
-    }
+    const today = day(new Date()),
+      ny = Math.max(0, (this.val(`${this._c.meter}_dayuse`) ?? 0) - T.filter((x) => day(x.d) === today).reduce((a, x) => a + x.q, 0));
+    if (x0 && ny < 15 && (!only || only === today)) add(ny, this.kwh(x0.spot, undefined, ord, b));
     o.sum = o.spot + o.adj + o.grid + o.markup;
     return o;
   }
+  // The highest hour of each of the three days with the highest peaks
+  _peaksOf(key) {
+    const m = new Map();
+    for (const x of arr(this._months?.get(key)?.t)) m.set(day(x.d), Math.max(m.get(day(x.d)) ?? 0, x.q));
+    return [...m].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  }
+  // Columns that can be tapped: one for each day or month. x = {k, v, l: label below, t: name, off}
+  columns(l, sel, pick, label) {
+    const top = Math.max(...l.map((x) => x.v ?? 0), 0.1),
+      step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((q) => top / q <= 4) ?? 20000,
+      max = Math.ceil(top / step - 1e-9) * step;
+    return html`<div class="plot cols">
+        <div class="grid">
+          ${Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step).map((t) => html`<span style="bottom:${(t / max) * 100}%"><em>${num(t, 0)}</em></span>`)}
+        </div>
+        <div class="bars" role="group" aria-label=${label}>
+          ${l.map(
+            (x) =>
+              html`<button
+                aria-pressed=${x.k === sel}
+                ?disabled=${x.v == null}
+                aria-label="${x.t}${x.v == null ? "" : `, ${num(x.v, 0)} kWh`}"
+                @click=${() => pick(x.k)}
+              >
+                <u style="height:${x.v == null ? 0 : Math.max(1.5, (x.v / max) * 100)}%"></u>
+              </button>`,
+          )}
+        </div>
+      </div>
+      <div class="axis">${l.map((x) => html`<span>${x.l}</span>`)}</div>`;
+  }
   contract() {
-    const o = this.scheme(),
-      u = this._pref?.energy ?? {},
-      ro = !this.admin;
-    const numbers = (e) => {
-      const v = e.target.value.trim().replace(",", ".");
-      return v === "" ? null : Number.isFinite(+v) && +v >= 0 ? +v : undefined;
-    };
-    const field = (k, l, unit) =>
-      html`<label class="row"
-        ><span class="grow"><b>${l}</b></span
-        ><span class="inn"
-          ><input
-            type="text"
-            inputmode="decimal"
-            ?disabled=${ro}
-            placeholder="0"
-            .value=${u[k] == null ? "" : String(u[k]).replace(".", isLang("nb") ? "," : ".")}
-            aria-label="${l}, ${unit}"
-            @change=${(e) => {
-              const v = numbers(e);
-              if (v === undefined) {
-                e.target.value = u[k] == null ? "" : String(u[k]).replace(".", isLang("nb") ? "," : ".");
-                return this._toast(msg("Enter a number"));
-              }
-              this._setEnergy({ [k]: v });
-            }}
-          /><em>${unit}</em></span
-        ></label
-      >`;
-    return html`${this.head(msg("Your electricity contract"), undefined, "mdi:file-document-outline")}
+    const f = this._contractDraft,
+      now = day(new Date()),
+      L = this.contracts(),
+      cur = this.contractAt(now),
+      dt = (x) => x.split("-").reverse().join("."),
+      sub = (x) =>
+        [
+          x.from ? msg("from {0}", dt(x.from)) : L.length > 1 ? msg("before that") : null,
+          x.markup ? msg("markup {0} {sub}/kWh", num(x.markup, 2)) : null,
+          x.fixed ? msg("fixed fee {0} {cur}/month", num(x.fixed, 0)) : null,
+        ]
+          .filter(Boolean)
+          .join(", "),
+      set = (v) => (this._contractDraft = { ...this._contractDraft, ...v }),
+      field = (k, l, unit) =>
+        html`<label class="row"
+          ><span class="grow"><b>${l}</b></span
+          ><span class="inn"
+            ><input
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              .value=${f[k]}
+              aria-label="${l}, ${unit}"
+              @input=${(e) => set({ [k]: e.target.value })}
+            /><em>${unit}</em></span
+          ></label
+        >`;
+    return html`${this.head(
+        msg("Your electricity contract"),
+        this.admin && !f ? html`<button class="pill" @click=${() => this._editContract()}>${this.ic("mdi:plus")}${msg("New contract")}</button>` : undefined,
+        "mdi:file-document-outline",
+      )}
       <div class="card contract">
+        <div class="list">
+          ${L.filter((x) => !f || x.from !== f.was).map((x) => {
+            const name = this._norway ? SCHEME[x.scheme] : msg("Contract"),
+              when = x.from || msg("the beginning");
+            return html`<div class="row">
+              <span class="grow"
+                ><b>${name}</b
+                ><span
+                  >${[x === L.find((q) => q.from === cur?.from) ? msg("Current") : x.from > now ? msg("Upcoming") : msg("Earlier"), sub(x)].filter(Boolean).join(", ")}</span
+                ></span
+              >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change contract from {0}", when)}" @click=${() => this._editContract(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${
+                this.admin && !f && L.length > 1
+                  ? html`<button
+                      class="rnd"
+                      aria-label="${msg("Delete contract from {0}", when)}"
+                      @click=${() => this.ask(msg("Delete the contract {0}, valid from {1}?", name, when), msg("Delete"), () => this._setEnergy({ contracts: L.filter((q) => q !== x) }))}
+                    >
+                      ${this.ic("mdi:trash-can-outline")}
+                    </button>`
+                  : nothing
+              }
+            </div>`;
+          })}
+        </div>
         ${
-          this._norway
-            ? html`<div class="filter mini3" role="group" aria-label="${msg("Government scheme")}">
-                ${Object.entries(SCHEME).map(([k, l]) => html`<button aria-pressed=${o === k} ?disabled=${ro} @click=${() => this._setEnergy({ scheme: k })}>${l}</button>`)}
+          f
+            ? html`<div class="newtariff">
+                ${
+                  this._norway
+                    ? html`<div class="filter mini3" role="group" aria-label="${msg("Government scheme")}">
+                        ${Object.entries(SCHEME).map(([k, l]) => html`<button aria-pressed=${f.scheme === k} @click=${() => set({ scheme: k })}>${l}</button>`)}
+                      </div>`
+                    : nothing
+                }
+                <div class="list">
+                  <label class="row"
+                    ><span class="grow"
+                      ><b>${msg("Valid from")}</b>${f.was === "" ? html`<span>${msg("Empty means from the beginning.")}</span>` : nothing}</span
+                    ><span class="inn dw ${f.from ? "" : "blank"}"
+                      ><input
+                        class="dateinput"
+                        type="date"
+                        .value=${f.from}
+                        aria-label="${msg("Valid from")}"
+                        @input=${(e) => set({ from: e.target.value })} /></span></label
+                  >${field("markup", msg("Markup"), msg("{sub}/kWh"))}${field("fixed", msg("Fixed fee"), msg("{cur}/month"))}
+                </div>
+                <div class="both">
+                  <button class="pill" @click=${() => (this._contractDraft = null)}>${msg("Cancel")}</button
+                  ><button class="pill pri" @click=${() => this._saveContract()}>${msg("Save")}</button>
+                </div>
               </div>`
             : nothing
         }
-        <div class="list">${field("markup", msg("Markup"), msg("{sub}/kWh"))}${field("fixed", msg("Fixed fee"), msg("{cur}/month"))}</div>
       </div>
+      <p class="src">${msg("Contracts and grid tariffs apply from their date until the next one, so earlier months are calculated with what you had then.")}</p>
       ${this.gridTariffView()}`;
   }
   // The price now against today's average. Within 10% counts as normal.
@@ -3770,8 +3934,10 @@ class HuslyDashboard extends LitElement {
       walk(grid);
       const H = this._hass,
         ids = found.from.map((e) => H.entities?.[e]?.device_id).filter(Boolean),
+        kWh = found.from.find((q) => H.states[q]),
         e = found.rate.find((q) => H.states[q]) ?? Object.keys(H.states).find((q) => this._isPower(q) && ids.includes(H.entities?.[q]?.device_id));
-      if (!e || e === this._gridPower) return;
+      this._gridEnergy = kWh;
+      if (!e || e === this._gridPower) return kWh && this.requestUpdate();
       this._gridPower = e;
       this._rebuild();
       this.requestUpdate();
@@ -6739,86 +6905,196 @@ class HuslyDashboard extends LitElement {
         },
         L && fSort,
       ],
-      am.some(([, v]) => v != null) && [
+      (am.some(([, v]) => v != null) || this._usageStat) && [
         "meter",
         msg("Meter"),
         () => {
-          this._loadCost();
-          const o = this.scheme(),
-            B = this.bill(),
-            D = this.bill(undefined, day(new Date())),
-            U = this._pref?.energy ?? {},
-            n = this.grid(day(new Date())),
-            average = pk.length ? pk.reduce((a, b) => a + b, 0) / pk.length : null,
+          const cur = this._monthKey(),
+            key = this._month ?? cur,
+            past = key !== cur;
+          this._loadMonth(key);
+          this._loadYears();
+          const M = this._months?.get(key),
+            Q = arr(M?.t),
+            [yy, mm] = key.split("-").map(Number),
+            days = new Date(yy, mm, 0).getDate(),
+            today = day(new Date()),
+            // The contract and grid tariff at the end of the month, or today
+            at = past ? `${key}-${String(days).padStart(2, "0")}` : today,
+            o = this.scheme(at),
+            C = this.contractAt(at),
+            B = this.bill(undefined, undefined, key),
+            D = past ? null : this.bill(undefined, today),
+            n = this.grid(at),
+            pk2 = past || !pk.length ? this._peaksOf(key) : pk.map((v) => [null, v]),
+            pk3 = pk2.map((x) => x[1]).filter((v) => v > 0),
+            average = pk3.length ? pk3.reduce((a, b) => a + b, 0) / pk3.length : null,
             ti = average == null || !n ? -1 : n.tiers.findIndex(([g]) => average < g),
             T = n?.tiers[ti],
             N = n?.tiers[ti + 1],
             kap = T?.[1] ?? 0,
-            fixed = U.fixed ?? 0,
+            fixed = C?.fixed ?? 0,
             tot = B && B.sum + kap + fixed;
           const alt = o === "norgespris" ? "support" : "norgespris",
-            A2 = B && this.bill(alt),
+            hasAlt = this._norway && o !== "none" && at >= "2025-10-01",
+            A2 = B && hasAlt && this.bill(alt, undefined, key),
             sum2 = A2 && A2.sum + kap + fixed,
             kr = (v) => msg("{0}{1} {cur}", v < 0 ? "−" : "", num(Math.abs(v), 0)),
             lower = T ? (n.tiers[ti - 1]?.[0] ?? 0) : 0,
-            top2 = [...pk].sort((a, b) => b - a).slice(0, 2),
-            ny = pk.length === 3 && T ? 3 * T[0] - top2[0] - top2[1] : null;
-          const F = [
-              [msg("Today"), av("dayuse"), "kWh", 1],
-              [msg("Cost today"), D ? D.sum : null, currency(), D?.sum < 100 ? 2 : 0],
-              [msg("This month"), av("monthuse"), "kWh", 0],
-              [msg("Cost so far"), tot, currency(), 0],
-            ].filter(([, v]) => v != null),
+            top2 = [...pk3].sort((a, b) => b - a).slice(0, 2),
+            ny = !past && pk3.length === 3 && T ? 3 * T[0] - top2[0] - top2[1] : null;
+          const used = Q.reduce((a, x) => a + x.q, 0),
+            usedDay = (d) => Q.filter((x) => day(x.d) === d).reduce((a, x) => a + x.q, 0),
+            monthName = (k, opt) => new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString(locale(), opt).replace(/^./, (z) => z.toUpperCase()),
+            name = monthName(key, { month: "long", year: "numeric" }),
+            Y = this._years?.m ?? new Map(),
+            first = [...Y.keys()][0] ?? cur,
+            step = (d) => {
+              const t = day(new Date(yy, mm - 1 + d, 1)).slice(0, 7);
+              this._month = t === cur ? null : t;
+              this._daySel = null;
+            },
+            go = (k) => {
+              this._month = k === cur ? null : k;
+              this._daySel = null;
+            },
+            lastYear = `${yy - 1}-${key.slice(5)}`,
+            full = (k) => Y.get(k)?.n >= new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(),
+            diff = past && full(key) && full(lastYear) ? (Y.get(key).q / Y.get(lastYear).q - 1) * 100 : null;
+          const F = (
+              past
+                ? [
+                    [msg("Usage"), Q.length ? used : null, "kWh", 0],
+                    [msg("Cost"), tot, currency(), 0],
+                    [msg("Per day"), Q.length ? used / Math.max(1, new Set(Q.map((x) => day(x.d))).size) : null, "kWh", 0],
+                    [msg("Compared with {0}", new Date(yy - 1, mm - 1, 1).toLocaleDateString(locale(), { month: "short", year: "numeric" })), diff, "%", 0],
+                  ]
+                : [
+                    [msg("Today"), av("dayuse") ?? (Q.length ? usedDay(today) : null), "kWh", 1],
+                    [msg("Cost today"), D ? D.sum : null, currency(), D?.sum < 100 ? 2 : 0],
+                    [msg("This month"), av("monthuse") ?? (Q.length ? used : null), "kWh", 0],
+                    [msg("Cost so far"), tot, currency(), 0],
+                  ]
+            ).filter(([, v]) => v != null),
             line = (l, v, sub) =>
               html`<div class="row">
                 <div class="grow"><b>${l}</b>${sub ? html`<span>${sub}</span>` : nothing}</div>
                 <span class="tag ${v < 0 ? "minus" : ""}">${kr(v)}</span>
               </div>`;
+          // Day by day
+          const DD = Array.from({ length: days }, (_, i) => {
+              const k = `${key}-${String(i + 1).padStart(2, "0")}`,
+                H = Q.filter((x) => day(x.d) === k);
+              return {
+                k,
+                v: H.length ? H.reduce((a, x) => a + x.q, 0) : null,
+                l: i % 7 === 0 ? i + 1 : "",
+                t: new Date(yy, mm - 1, i + 1).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" }),
+              };
+            }),
+            sd = DD.find((x) => x.k === this._daySel) ?? DD.findLast((x) => x.v != null),
+            sb = sd && this.bill(undefined, sd.k, key);
+          // Twelve months that include the one that is open
+          const ago = (k) => (+cur.slice(0, 4) - +k.slice(0, 4)) * 12 + (+cur.slice(5) - +k.slice(5)),
+            end = Math.max(0, ago(key) - 11),
+            MM = Array.from({ length: 12 }, (_, i) => this._monthKey(end + 11 - i)).map((k) => ({
+              k,
+              v: Y.get(k)?.q,
+              l: monthName(k, { month: "short" }).slice(0, 3),
+              t: monthName(k, { month: "long", year: "numeric" }),
+            }));
+          const lost = M?.t ? Math.max(0, M.hours - Q.length - (past ? 0 : 1)) : 0,
+            unpriced = B && past ? Q.filter((x) => x.p == null).length : 0,
+            notes = [
+              lost > 2 && msg("{0} of {1} hours are missing in the history.", lost, M.hours),
+              unpriced > 2 && msg("The price is missing for {0} hours, which are not part of the cost.", unpriced),
+              past && B && !n && msg("No grid tariff has been added for this month."),
+              past && B && this._norway && !C && msg("No contract has been added for this month, so electricity support is used."),
+            ].filter(Boolean);
           return html`<div class="narrow mal">
-            <div class="card meterbox">
-              <div class="facts">
-                ${F.map(([l, v, u, d]) => html`<div><span>${l}</span><b>${u === currency() ? amount(num(v, d)) : `${num(v, d)} ${u}`}</b></div>`)}
-              </div>
+            <div class="mnav">
+              <button class="rnd" aria-label="${msg("Previous month")}" ?disabled=${key <= first} @click=${() => step(-1)}>
+                ${this.ic("mdi:chevron-left")}
+              </button>
+              <b aria-live="polite">${name}</b>
+              <button class="rnd" aria-label="${msg("Next month")}" ?disabled=${!past} @click=${() => step(1)}>${this.ic("mdi:chevron-right")}</button>
             </div>
+            ${
+              F.length
+                ? html`<div class="card meterbox">
+                    <div class="facts">
+                      ${F.map(([l, v, u, d]) => html`<div><span>${l}</span><b>${u === currency() ? amount(num(v, d)) : u === "%" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v), d)} %` : `${num(v, d)} ${u}`}</b></div>`)}
+                    </div>
+                  </div>`
+                : html`<p class="src">${M?.busy || !M ? msg("Loading the month.") : msg("There is no usage in the history for this month.")}</p>`
+            }
+            ${notes.length || (past && B && (!n || !C)) ? html`<p class="src">${notes.join(" ")}${past && B && !n && this.admin ? html` <button class="lnk" @click=${() => this._go("energy/contract")}>${msg("Add it")}</button>` : nothing}</p>` : nothing}
             <div class="mas">
+              ${
+                sd
+                  ? html`<section class="u">
+                      ${this.head(msg("Day by day"), undefined, "mdi:chart-bar")}
+                      <div class="card tm">
+                        <div class="read" aria-live="polite">
+                          <span>${sd.t}</span><b>${sb ? html`<em>${amount(num(sb.sum, sb.sum < 100 ? 2 : 0))}</em>` : nothing}${num(sd.v ?? 0, 1)} kWh</b>
+                        </div>
+                        ${this.columns(DD, sd.k, (k) => (this._daySel = k), msg("Usage per day"))}
+                      </div>
+                    </section>`
+                  : nothing
+              }
+              ${
+                Y.size > 1
+                  ? html`<section class="u">
+                      ${this.head(msg("Month by month"), undefined, "mdi:calendar-month-outline")}
+                      <div class="card tm">${this.columns(MM, key, go, msg("Usage per month"))}</div>
+                    </section>`
+                  : nothing
+              }
               <section class="u">
                 ${
                   B
-                    ? html`${this.head(msg("Your bill so far"), undefined, "mdi:receipt-text-outline")}
+                    ? html`${this.head(past ? msg("The bill") : msg("Your bill so far"), undefined, "mdi:receipt-text-outline")}
                         <div class="card list bill">
-                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num((B.spot / B.kwh) * 100, 0)))}${o === "none" ? nothing : line(SCHEME[o], B.adj)}${
+                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num(B.kwh ? (B.spot / B.kwh) * 100 : 0, 0)))}${o === "none" ? nothing : line(SCHEME[o], B.adj)}${
                             B.markup + fixed
                               ? line(msg("Markup and fixed fee"), B.markup + fixed)
                               : html`<div class="row">
                                   <div class="grow"><b>${msg("Supplier markup")}</b><span>${msg("Not set")}</span></div>
                                   <button class="pill" @click=${() => this._go("energy/contract")}>${msg("Set")}</button>
                                 </div>`
-                          }${n ? line(msg("Grid tariff, energy"), B.grid, msg("{0}, {1} {sub}/kWh including taxes", n.name, num(this.kwh(0).gridCost * 100, 2))) : nothing}${T ? line(msg("Grid tariff, capacity"), kap, msg("Tier {0} to {1} kW", lower, T[0])) : nothing}
+                          }${n ? line(msg("Grid tariff, energy"), B.grid, msg("{0}, {1} {sub}/kWh including taxes", n.name, num(this.kwh(0, at).gridCost * 100, 2))) : nothing}${T ? line(msg("Grid tariff, capacity"), kap, msg("Tier {0} to {1} kW", lower, T[0])) : nothing}
                           <div class="row tot">
                             <div class="grow"><b>${msg("Total")}</b></div>
                             <b>${kr(tot)}</b>
                           </div>
                         </div>
                         <p class="src">
-                          ${msg("Same usage with")} ${alt === "support" ? msg("electricity support") : msg("Norgespris")}:
-                          <b>${kr(sum2)}</b>${msg(". Calculated from hourly usage and price. Your bill may differ slightly.")}
+                          ${A2 ? html`${msg("Same usage with")} ${alt === "support" ? msg("electricity support") : msg("Norgespris")}: <b>${kr(sum2)}</b>. ` : nothing}${msg("Calculated from hourly usage and price. Your bill may differ slightly.")}
                         </p>`
-                    : this._costL
+                    : M?.busy && F.length
                       ? html`<p class="src">${msg("Calculating the cost.")}</p>`
                       : nothing
                 }
               </section>
               ${
-                pk.length
+                pk3.length
                   ? html`<section class="u">
-                      ${this.head(msg("Power peaks this month"))}
+                      ${this.head(msg("Power peaks"), undefined, "mdi:chart-bell-curve")}
                       <div class="card list">
-                        ${pk.map(
-                          (v) =>
-                            html`<div class="row use" style="--w:${(v / Math.max(...pk)) * 100}%">
-                              <div class="grow"><b>${num(v, 2)} kWh/h</b><i class="meter"></i></div>
-                            </div>`,
-                        )}
+                        ${pk2
+                          .filter((x) => x[1] > 0)
+                          .map(
+                            ([d, v]) =>
+                              html`<div class="row use" style="--w:${(v / Math.max(...pk3)) * 100}%">
+                                <div class="grow">
+                                  <b>${num(v, 2)} kWh/h</b
+                                  >${d ? html`<span>${new Date(d + "T12:00").toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</span>` : nothing}<i
+                                    class="meter"
+                                  ></i>
+                                </div>
+                              </div>`,
+                          )}
                         ${
                           T
                             ? html`<div class="row">
@@ -6839,7 +7115,7 @@ class HuslyDashboard extends LitElement {
                                       </div>`
                                     : nothing
                                 }`
-                            : tr == null
+                            : tr == null || past
                               ? nothing
                               : html`<div class="row">
                                   <div class="grow"><b>${msg("Capacity tier limit")}</b></div>

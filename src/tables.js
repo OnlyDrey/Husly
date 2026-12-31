@@ -7,9 +7,15 @@ export const DEAD = ["unavailable", "unknown"];
 
 export let WEATHER;
 // Norwegian rates in NOK per kWh including 25% VAT. Add new years at the top. Sources: regjeringen.no
+// The tax is the electricity tax plus the Enova fee of 1 øre. Norgespris started on 1 October 2025, and support per hour on 1 September 2023.
 export const RATES = [
   { from: "2027-01-01", norgespris: 0.5625, threshold: 0.9875, tax: 0.0915 + 0.0125 },
-  { from: "2025-10-01", norgespris: 0.5, threshold: 0.9625, tax: 0.0891 + 0.0125 },
+  { from: "2026-01-01", norgespris: 0.5, threshold: 0.9625, tax: 0.0891 + 0.0125 },
+  { from: "2025-10-01", norgespris: 0.5, threshold: 0.9375, tax: 0.1566 + 0.0125 },
+  { from: "2025-04-01", threshold: 0.9375, tax: 0.2116 + 0.0125 },
+  { from: "2025-01-01", threshold: 0.9375, tax: 0.1224 + 0.0125 },
+  { from: "2024-04-01", threshold: 0.9125, tax: 0.2055 + 0.0125 },
+  { from: "2024-01-01", threshold: 0.9125, tax: 0.1189 + 0.0125 },
 ];
 
 export const SUPPORT_CAP = 5000;

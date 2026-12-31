@@ -50,9 +50,19 @@ devices:
 | `sensor.ams_1234_peaks0` to `peaks2` | The three highest daily peaks this month, kWh/h |
 | `sensor.ams_1234_threshold` | The current capacity tier, kW |
 
+### Earlier months
+
+Use the arrows on the **Meter** page to browse the months. Husly uses the hourly statistics in Home Assistant for the usage of the whole house (`power`, or the grid in the Energy settings) and for the electricity price, so it goes back as far as they do. No meter reader is needed for this.
+
+Hours without a price count as usage but not as cost, and the page tells you when hours are missing. Power peaks are the highest hour of each of three days, calculated from the average power per hour.
+
+## Contract
+
+Contracts are added under **Energy > Contract** with the date they start, a markup and a fixed fee. Each one applies until the next, so keep the old one and add a new one when you change. A contract without a date applies from the beginning.
+
 ## Grid tariff
 
-Add it under **Energy > Contract**, or in YAML. Several entries can be listed, and the newest one that has started is used.
+Add it under **Energy > Contract**, or in YAML. Several entries can be listed. Each one applies from its date until the next, also for earlier months. Before the first one there is no grid tariff in the calculation.
 
 ```yaml
 grid_tariffs:
@@ -71,7 +81,7 @@ Leave out `tiers`, or set it to `[]`, if your grid company has no capacity tiers
 
 ## Norway
 
-When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are in [`src/tables.js`](../src/tables.js) and have to be updated when they change. The figures are estimates, not an invoice.
+When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are in [`src/tables.js`](../src/tables.js) and have to be updated when they change. They go back to 2024, and Norgespris to October 2025. Months before that use the oldest rates. The figures are estimates, not an invoice.
 
 ## Price automation
 

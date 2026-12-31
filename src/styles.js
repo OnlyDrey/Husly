@@ -572,6 +572,40 @@ export const styles = css`
     background: var(--ink);
     opacity: 1;
   }
+  .cols .bars button {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 1px;
+  }
+  .cols .bars [aria-pressed="true"] u {
+    background: var(--ink);
+  }
+  .contract .row .grow > span {
+    white-space: normal;
+  }
+  .contract .list + .newtariff {
+    margin-top: 12px;
+  }
+  .mnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .mnav b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .mnav .rnd:disabled {
+    opacity: 0.3;
+  }
+  .lnk {
+    color: var(--acc);
+    font-weight: 600;
+  }
   .axis {
     display: flex;
     margin: 6px 0 0 32px;

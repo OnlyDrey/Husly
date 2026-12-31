@@ -412,6 +412,61 @@ for (const width of [393, 1440]) {
   await button("Done").click();
   check("a section in a room can be hidden", /Trend/.test(await text()), false);
 
+  const energy = {
+    contracts: [
+      { from: "", scheme: "support", markup: 5, fixed: 39 },
+      { from: "2026-06-01", scheme: "norgespris", fixed: 49 },
+    ],
+    grid_tariffs: [
+      {
+        from: "2026-01-01",
+        name: "Grid",
+        energy: 0.15,
+        tiers: [
+          [5, 150],
+          [10, 250],
+        ],
+      },
+    ],
+  };
+  await restart(`system=${encodeURIComponent(JSON.stringify({ energy }))}`, "energy/meter");
+  check(
+    "contracts, tariffs and rates follow the date",
+    await page.evaluate(() => {
+      const c = document.querySelector("husly-dashboard"),
+        r = (x) => Math.round(x * 1e4) / 1e4;
+      return ["2025-09-30", "2025-11-01", "2026-05-31", "2026-06-01", "2027-01-01"].map((d) => {
+        const k = c.kwh(1.2375, d);
+        return [c.scheme(d), r(k.adj), k.markup, r(k.gridCost)];
+      });
+    }),
+    [
+      ["support", -0.27, 0.05, 0],
+      ["support", -0.27, 0.05, 0],
+      ["support", -0.2475, 0.05, 0.2516],
+      ["norgespris", -0.7375, 0, 0.2516],
+      ["norgespris", -0.675, 0, 0.254],
+    ],
+  );
+  check("there is no month after this one", await button("Next month").isDisabled(), true);
+  await button("Previous month").click();
+  await page.waitForTimeout(400);
+  check("the bill for the previous month", [/The bill/.test(await text()), /Day by day/.test(await text())], [true, true]);
+  await page.locator(".cols .bars button").first().click();
+  check("a day can be chosen", await page.locator(".cols .bars button").first().getAttribute("aria-pressed"), "true");
+  await button("Next month").click();
+  check("back to this month", await button("Next month").isDisabled(), true);
+  await go("energy/contract");
+  await button("New contract").click();
+  await button("Norgespris").click();
+  await page.getByLabel("Valid from").fill("2026-10-01");
+  await page.getByRole("textbox", { name: /^Fixed fee/ }).fill("49,5");
+  await button("Save").click();
+  check("the old contract is kept", (await stored()).energy.contracts, [
+    { from: "", scheme: "support" },
+    { from: "2026-10-01", scheme: "norgespris", markup: null, fixed: 49.5 },
+  ]);
+
   await go("security/status");
   await menu("Edit page");
   await button(/^Change name or room, Front door/).click();

@@ -29,6 +29,10 @@
 - All streams from a camera are found, not only the first one.
 - A hidden device can be shown on only some of the pages, for example on Security but not on Home.
 - Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
+- Browse the months under **Energy > Meter**, as far back as Home Assistant has statistics: usage, bill, power peaks, usage per day and a comparison with the year before.
+- Electricity contracts have a start date, like grid tariffs, and earlier ones are kept. Each month is calculated with what applied then. Both can be changed after they are saved.
+- Norwegian rates from 2024 onwards. Fixed: the rates for October to December 2025 were those of 2026.
+- A grid tariff is no longer used before the date it starts.
 - New option `edit: admin`.
 - Fixed: a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.
 

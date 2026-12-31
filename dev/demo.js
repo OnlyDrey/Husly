@@ -324,33 +324,39 @@ const history = (q) =>
       ];
     }),
   );
+// About 20 months of history, with more usage in the winter
 const statistics = (q) =>
   Object.fromEntries(
     q.statistic_ids.map((e) => {
-      const from = Math.floor(+new Date(q.start_time) / H) * H,
-        to = q.end_time ? +new Date(q.end_time) : now;
-      return [
-        e,
-        Array.from({ length: Math.max(0, Math.floor((to - from) / H)) }, (_, i) => {
-          const t = from + i * H,
-            h = new Date(t).getHours();
-          return {
-            start: t,
-            state: /price/.test(e) ? prices(0)[h].value : undefined,
-            mean: /price/.test(e)
-              ? prices(0)[h].value
-              : /house/.test(e)
-                ? 2200 + 1500 * Math.abs(Math.sin(h / 4))
-                : /washing|dryer/.test(e)
-                  ? i % 37 < 2
-                    ? 1500
-                    : 1
-                  : /heater/.test(e)
-                    ? 260 + 220 * Math.sin(h / 3)
-                    : wave(e, t),
-          };
-        }),
-      ];
+      const daily = q.period === "day",
+        start = new Date(Math.max(+new Date(q.start_time), now - 600 * 24 * H)),
+        to = q.end_time ? Math.min(+new Date(q.end_time), now) : now,
+        winter = (t) => 1 + 0.45 * Math.cos(((new Date(t).getMonth() + new Date(t).getDate() / 30) / 12) * 2 * Math.PI),
+        value = (t, i) => {
+          const h = new Date(t).getHours();
+          return /price/.test(e)
+            ? prices(0)[h].value
+            : /house/.test(e)
+              ? (2200 + 1500 * Math.abs(Math.sin(h / 4))) * winter(t) * (1 + 0.15 * Math.sin(new Date(t).getDate() * 2))
+              : /washing|dryer/.test(e)
+                ? i % 37 < 2
+                  ? 1500
+                  : 1
+                : /heater/.test(e)
+                  ? 260 + 220 * Math.sin(h / 3)
+                  : wave(e, t);
+        },
+        out = [];
+      start.setMinutes(0, 0, 0);
+      if (daily) start.setHours(0);
+      for (let i = 0, d = start; +d + H <= to; i++) {
+        const t = +d,
+          mean = daily ? Array.from({ length: 24 }, (_, h) => value(t + h * H, h)).reduce((a, b) => a + b, 0) / 24 : value(t, i);
+        out.push({ start: t, mean, state: /price/.test(e) ? mean : undefined });
+        if (daily) d.setDate(d.getDate() + 1);
+        else d.setTime(t + H);
+      }
+      return [e, out];
     }),
   );
 

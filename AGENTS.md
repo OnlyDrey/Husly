@@ -79,6 +79,7 @@ Everything done in Edit is stored in Home Assistant with `frontend/set_system_da
 | Key | Content |
 | --- | --- |
 | `overrides` | `{entity: {name, icon, room}}` |
+| `energy` | `{contracts: [{from, scheme, markup, fixed}], grid_tariffs: [{from, name, energy, tiers}]}`. Everything with a price is looked up by date (`contractAt(d)`, `grid(d)`, `RATES`), never only the newest. The old `scheme`, `markup` and `fixed` directly under `energy` are read as a contract without a date |
 | `hidden` | `{entity: true}` everywhere, or a list of places: `home`, `lights`, `climate`, `energy`, `security`, `more`, `room` |
 | `shown` | `{entity: true}` for something Husly would leave out |
 | `hiddenRooms`, `roomIcons`, `roomPrefs` | Rooms: hidden, icons, sections and order |
