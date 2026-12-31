@@ -469,7 +469,7 @@ class HuslyDashboard extends LitElement {
       A = Object.values(h.areas ?? {})
         .filter((q) => !arr(this._c.exclude_areas).some((u) => low(u) === low(q.name)))
         .sort((p, q) => p.name.localeCompare(q.name, locale()));
-    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+    return html`<div class="scrim top" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
       <section class="sheet appv" role="dialog" aria-modal="true" aria-label="${msg("Name, icon and room")}" @click=${(k) => k.stopPropagation()}>
         <header>
           <span class="an"><b>${msg("Name, icon and room")}</b><span>${orig}</span></span
@@ -1105,6 +1105,12 @@ class HuslyDashboard extends LitElement {
       window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: sidebar } }));
     }
   }
+  // The part of the screen that the keyboard leaves free, so dialogs with a text field stay inside it
+  _onView = () => {
+    const v = window.visualViewport;
+    this.style.setProperty("--free", Math.round(v.height) + "px");
+    this.style.setProperty("--free-top", Math.max(0, Math.round(v.offsetTop)) + "px");
+  };
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
   _measure() {
     if (this._size === "s" || !this.isConnected) return;
@@ -1130,6 +1136,8 @@ class HuslyDashboard extends LitElement {
       this.requestUpdate();
     }, 60000);
     this._hTimer = setInterval(() => this._loadHist(), 600000);
+    window.visualViewport?.addEventListener("resize", this._onView);
+    window.visualViewport?.addEventListener("scroll", this._onView);
     window.addEventListener("popstate", this._onHash);
     window.addEventListener("hashchange", this._onHash);
     this._readHash();
@@ -1156,6 +1164,8 @@ class HuslyDashboard extends LitElement {
     this._resizeObserver.disconnect();
     clearInterval(this._clock);
     clearInterval(this._hTimer);
+    window.visualViewport?.removeEventListener("resize", this._onView);
+    window.visualViewport?.removeEventListener("scroll", this._onView);
     window.removeEventListener("popstate", this._onHash);
     window.removeEventListener("hashchange", this._onHash);
   }
@@ -1163,6 +1173,15 @@ class HuslyDashboard extends LitElement {
   // Weather: Home Assistant pushes a new forecast whenever it changes
   get wxE() {
     return this._c.weather ?? Object.keys(this._hass.states).find((e) => e.startsWith("weather.") && !this._hass.entities?.[e]?.hidden);
+  }
+  // Outdoor temperature from the chosen sensor or weather service, and otherwise from the weather service that is shown
+  _outTemp() {
+    const e = this._c.outdoor_temperature,
+      wx = (x) => {
+        const t = parseFloat(x && this.ok(x)?.attributes.temperature);
+        return Number.isNaN(t) ? undefined : t;
+      };
+    return (e?.startsWith("weather.") ? wx(e) : this.val(e)) ?? wx(this.wxE);
   }
   _subWx() {
     const e = this._c && this.isConnected && this.wxE,
@@ -1785,7 +1804,7 @@ class HuslyDashboard extends LitElement {
         if (o.fresh) this._pick = { section: o.section, title: msg("Add to {0}", x.name) };
       },
       title = o.fresh ? msg("New section") : o.room ? o.room : o.section ? msg("Change section") : o.orig;
-    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+    return html`<div class="scrim top" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
       <section class="sheet appv" role="dialog" aria-modal="true" aria-label=${title} @click=${(k) => k.stopPropagation()}>
         <header>
           <span class="an"><b>${title}</b></span
@@ -2312,7 +2331,7 @@ class HuslyDashboard extends LitElement {
   _heatFacts(e) {
     const x = this._heatHistory?.[this._heatKey(e)],
       main = e === this._c.main_climate,
-      outdoor = main ? this.val(this._c.outdoor_temperature) : null,
+      outdoor = main ? this._outTemp() : null,
       price = this.val(this._c.electricity_price) != null ? this.priceNow()?.v : null,
       d = this._heatDay ? msg("This day") : msg("Last 24 h");
     const runtime = x && !x.watt.length ? x.active.reduce((q, y) => q + y.b - y.a, 0) / 6e4 : 0,
@@ -3397,7 +3416,7 @@ class HuslyDashboard extends LitElement {
         );
     const w = this.ok(this.wxE);
     if (w) {
-      const t = this.val(c.outdoor_temperature) ?? w.attributes.temperature,
+      const t = this._outTemp(),
         o = this.outlook(),
         n = (WEATHER[w.state] ?? [w.state])[0],
         T = o?.tags ?? [];
@@ -4660,7 +4679,7 @@ class HuslyDashboard extends LitElement {
       )
       .sort((a, b) => this.name(a).localeCompare(this.name(b), locale()));
     const shut = () => (this._pick = null);
-    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+    return html`<div class="scrim top" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
       <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${msg("Add device")}" @click=${(e) => e.stopPropagation()}>
         <header>
           <p>${r ? msg("Add to {0}", r.name) : p.title}</p>
@@ -4681,9 +4700,11 @@ class HuslyDashboard extends LitElement {
               html`<div class="row">
                 <div class="grow">
                   <b>${this.name(e)}</b
-                  ><span>${[this.areaName(e), p.ids && this._isPower(e) && `${num(this._w(e) ?? 0, 0)} W`, e].filter(Boolean).join(", ")}</span>
+                  ><span>${[this.areaName(e), p.ids && (this._isPower(e) ? `${num(this._w(e) ?? 0, 0)} W` : p.value?.(e)), e].filter(Boolean).join(", ")}</span>
                 </div>
-                <button class="pill" aria-label="${msg("Add {0}", this.name(e))}" @click=${() => add(e)}>${this.ic("mdi:plus")}${msg("Add")}</button>
+                <button class="pill" aria-label="${p.single ? msg("Choose {0}", this.name(e)) : msg("Add {0}", this.name(e))}" @click=${() => add(e)}>
+                  ${p.single ? msg("Choose") : html`${this.ic("mdi:plus")}${msg("Add")}`}
+                </button>
               </div>`,
           )}${all.length > 60 ? html`<p class="hint">${msg("Showing 60 of {0}. Search to find more.", all.length)}</p>` : all.length ? nothing : this.empty(q ? msg("No matches.") : p.ids ? msg("Nothing more was found.") : msg("Everything in this room is already shown."))}
         </div>
@@ -4767,7 +4788,7 @@ class HuslyDashboard extends LitElement {
     const e = this.wxE,
       s = this.ok(e);
     if (!s) return nothing;
-    const t = this.val(this._c.outdoor_temperature) ?? s.attributes.temperature,
+    const t = this._outTemp(),
       o = this.outlook(),
       c = (WEATHER[s.state] ?? [s.state])[0],
       txt = o ? o.text.replace(msg("around "), "").replace(/fra (kl\. \d\d) i morgen/, "i morgen $1") : c,
@@ -5106,7 +5127,7 @@ class HuslyDashboard extends LitElement {
       </header>`;
     if (!s) return html`${back}${this.empty(msg("No weather service found in Home Assistant."))}`;
     const a = s.attributes,
-      t = this.val(this._c.outdoor_temperature),
+      t = this._outTemp(),
       o = this.outlook(),
       H = this._hourly().slice(0, 24),
       D = arr(this._wx?.daily).map((x) => ({ ...x, d: new Date(x.datetime) })),
@@ -5420,7 +5441,7 @@ class HuslyDashboard extends LitElement {
         <div>
           <h1>${hi}${this._hass.user?.name ? ` ${this._hass.user.name.trim().split(/\s+/)[0]}` : ""}</h1>
           <p>
-            ${d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}${this.wxE || this.val(this._c.outdoor_temperature) == null ? "" : msg(", {0}° outside", num(this.val(this._c.outdoor_temperature), 0))}
+            ${d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}${this.wxE || this._outTemp() == null ? "" : msg(", {0}° outside", num(this._outTemp(), 0))}
           </p>
         </div>
         ${this._size === "l" && !this._homeOff().includes("alerts") ? this.alerts() : nothing}${this.corner()}
@@ -5682,7 +5703,14 @@ class HuslyDashboard extends LitElement {
       sensor = (f) => (e) => e.startsWith("sensor.") && f(H.states[e].attributes, H.states[e].state);
     return [
       ["weather", msg("Weather|card"), this.wxE, (e) => e.startsWith("weather.")],
-      ["outdoor_temperature", msg("Outdoor temperature"), this._c.outdoor_temperature, sensor((a) => a.device_class === "temperature")],
+      [
+        "outdoor_temperature",
+        msg("Outdoor temperature"),
+        this._c.outdoor_temperature,
+        (e) => e.startsWith("weather.") || sensor((a) => a.device_class === "temperature")(e),
+        0,
+        this._outTemp(),
+      ],
       ["electricity_price", msg("Electricity price"), this._c.electricity_price, sensor((a) => Array.isArray(a.raw_today)), 1],
       ["power", msg("Whole house, power"), this._c.power, (e) => this._isPower(e)],
       ["main_climate", msg("Main heating"), this._c.main_climate, (e) => e.startsWith("climate.")],
@@ -5698,6 +5726,11 @@ class HuslyDashboard extends LitElement {
           (e) => e !== now && (ok(e) || (q && !format && k !== "weather" && k !== "main_climate" && e.startsWith("sensor."))),
         ),
       single: true,
+      value: (e) => {
+        const s = this.st(e),
+          t = k === "outdoor_temperature" && (e.startsWith("weather.") ? s.attributes.temperature : this.val(e));
+        return typeof t === "number" ? `${num(t)}°` : null;
+      },
       hint: format ? msg("Only sensors in a format Husly can read are listed.") : undefined,
       run: (e) => this._setPref({ sources: { ...this._pref?.sources, [k]: e } }),
     };
@@ -5709,9 +5742,12 @@ class HuslyDashboard extends LitElement {
       "mdi:transit-connection-variant",
       html`<p class="hint">${msg("What Husly has found, or what you have chosen. Everything else is changed with the pencil on each page.")}</p>
         ${this._sources().map(
-          ([k, n, e]) =>
+          ([k, n, e, , , now]) =>
             html`<div class="row">
-              <div class="grow"><b>${n}</b><span>${e ? (this.st(e) ? this.name(e) : e) : msg("Not found")}</span></div>
+              <div class="grow">
+                <b>${n}</b
+                ><span>${e ? (this.st(e) ? this.name(e) : e) : now != null ? msg("From the weather service, {0}°", num(now, 0)) : msg("Not found")}</span>
+              </div>
               ${S[k] ? html`<button class="rnd" aria-label="${msg("Find automatically")}: ${n}" @click=${() => this._setPref({ sources: { ...S, [k]: "" } })}>${this.ic("mdi:restore")}</button>` : nothing}
               <button class="pill" aria-label="${e ? msg("Change") : msg("Choose")} ${n}" @click=${() => this._pickSource(k)}>
                 ${e ? msg("Change") : msg("Choose")}

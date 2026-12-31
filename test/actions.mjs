@@ -154,7 +154,14 @@ for (const width of [393, 1440]) {
   await go("more/admin");
   await fold("Sources").click();
   await button("Change Outdoor temperature").click();
-  await button("Add Kitchen sensor").click();
+  check("a weather service can be the source", await button("Choose Home").count(), 1);
+  if (width < 700) {
+    await page.getByRole("searchbox").fill("nothing like this");
+    const box = await page.locator(".pick").boundingBox();
+    check("the picker stays at the top when nothing is found", box.y < 30, true);
+    await page.getByRole("searchbox").fill("");
+  }
+  await button("Choose Kitchen sensor").click();
   check("a source can be chosen", (await stored()).sources, { outdoor_temperature: "sensor.kitchen_temperature" });
   check("and is used", await page.evaluate(() => document.querySelector("husly-dashboard")._c.outdoor_temperature), "sensor.kitchen_temperature");
 

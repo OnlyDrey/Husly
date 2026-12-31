@@ -3522,6 +3522,7 @@ export const styles = css`
     font-size: 13px;
   }
   .search {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -3549,6 +3550,21 @@ export const styles = css`
   }
   .scrim {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Dialogs with a text field are at the top on phones, above the keyboard */
+  :host([size="s"]) .scrim.top {
+    --space: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+    place-items: start center;
+    padding-top: var(--space);
+    top: var(--free-top, 0px);
+  }
+  :host([size="s"]) .scrim.top > * {
+    max-height: calc(var(--free, 100dvh) - var(--space) - 12px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  :host([size="s"]) .scrim.top > .pick {
+    overflow: hidden;
   }
   .pick header p {
     color: var(--ink);

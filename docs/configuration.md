@@ -18,7 +18,7 @@ power: sensor.house_power
 | `language` | from your profile | `en` or `nb`. Use this if Home Assistant is in another language than you want here |
 | `kiosk` | `false` | Hide the header and sidebar of Home Assistant. See [Full screen](#full-screen) |
 | `edit` | `all` | `admin` lets only administrators edit. Otherwise other users can change their own view |
-| `outdoor_temperature` | none | Sensor used for outdoor temperature. The weather entity is used otherwise |
+| `outdoor_temperature` | none | Sensor or weather entity used for outdoor temperature. The weather entity that is shown is used otherwise |
 | `weather` | automatic | Weather entity |
 | `night_from` | `21` | Hour from which "Turn off indoors" is shown on Home, until 04:00 |
 | `humidity_limit` | `65` | Humidity in percent that is marked as high |

@@ -254,6 +254,7 @@ export default {
   "What Husly has found, or what you have chosen. Everything else is changed with the pencil on each page.":
     "Det Husly har funnet, eller det du har valgt. Alt annet endrer du med blyanten på hver side.",
   "Not found": "Ikke funnet",
+  "From the weather service, {0}°": "Fra værtjenesten, {0}°",
   "Find automatically": "Finn automatisk",
   "The lights that are turned off by “Turn off indoors”.": "Lysene som slås av med «Slå av inne».",
   Outdoors: "Utvendig",
@@ -270,6 +271,7 @@ export default {
   "The order is used when you sort by “Custom order”.": "Rekkefølgen brukes når du sorterer etter «Egen rekkefølge».",
   "Not chosen": "Ikke valgt",
   Choose: "Velg",
+  "Choose {0}": "Velg {0}",
   "Only shown on {0}": "Vises bare på {0}",
   "Where {0} is shown": "Hvor {0} vises",
   "Choose where it is shown": "Velg hvor den vises",
