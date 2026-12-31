@@ -155,7 +155,7 @@ rooms:
 | --- | --- |
 | `names` | Names used only in Husly |
 | `hide` | Entities to leave out |
-| `number_fields` | `input_number` to show as a number field instead of plus and minus |
+| `number_fields` | Numbers to show as an input field instead of plus and minus. Those with the display mode "input field" in Home Assistant are already, and each one can be changed in Edit |
 
 ```yaml
 names:

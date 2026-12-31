@@ -87,6 +87,7 @@ Everything done in Edit is stored in Home Assistant with `frontend/set_system_da
 | `alertsOff` | Alert types and devices that are left out on Home |
 | `counts` | `{entity: [states]}` that count as unlocked |
 | `indoor`, `outdoor` | `{entity: bool}` for "Turn off indoors" and outdoor shades |
+| `numbers` | `{entity: "field" or "step"}` |
 | `belongs` | `{plug: {to: entity, control: bool}}` for a plug that measures another device. Read it with `_link(e)` and `_isLinked(e)` |
 | `sources` | `{key: entity}` for weather, temperature, price, usage, main heating and mail |
 

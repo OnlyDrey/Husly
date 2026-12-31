@@ -72,6 +72,10 @@ Every page except Weather and the vacuum can have your own sections, with any en
 
 In rooms, on Home, on Security and among the shades, own sections are moved together with the other groups. On other pages they are placed before or after the rest.
 
+### Numbers
+
+A number is shown as an input field or with plus and minus, the way it is set up in Home Assistant. To change it here, press its name in Edit and choose under **Shown as**.
+
 ### A plug that measures an appliance
 
 A dishwasher can be in Home Assistant twice: as the dishwasher, and as the smart plug that measures it. Edit the room, press the name of the plug, and choose the dishwasher under **Measures the power of**. The plug is then shown as part of the dishwasher, which gets its power and usage, and it has the name of the dishwasher under Usage. The switch is left out, so that nobody turns off a running machine by accident, unless you turn on **Show the switch of the plug**.

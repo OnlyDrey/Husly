@@ -618,6 +618,27 @@ class HuslyDashboard extends LitElement {
           }
           ${this.linkFields(o)}
           ${
+            /^(input_)?number\./.test(o.e)
+              ? html`<div class="fe">
+                  <span>${msg("Shown as")}</span>
+                  <div class="opts" role="group" aria-label="${msg("Shown as")}">
+                    ${[
+                      ["field", msg("Input field")],
+                      ["step", msg("Plus and minus")],
+                    ].map(
+                      ([k, t]) =>
+                        html`<button
+                          aria-pressed=${(k === "field") === this._asField(o.e)}
+                          @click=${() => this._setPref({ numbers: { ...this._pref?.numbers, [o.e]: k } })}
+                        >
+                          ${t}
+                        </button>`,
+                    )}
+                  </div>
+                </div>`
+              : nothing
+          }
+          ${
             this._isGuard(o.e) && this._statesOf(o.e).length
               ? html`<div class="fe">
                   <span>${msg("Counts as unlocked")}</span>
@@ -1690,10 +1711,23 @@ class HuslyDashboard extends LitElement {
   }
 
   _setNum(e, el) {
-    const a = this.st(e).attributes,
-      v = parseFloat(el.value.replace(/\s/g, "").replace(",", "."));
-    if (!Number.isNaN(v)) this.call("input_number", "set_value", { value: Math.min(a.max ?? Infinity, Math.max(a.min ?? -Infinity, v)) }, e);
-    else this.requestUpdate();
+    const group = new Intl.NumberFormat(locale()).formatToParts(12345).find((p) => p.type === "group")?.value,
+      t = el.value.replace(/\s/g, ""),
+      // 9,147.86 in English, but 9,5 is still nine and a half
+      v = parseFloat(
+        (group === "," && /,\d{3}(\D|$)/.test(t) ? t.replaceAll(",", "") : group === "." && t.includes(",") ? t.replaceAll(".", "") : t).replace(",", "."),
+      );
+    if (!Number.isNaN(v)) this._putNum(e, v);
+    else el.value = Number(this.st(e).state).toLocaleString(locale(), { maximumFractionDigits: 2 });
+  }
+  _putNum(e, v) {
+    const a = this.st(e).attributes;
+    this.call(e.split(".")[0], "set_value", { value: Math.min(a.max ?? Infinity, Math.max(a.min ?? -Infinity, v)) }, e);
+  }
+  // Plus and minus, or a field to type in. Home Assistant has this as the display mode of the number, and Edit can change it here.
+  _asField(e) {
+    const own = this._pref?.numbers?.[e];
+    return own ? own === "field" : hit(e, this._c.number_fields) || this.st(e)?.attributes.mode === "box";
   }
 
   // The light tile is the dimmer: drag sideways
@@ -3879,11 +3913,16 @@ class HuslyDashboard extends LitElement {
         Number.isNaN(Number(s.state)) || s.state === ""
           ? (this._hass.formatEntityState?.(s) ?? s.state)
           : Number(s.state).toLocaleString(locale(), { maximumFractionDigits: 2 });
-    const field = d === "input_number" && hit(e, this._c.number_fields);
-    const svc = field ? null : d === "counter" ? "counter" : d === "input_number" ? "input_number" : null;
+    const num2 = d === "input_number" || d === "number",
+      field = num2 && this._asField(e),
+      by = (k) =>
+        num2
+          ? this._putNum(e, Math.round((Number(s.state) + k * (s.attributes.step ?? 1)) * 1e6) / 1e6)
+          : this.call(d, k > 0 ? "increment" : "decrement", {}, e);
+    const svc = !field && (num2 || d === "counter");
     return html`<div class="row">
       <button class="ri" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
-        ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? { counter: "mdi:counter", input_number: "mdi:numeric", input_select: "mdi:form-select", select: "mdi:form-select", fan: "mdi:fan", media_player: "mdi:speaker", vacuum: "mdi:robot-vacuum", scene: "mdi:palette", script: "mdi:script-text-outline", automation: "mdi:robot", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline" }[d] ?? "mdi:information-outline")}</button
+        ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? { counter: "mdi:counter", input_number: "mdi:numeric", number: "mdi:numeric", input_select: "mdi:form-select", select: "mdi:form-select", fan: "mdi:fan", media_player: "mdi:speaker", vacuum: "mdi:robot-vacuum", scene: "mdi:palette", script: "mdi:script-text-outline", automation: "mdi:robot", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline" }[d] ?? "mdi:information-outline")}</button
       ><button class="grow" @click=${() => this.info(e)}>
         <b>${this.name(e)}</b
         >${svc || field || d === "input_select" || d === "select" ? nothing : html`<span>${d === "binary_sensor" ? this._text(e) : ({ on: msg("On"), off: msg("Off") }[s.state] ?? st)}${un === "%" ? percent() : un ? " " + un : ""}</span>`}
@@ -3904,9 +3943,9 @@ class HuslyDashboard extends LitElement {
             >`
           : svc
             ? html`<div class="step">
-                <button aria-label="${msg("Less")}" @click=${() => this.call(svc, "decrement", {}, e)}>${this.ic("mdi:minus")}</button
+                <button aria-label="${msg("Less")}" @click=${() => by(-1)}>${this.ic("mdi:minus")}</button
                 ><b>${st}${un ? html`<small>${un === "%" ? percent() : ` ${un}`}</small>` : nothing}</b
-                ><button aria-label="${msg("More")}" @click=${() => this.call(svc, "increment", {}, e)}>${this.ic("mdi:plus")}</button>
+                ><button aria-label="${msg("More")}" @click=${() => by(1)}>${this.ic("mdi:plus")}</button>
               </div>`
             : d === "input_select" || d === "select"
               ? html`<select aria-label=${this.name(e)} @change=${(x) => this.call(d, "select_option", { option: x.target.value }, e)}>

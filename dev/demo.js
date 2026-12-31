@@ -236,6 +236,7 @@ loose("sensor.electricity_price", prices(0)[new Date().getHours()].value, {
   unit_of_measurement: "kr/kWh",
 });
 device("hall", "Pet door", "Pet door", [["select.pet_door", "Open", { options: ["Open", "In only", "Out only", "Closed"], icon: "mdi:paw" }]]);
+loose("input_number.oven_cost", 9147.86, { friendly_name: "Oven cost", mode: "box", min: 0, max: 100000, step: 1, unit_of_measurement: "EUR" });
 loose("binary_sensor.pickup_paper", "off", { friendly_name: "Paper pickup", device_class: "opening" });
 loose("sensor.house_power", 4120, { friendly_name: "House power", device_class: "power", unit_of_measurement: "W" });
 loose("scene.good_morning", "unknown", { friendly_name: "Good morning" });

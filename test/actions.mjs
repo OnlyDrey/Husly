@@ -184,6 +184,19 @@ for (const width of [393, 1440]) {
   await button("Done").click();
   check("and can be separated again", /Dishwasher plug/.test(await text()), true);
 
+  // Numbers follow the display mode in Home Assistant until something else is chosen
+  await restart(`system=${encodeURIComponent('{"sections":{"more/mode|n":{"name":"Costs","items":["input_number.oven_cost"]}}}')}`, "more/mode");
+  await page.getByRole("textbox", { name: "Oven cost" }).fill("9,250.50");
+  await page.keyboard.press("Enter");
+  check("a number can be typed", (await calls()).at(-1), ["input_number.set_value", { value: 9250.5 }, "input_number.oven_cost"]);
+  await menu("Edit page");
+  await page.locator(".sorter button", { hasText: "Oven cost" }).first().click();
+  await button("Plus and minus").click();
+  await page.locator(".appv").getByRole("button", { name: "Save" }).click();
+  await button("Done").click();
+  await page.locator(".step button").last().click();
+  check("or changed with plus and minus", (await calls()).at(-1), ["input_number.set_value", { value: 9148.86 }, "input_number.oven_cost"]);
+
   // Own sections are moved with the same arrows as the other groups
   await restart(`system=${encodeURIComponent('{"sections":{"security/status|a":{"name":"Pets","items":["lock.shed"]}}}')}`, "security/status");
   await menu("Edit page");
