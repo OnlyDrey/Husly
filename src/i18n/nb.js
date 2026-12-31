@@ -236,6 +236,7 @@ export default {
     "Skjult med øyet i Rediger. Trykk Vis for å velge hvor en enhet skal vises igjen. Ingenting er skjult i Home Assistant.",
   Change: "Endre",
   "Choose pages": "Velg sider",
+  Overview: "Oversikt",
   "Measures the power of": "Måler strømmen til",
   "Only itself": "Bare seg selv",
   "Power is measured by": "Strømmen måles av",

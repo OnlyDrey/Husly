@@ -7245,36 +7245,38 @@ class HuslyDashboard extends LitElement {
               <p class="hint lead">${msg("Only shown to administrators.")}</p>
               ${this.head(msg("Tools"), add(this._lb("admin"), msg("Add to Admin")), "mdi:tools")}${adm.length ? html`<div class="card list">${this._ord("admin", adm).map((e) => this.item(e, msg("Turn on {0}?{1}", this.name(e), /permit_join/.test(e) ? msg(" The Zigbee network will be opened to new devices.") : "")))}</div>` : html`<p class="hint">${msg("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>`}
             </section>
-            ${this.sourcesList()}
-            ${
-              dead.length
-                ? this.fold(
-                    msg("Unavailable ({0})", dead.length),
-                    "mdi:lan-disconnect",
-                    dead.map(
-                      (e) =>
-                        html`<div class="row">
-                          <span class="ri">${this.ic("mdi:lan-disconnect")}</span>
-                          <div class="grow">
-                            <b>${this.st(e) ? this.name(e) : e}</b><span>${this.st(e) ? e : msg("Does not exist in Home Assistant")}</span>
-                          </div>
-                        </div>`,
-                    ),
-                  )
-                : nothing
-            }
-            ${
-              hid.length
-                ? this.fold(
-                    msg("Hidden devices ({0})", hid.length),
-                    "mdi:eye-off-outline",
-                    html`<p class="hint">
-                        ${msg("Hidden with the eye in Edit. Press Show to choose where a device is shown again. Nothing is hidden in Home Assistant.")}
-                      </p>
-                      ${hid.map((e) => this._hiddenRow(e))}`,
-                  )
-                : nothing
-            }
+            <section class="u over">
+              ${this.head(msg("Overview"), undefined, "mdi:clipboard-list-outline")} ${this.sourcesList()}
+              ${
+                dead.length
+                  ? this.fold(
+                      msg("Unavailable ({0})", dead.length),
+                      "mdi:lan-disconnect",
+                      dead.map(
+                        (e) =>
+                          html`<div class="row">
+                            <span class="ri">${this.ic("mdi:lan-disconnect")}</span>
+                            <div class="grow">
+                              <b>${this.st(e) ? this.name(e) : e}</b><span>${this.st(e) ? e : msg("Does not exist in Home Assistant")}</span>
+                            </div>
+                          </div>`,
+                      ),
+                    )
+                  : nothing
+              }
+              ${
+                hid.length
+                  ? this.fold(
+                      msg("Hidden devices ({0})", hid.length),
+                      "mdi:eye-off-outline",
+                      html`<p class="hint">
+                          ${msg("Hidden with the eye in Edit. Press Show to choose where a device is shown again. Nothing is hidden in Home Assistant.")}
+                        </p>
+                        ${hid.map((e) => this._hiddenRow(e))}`,
+                    )
+                  : nothing
+              }
+            </section>
           </div>`,
         () =>
           adm.length

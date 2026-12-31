@@ -3420,6 +3420,13 @@ export const styles = css`
   :host([size="l"]) details.card.fold {
     margin-top: 0;
   }
+  /* The first one sits right below its heading, like any other card */
+  .over > .head + .u > .fold {
+    margin-top: 0;
+  }
+  :host([size="l"]) .over > .u + .u > details.card.fold {
+    margin-top: 14px;
+  }
   .fold > summary {
     min-height: 56px;
     color: var(--ink);
