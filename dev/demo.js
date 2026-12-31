@@ -188,6 +188,16 @@ plug("laundry", "Washing machine", true, 1840);
 plug("laundry", "Tumble dryer", true, 1);
 plug("garage", "Battery charger", true, 38);
 plug("office", "Computer", true, 126);
+// A doorbell with two streams
+const picture = (sky, ground) =>
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="${sky}"/><path d="M0 62h160v38H0z" fill="${ground}"/><path d="M66 100l8-38h12l8 38z" fill="#8a8f98"/></svg>`,
+  );
+device("hall", "Doorbell", "Camera", [
+  ["camera.doorbell_fluent", "idle", { friendly_name: "Doorbell Fluent", entity_picture: picture("#33475c", "#27352f") }],
+  ["camera.doorbell_clear", "idle", { friendly_name: "Doorbell Clear", entity_picture: picture("#3d566f", "#2e4038") }],
+]);
 // A light that measures power, and a charger that only measures and cannot be controlled
 device("garden", "Fairy lights", "Smart plug", [
   ["light.garden_fairy_lights", "on", { supported_color_modes: ["onoff"], color_mode: "onoff" }],

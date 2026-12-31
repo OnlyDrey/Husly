@@ -259,7 +259,7 @@ class HuslyDashboard extends LitElement {
             : gate || ["lock", "alarm_control_panel"].includes(d) || (d === "binary_sensor" && (DOORS.includes(c) || HAZARD[c]))
               ? ["home", "security"]
               : d === "camera"
-                ? ["security"]
+                ? ["home", "security"]
                 : c === "battery" || d === "scene"
                   ? ["home", "more"]
                   : d === "switch"
@@ -781,7 +781,7 @@ class HuslyDashboard extends LitElement {
     // Sensors and appliances move as one, since a device consists of many entities
     for (const [e, x] of Object.entries(overridesMap)) if (x.room && h.areas[x.room] && /^(binary_)?sensor\./.test(e) && root(e)) move.set(root(e), x.room);
     // "doors" and "cameras" in the configuration are a starting point. New devices are added on their own unless the same device is already represented.
-    // Doors in appliances are left out, since they belong to the appliance, and each camera only gets one stream.
+    // Doors in appliances are left out, since they belong to the appliance, and every stream from a camera is shown until it is hidden in Edit.
     const discover = (d, selected, ok) => {
       const dev = (e) => root(e) ?? e,
         claimed = new Set(
@@ -806,7 +806,6 @@ class HuslyDashboard extends LitElement {
           !ok(e, dev(e))
         )
           continue;
-        claimed.add(dev(e));
         ut.push(e);
       }
       return ut;

@@ -18,7 +18,7 @@ Husly decides what to show in this order. The first one that says something wins
 | Doors and windows | Binary sensors with the class door, window, opening or garage door. Contact sensors in locks count too. Doors in appliances are shown with the appliance |
 | Alarm, locks, garage door | The first alarm panel, all locks with an area, the first cover of the class garage. |
 | Smoke, water, gas and carbon monoxide | Binary sensors with those classes |
-| Cameras | One stream per device |
+| Cameras | All camera entities with an area. A camera with several streams, such as one clear and one fluent, shows all of them until you hide the ones you do not need |
 | Appliances | Devices that report a program state, such as Home Connect, and switches that measure power |
 | Vacuum | Vacuum entities and the settings on the same device |
 | Batteries | Sensors with the class battery |

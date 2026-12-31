@@ -110,6 +110,14 @@ for (const width of [393, 1440]) {
   check("and show their room", /Living room/.test(await row.innerText()), true);
   await restart("", "home");
 
+  await go("security/cameras");
+  const cams = () => page.locator(".cam").allInnerTexts();
+  check("all streams from a camera are shown", (await cams()).sort(), ["Doorbell Clear", "Doorbell Fluent"]);
+  await menu("Edit page");
+  await button("Hide Doorbell Fluent").click();
+  await button("Done").click();
+  if (width < 700) check("and one of them can be hidden", await cams(), ["Doorbell Clear"]);
+
   await go("energy/usage");
   const usage = () => page.locator(".row.use b").allInnerTexts();
   check("everything that measures power and can be controlled is listed", (await usage()).sort(), [

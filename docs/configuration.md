@@ -54,7 +54,7 @@ Do you use [Kiosk Mode](https://github.com/NemesisRE/kiosk-mode) from HACS? It w
 | `locks` | automatic | List of locks |
 | `garage_door` | automatic | Cover for the garage door |
 | `doors` | automatic | Doors and windows to always include. Others are still found |
-| `cameras` | automatic | Cameras to use, for instance to choose the stream for a device. Others are still found |
+| `cameras` | automatic | Cameras to use, for instance to choose one stream for a device. The other streams from that device are then left out, and other cameras are still found |
 
 If an alarm needs a code, Husly opens the dialog in Home Assistant so you can type it there.
 
