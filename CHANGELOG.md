@@ -9,7 +9,7 @@
 - Your picture with the menu is in the same place on every page. Edit has moved into the menu, which is now divided into Husly, Home Assistant and Administrator.
 - Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
 - New option `edit: admin`.
-- Fixed: the locks on a cat flap were treated as unlocked doors, a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.
+- Fixed: a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.
 
 ## 1.0.0
 

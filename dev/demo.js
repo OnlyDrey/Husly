@@ -145,11 +145,7 @@ const lock = (a, name, state, battery) =>
   ]);
 lock("hall", "Front door", "locked", 77);
 lock("living", "Patio door", "locked", 61);
-// Two locks on one device: modes on a cat flap, not doors to keep locked
-device("laundry", "Cat flap", "Pet door", [
-  ["lock.cat_flap_in", "unlocked", { friendly_name: "Cat flap Lock in" }],
-  ["lock.cat_flap_out", "unlocked", { friendly_name: "Cat flap Lock out" }],
-]);
+device("garden", "Shed", "Door lock", [["lock.shed", "unlocked"]]);
 device("garage", "Garage door", "Opener", [["cover.garage_door", "closed", { device_class: "garage", supported_features: 3 }]]);
 device("kitchen", "Kitchen window", "Contact", [
   ["binary_sensor.kitchen_window", "on", { device_class: "window" }],

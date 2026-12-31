@@ -94,13 +94,21 @@ for (const width of [393, 1440]) {
   check("profile picture has the same place on every page", new Set(corners).size, 1);
 
   await go("home");
-  check("a cat flap is not a door to lock", /Cat flap/.test(await text()), false);
+  check("an unlocked lock gives an alert", /Shed unlocked/.test(await text()), true);
   await menu("Edit page");
   await button("Hide Laundry").click();
   await page.getByRole("switch", { name: "Show alert: Open doors and windows" }).click();
   check("room and alert are stored", await stored(), { hiddenRooms: { Laundry: true }, alertsOff: { doors: true } });
   await button("Done").click();
   check("room and alert are gone", /Laundry|Kitchen open/.test((await text()).replace(/Laundry is hidden/, "")), false);
+
+  await go("security/status");
+  await menu("Edit page");
+  await button("Hide Shed").click();
+  await button("Done").click();
+  await page.evaluate(() => (location.hash = "home"));
+  await page.waitForTimeout(150);
+  check("hiding a lock also removes its alert", /Shed unlocked/.test(await text()), false);
 
   await go("security/status");
   await menu("Edit page");
@@ -130,8 +138,8 @@ for (const width of [393, 1440]) {
     await page.getByRole("textbox", { name: "Name" }).fill("Pets");
     await button("paw").click();
     await button("Next").click();
-    await page.getByRole("searchbox").fill("cat flap");
-    await button("Add Cat flap Lock in").click();
+    await page.getByRole("searchbox").fill("shed");
+    await button("Add Shed").click();
     await page.getByRole("searchbox").fill("floor lamp");
     await button("Add Floor lamp").click();
     await button("Close").click();
@@ -140,7 +148,7 @@ for (const width of [393, 1440]) {
     check(
       `own section on ${h}`,
       [key.split("|")[0], value, await page.locator(".own").count()],
-      [h, { name: "Pets", items: ["lock.cat_flap_in", "light.living_floor_lamp"], icon: "mdi:paw" }, 1],
+      [h, { name: "Pets", items: ["lock.shed", "light.living_floor_lamp"], icon: "mdi:paw" }, 1],
     );
   }
   const before = await page.evaluate(() => JSON.stringify(window.prefs.system));

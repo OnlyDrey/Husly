@@ -749,8 +749,6 @@ class HuslyDashboard extends LitElement {
             !h.entities[e]?.hidden &&
             !h.entities[e]?.entity_category &&
             area(e) &&
-            // Several locks on one device are modes, for instance on a cat flap. They are shown in the room, but are not doors to keep locked.
-            !Object.keys(h.states).some((q) => q !== e && q.startsWith("lock.") && root(q) && root(q) === root(e)) &&
             !hit(e, b.hide) &&
             !labels(e).includes(this._lb("hide")),
         ),

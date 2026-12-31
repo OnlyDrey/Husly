@@ -16,7 +16,7 @@ Husly decides what to show in this order. The first one that says something wins
 | Lights, blinds, heaters | Domain and area |
 | Heat pump | The first climate entity that can also cool |
 | Doors and windows | Binary sensors with the class door, window, opening or garage door. Doors in appliances and locks are left out |
-| Alarm, locks, garage door | The first alarm panel, locks with an area, the first cover of the class garage. A device with several locks, such as a cat flap, is only shown in its room |
+| Alarm, locks, garage door | The first alarm panel, all locks with an area, the first cover of the class garage. |
 | Smoke, water, gas and carbon monoxide | Binary sensors with those classes |
 | Cameras | One stream per device |
 | Appliances | Devices that report a program state, such as Home Connect, and switches that measure power |
