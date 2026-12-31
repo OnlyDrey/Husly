@@ -17,6 +17,8 @@
 - What Husly leaves out is listed under **Not shown** in Edit, in every room and on Security, and can be shown.
 - Every alarm panel, garage door, gate, lock and camera is shown, also without an area, and two devices of the same model are no longer merged.
 - Choose which lights belong to "Turn off indoors", and which shades are outdoors.
+- Anything can be placed among the locks, such as a pet door with several modes, and you choose which states count as unlocked.
+- `select` and `input_select` are shown as buttons when they have up to four options.
 - Dialogs with a text field are at the top on phones, so the keyboard does not cover them.
 - The outdoor temperature comes from the weather service when no sensor is chosen, also on the heat pump.
 - **More > Admin > Sources** shows where the weather, outdoor temperature, electricity price, usage, main heating and mail come from, and lets you choose others.

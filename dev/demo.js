@@ -233,6 +233,7 @@ loose("sensor.electricity_price", prices(0)[new Date().getHours()].value, {
   raw_tomorrow: prices(1),
   unit_of_measurement: "kr/kWh",
 });
+device("hall", "Pet door", "Pet door", [["select.pet_door", "Open", { options: ["Open", "In only", "Out only", "Closed"], icon: "mdi:paw" }]]);
 loose("binary_sensor.pickup_paper", "off", { friendly_name: "Paper pickup", device_class: "opening" });
 loose("sensor.house_power", 4120, { friendly_name: "House power", device_class: "power", unit_of_measurement: "W" });
 loose("scene.good_morning", "unknown", { friendly_name: "Good morning" });
@@ -386,7 +387,7 @@ card.hass = {
   locale: { time_format: query.get("clock") ?? "24" },
   config: { country: query.get("country") ?? "NO", currency: query.get("currency") ?? "NOK" },
   themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
-  formatEntityState: (s) => s.state,
+  formatEntityState: (s, state) => state ?? s.state,
   callWS: async (m) =>
     /^frontend\/set_/.test(m.type)
       ? ((t) => {

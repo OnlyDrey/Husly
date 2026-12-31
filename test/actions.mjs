@@ -137,6 +137,25 @@ for (const width of [393, 1440]) {
   await button("Show Paper pickup").click();
   check("a door without a device can be shown", (await stored()).shown, { "binary_sensor.pickup_paper": true });
   check("and becomes a door", await page.evaluate(() => document.querySelector("husly-dashboard").doors().includes("binary_sensor.pickup_paper")), true);
+  // Something with more states than locked and unlocked can be placed among the locks
+  await go("security/status");
+  await menu("Edit page");
+  await button("Add device").first().click();
+  await button("Add Pet door").click();
+  await page.locator(".pick").getByRole("button", { name: "Close", exact: true }).click();
+  const guard = () =>
+    page.evaluate(() => {
+      const c = document.querySelector("husly-dashboard");
+      return [c._active("locks").includes("select.pet_door"), c._c.rooms.find((r) => r.name === "Hall").auto.security.includes("select.pet_door")];
+    });
+  check("a select among the locks is also in its room, and does not count at first", await guard(), [false, true]);
+  await page.locator(".sorter .grow, .sorter button", { hasText: "Pet door" }).first().click();
+  await page.locator(".tick").getByRole("button", { name: "Open" }).click();
+  await page.locator(".appv").getByRole("button", { name: "Save" }).click();
+  check("the states that count are chosen", [(await stored()).counts, (await guard())[0]], [{ "select.pet_door": ["Open"] }, true]);
+  await button("Done").click();
+  await page.getByRole("group", { name: "Pet door" }).getByRole("button", { name: "Closed" }).click();
+  check("and the options are buttons", (await calls()).at(-1), ["select.select_option", { option: "Closed" }, "select.pet_door"]);
   await go("lights");
   await menu("Edit page");
   await fold("Turn off indoors").click();

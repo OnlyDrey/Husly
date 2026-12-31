@@ -3443,6 +3443,27 @@ export const styles = css`
   .sub > .row {
     padding-left: 12px;
   }
+  .chc {
+    border-top: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  .chc:first-child {
+    border-top: 0;
+  }
+  .chc > .row,
+  .chc + .row {
+    border-top: 0;
+  }
+  .chc + .row {
+    border-top: 1px solid var(--line);
+  }
+  .chc > .opts.one {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .chc.isopen > .row .ri {
+    background: var(--badbg);
+    color: var(--bad);
+  }
   .fold .hint {
     margin: 12px 0 4px;
   }

@@ -1,5 +1,7 @@
 # Development
 
+The principles, how the code works, and what to check before a change is pushed are in [AGENTS.md](../AGENTS.md), for people and coding agents alike.
+
 ```sh
 npm install
 npm run demo     # http://localhost:8098/demo.html
@@ -12,7 +14,7 @@ The demo is an invented house without a Home Assistant server. Options go in the
 
 `demo.html?theme=dark&lang=nb&country=US&currency=USD&clock=12&guest=1&bare=1#climate/heating`
 
-`bare` removes all configuration, which shows what a new user gets. `guest` shows what a user who is not an administrator sees. Set `CHROME=/path/to/chrome` to test with a browser you already have.
+`system={"hidden":{"light.hall_ceiling":true}}` sets the shared preferences, URL-encoded. `bare` removes all configuration, which shows what a new user gets. `guest` shows what a user who is not an administrator sees. Set `CHROME=/path/to/chrome` to test with a browser you already have.
 
 | File | Content |
 | --- | --- |

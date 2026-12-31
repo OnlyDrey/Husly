@@ -27,6 +27,8 @@ Husly decides what to show in this order. The first one that says something wins
 
 Entities that are hidden in Home Assistant, diagnostics and settings are left out.
 
+Anything can be placed among the locks: edit **Security** and press **Add device** under Locks. A helper or a device with several modes, such as a pet door with open, in only, out only and closed, gets a button for each mode. It is also shown in its room. Press its name in Edit to choose which states count as unlocked in the alert on Home. None do until you choose.
+
 Husly suggests, and you decide. Nothing else is left out without being visible in Edit:
 
 | Suggestion | Where to change it |

@@ -236,6 +236,9 @@ export default {
     "Skjult med øyet i Rediger. Trykk Vis for å velge hvor en enhet skal vises igjen. Ingenting er skjult i Home Assistant.",
   Change: "Endre",
   "Choose pages": "Velg sider",
+  "Add to Locks": "Legg til i Låser",
+  "Anything that locks or closes something. Search to find all devices.": "Alt som låser eller stenger noe. Søk for å finne alle enheter.",
+  "Counts as unlocked": "Teller som ulåst",
   "Turn off {0} lights? Lights left out under Edit on Lights, such as outdoor lights, stay on.":
     "Slå av {0} lys? Lys som er holdt utenfor under Rediger på Lys, som utelys, blir stående på.",
   "Garage doors and gates": "Garasjeporter og porter",

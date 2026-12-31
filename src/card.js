@@ -217,7 +217,10 @@ class HuslyDashboard extends LitElement {
     if (JSON.stringify(merged) === JSON.stringify(this._pref ?? {})) return;
     const before = this._pref ?? {};
     this._pref = merged;
-    if (["overrides", "hidden", "hiddenRooms", "roomIcons", "power", "shown", "sources"].some((k) => JSON.stringify(before[k]) !== JSON.stringify(merged[k])))
+    if (
+      ["overrides", "hidden", "hiddenRooms", "roomIcons", "power", "shown", "sources"].some((k) => JSON.stringify(before[k]) !== JSON.stringify(merged[k])) ||
+      JSON.stringify(before.lister?.["security-own"]) !== JSON.stringify(merged.lister?.["security-own"])
+    )
       this._rebuild();
     else this._c = this._full = { ...this._full, rooms: this._order(arr(this._full?.rooms)) };
     this.requestUpdate();
@@ -269,6 +272,7 @@ class HuslyDashboard extends LitElement {
                     : ["media_player", "vacuum"].includes(d)
                       ? ["home"]
                       : [];
+    if (this._isGuard(e)) l.push(...["home", "security"].filter((p) => !l.includes(p)));
     if (!l.includes("energy") && this._measured().some((x) => [x.id, x.power].includes(e))) l.push("energy");
     return this.areaName(e) && !["scene", "alarm_control_panel"].includes(d) && c !== "battery" ? [...l, "room"] : l;
   }
@@ -498,7 +502,11 @@ class HuslyDashboard extends LitElement {
             </select></label
           >
           ${
-            arr(this._c.locks).includes(o.e) || arr(this._c.garage_door).includes(o.e) || this.doors().includes(o.e) || o.e.startsWith("vacuum.")
+            arr(this._c.locks).includes(o.e) ||
+            this._isGuard(o.e) ||
+            arr(this._c.garage_door).includes(o.e) ||
+            this.doors().includes(o.e) ||
+            o.e.startsWith("vacuum.")
               ? html`<div class="fe sw">
                   <span>${msg("Alert on Home")}</span
                   ><button
@@ -510,6 +518,25 @@ class HuslyDashboard extends LitElement {
                   >
                     ${KNOB}
                   </button>
+                </div>`
+              : nothing
+          }
+          ${
+            this._isGuard(o.e) && this._statesOf(o.e).length
+              ? html`<div class="fe">
+                  <span>${msg("Counts as unlocked")}</span>
+                  <div class="opts tick" role="group" aria-label="${msg("Counts as unlocked")}">
+                    ${this._statesOf(o.e).map(([k, t]) => {
+                      const now = arr(this._pref?.counts?.[o.e]),
+                        on = now.includes(k);
+                      return html`<button
+                        aria-pressed=${on}
+                        @click=${() => this._setPref({ counts: { ...this._pref?.counts, [o.e]: on ? now.filter((x) => x !== k) : [...now, k] } })}
+                      >
+                        ${on ? this.ic("mdi:check") : nothing}${t}
+                      </button>`;
+                    })}
+                  </div>
                 </div>`
               : nothing
           }
@@ -1042,6 +1069,8 @@ class HuslyDashboard extends LitElement {
         put("appliances", c.switch, c.name, { c, icon: c.icon });
         if (A.appliances.at(-1) === c.switch) A.appliances.unshift(A.appliances.pop());
       });
+    for (const e of arr(this._pref?.lister?.["security-own"]))
+      if (h.states[e] && areaIds.has(area(e)) && !hit(e, b.hide) && !A.security.includes(e)) put("security", e);
     const rank = (e) => (e.startsWith("lock.") ? (arr(b.locks).includes(e) ? 0 : 3) : e.startsWith("cover.") ? 1 : DOORS.includes(cls(e)) ? 2 : 4);
     A.security.sort((x, y) => rank(x) - rank(y));
     A.count = ["security", "appliances", "sensors", "media", "cameras"].reduce((q, k) => q + A[k].length, 0);
@@ -1710,7 +1739,71 @@ class HuslyDashboard extends LitElement {
     if (d === "media_player") return this.player({}, e);
     if (d === "vacuum") return this.robotRow(e, this._page());
     if (d === "input_datetime" && s.attributes.has_date) return this.taskRow(e);
+    if (d === "select" || d === "input_select") return this.choice(e);
     return this.item(e);
+  }
+  // A select as buttons when there are few options, and otherwise as a menu
+  choice(e) {
+    const s = this.ok(e),
+      l = arr(s?.attributes.options);
+    if (!s || l.length < 2 || l.length > 4) return this.item(e);
+    const text = (o) => this._hass.formatEntityState?.(s, o) ?? o,
+      room = this.areaName(e),
+      long = Math.max(...l.map((o) => text(o).length)) * l.length > 34;
+    return html`<div class="chc ${this._isOpen(e) ? "isopen" : ""}">
+      <div class="row">
+        <button class="ri" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
+          ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? "mdi:form-select")}</button
+        ><button class="grow" @click=${() => this.info(e)}><b>${this.name(e)}</b>${room ? html`<span>${room}</span>` : nothing}</button>
+      </div>
+      <div class="opts ${long ? "" : "one"}" style="--n:${l.length}" role="group" aria-label=${this.name(e)}>
+        ${l.map((o) => html`<button aria-pressed=${o === s.state} @click=${() => o !== s.state && this.call(e.split(".")[0], "select_option", { option: o }, e)}>${text(o)}</button>`)}
+      </div>
+    </div>`;
+  }
+  // Devices added among the locks in Edit. They can be anything, so the person decides which states count as unlocked.
+  _guards() {
+    const c = this._c;
+    return arr(this._pref?.lister?.["security-own"]).filter((e) => this._hass.states[e] && !arr(c.locks).includes(e) && !hit(e, c.hide));
+  }
+  _isGuard(e) {
+    return arr(this._pref?.lister?.["security-own"]).includes(e);
+  }
+  _isOpen(e) {
+    const s = this.ok(e);
+    return !!s && (e.startsWith("lock.") ? s.state !== "locked" : arr(this._pref?.counts?.[e]).includes(s.state));
+  }
+  _statesOf(e) {
+    const s = this.st(e);
+    if (e.startsWith("lock.")) return [];
+    if (Array.isArray(s?.attributes.options)) return s.attributes.options.map((o) => [o, this._hass.formatEntityState?.(s, o) ?? o]);
+    if (e.startsWith("cover."))
+      return [
+        ["open", msg("Open")],
+        ["closed", msg("Closed")],
+      ];
+    return [
+      ["on", msg("On")],
+      ["off", msg("Off")],
+    ];
+  }
+  _addGuard() {
+    const have = () => new Set([...arr(this._c.locks), ...arr(this._pref?.lister?.["security-own"])]);
+    this._pick = {
+      title: msg("Add to Locks"),
+      hint: msg("Anything that locks or closes something. Search to find all devices."),
+      ids: (q) =>
+        Object.keys(this._hass.states).filter(
+          (e) => !have().has(e) && (q || /^(lock|select|input_select)\./.test(e)) && !this._hass.entities?.[e]?.entity_category,
+        ),
+      run: (e) => {
+        const H = this._pref?.hidden ?? {};
+        this._setPref({
+          lister: { ...this._pref?.lister, "security-own": [...arr(this._pref?.lister?.["security-own"]), e] },
+          ...(H[e] ? { hidden: { ...H, [e]: false } } : {}),
+        });
+      },
+    };
   }
   // Wraps the content of a page with the sections added by the user
   withOwn(page, content) {
@@ -3657,10 +3750,10 @@ class HuslyDashboard extends LitElement {
     const svc = field ? null : d === "counter" ? "counter" : d === "input_number" ? "input_number" : null;
     return html`<div class="row">
       <button class="ri" aria-label="${msg("{0} in Home Assistant", this.name(e))}" @click=${() => this.info(e)}>
-        ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? { counter: "mdi:counter", input_number: "mdi:numeric", input_select: "mdi:form-select", fan: "mdi:fan", media_player: "mdi:speaker", vacuum: "mdi:robot-vacuum", scene: "mdi:palette", script: "mdi:script-text-outline", automation: "mdi:robot", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline" }[d] ?? "mdi:information-outline")}</button
+        ${this.ic(this._ownIcon(e) ?? s.attributes.icon ?? { counter: "mdi:counter", input_number: "mdi:numeric", input_select: "mdi:form-select", select: "mdi:form-select", fan: "mdi:fan", media_player: "mdi:speaker", vacuum: "mdi:robot-vacuum", scene: "mdi:palette", script: "mdi:script-text-outline", automation: "mdi:robot", switch: "mdi:toggle-switch-outline", input_boolean: "mdi:toggle-switch-outline" }[d] ?? "mdi:information-outline")}</button
       ><button class="grow" @click=${() => this.info(e)}>
         <b>${this.name(e)}</b
-        >${svc || field || d === "input_select" ? nothing : html`<span>${d === "binary_sensor" ? this._text(e) : ({ on: msg("On"), off: msg("Off") }[s.state] ?? st)}${un === "%" ? percent() : un ? " " + un : ""}</span>`}
+        >${svc || field || d === "input_select" || d === "select" ? nothing : html`<span>${d === "binary_sensor" ? this._text(e) : ({ on: msg("On"), off: msg("Off") }[s.state] ?? st)}${un === "%" ? percent() : un ? " " + un : ""}</span>`}
       </button>
       ${
         field
@@ -3682,7 +3775,7 @@ class HuslyDashboard extends LitElement {
                 ><b>${st}${un ? html`<small>${un === "%" ? percent() : ` ${un}`}</small>` : nothing}</b
                 ><button aria-label="${msg("More")}" @click=${() => this.call(svc, "increment", {}, e)}>${this.ic("mdi:plus")}</button>
               </div>`
-            : d === "input_select"
+            : d === "input_select" || d === "select"
               ? html`<select aria-label=${this.name(e)} @change=${(x) => this.call(d, "select_option", { option: x.target.value }, e)}>
                   ${s.attributes.options.map((o) => html`<option ?selected=${o === s.state}>${o}</option>`)}
                 </select>`
@@ -3729,6 +3822,7 @@ class HuslyDashboard extends LitElement {
     return c === "temperature" ? `${num(v)}°` : `${num(v, 0)}${u === "%" ? percent() : u ? " " + ({ lx: "lux", mL: "ml" }[u] ?? u) : ""}`;
   }
   safetyRow(r, e) {
+    if (!/^(lock|cover|binary_sensor)\./.test(e)) return this.anyRow(e);
     const s = this.ok(e),
       a = s?.attributes,
       n = this._roomName(r, e),
@@ -4378,6 +4472,7 @@ class HuslyDashboard extends LitElement {
     );
   }
   safetyTile(r, e) {
+    if (!/^(lock|cover|binary_sensor)\./.test(e)) return html`<div class="card list">${this.anyRow(e)}</div>`;
     const s = this.ok(e),
       n = this._roomName(r, e),
       d = e.split(".")[0],
@@ -5522,7 +5617,7 @@ class HuslyDashboard extends LitElement {
       "security-groups",
       [
         ["alarm", msg("Alarm"), "mdi:shield-home-outline", arr(c.alarm)],
-        ["locks", msg("Locks"), "mdi:lock-outline", arr(c.locks)],
+        ["locks", msg("Locks"), "mdi:lock-outline", [...arr(c.locks), ...this._guards()]],
         ["garage", arr(c.garage_door).length > 1 ? msg("Garage doors and gates") : msg("Garage door"), "mdi:garage-variant", arr(c.garage_door)],
       ]
         .map(([k, n, i, l]) => [
@@ -5534,7 +5629,7 @@ class HuslyDashboard extends LitElement {
             l.filter((e) => this.ok(e)),
           ),
         ])
-        .filter((g) => g[3].length),
+        .filter((g) => g[3].length || (g[0] === "locks" && this._edit)),
       (g) => g[0],
     );
   }
@@ -5545,7 +5640,7 @@ class HuslyDashboard extends LitElement {
     </div>`;
   }
   // Groups with a heading each: the arrows move the group, and the list sorts what is in it
-  groupEdit(key, G, list = (k) => k) {
+  groupEdit(key, G, list = (k) => k, extra, after = () => nothing) {
     return G.map(
       ([k, n, i, l], x) =>
         html`${this.head(
@@ -5563,15 +5658,35 @@ class HuslyDashboard extends LitElement {
               )
             : undefined,
           i,
-        )}${this.sortEnt(list(k), l)}`,
+        )}${this.sortEnt(list(k), l, undefined, extra)}${after(k)}`,
     );
   }
   securityEdit() {
-    return this.groupEdit("security-groups", this._securityGroups(), () => "security");
+    return this.groupEdit(
+      "security-groups",
+      this._securityGroups(),
+      () => "security",
+      (e) =>
+        this._isGuard(e)
+          ? html`<button
+              class="rnd"
+              aria-label="${msg("Remove {0}", this.name(e))}"
+              @click=${() =>
+                this._saveList(
+                  "security-own",
+                  arr(this._pref?.lister?.["security-own"]).filter((x) => x !== e),
+                )}
+            >
+              ${this.ic("mdi:close")}
+            </button>`
+          : nothing,
+      (k) =>
+        k === "locks" ? html`<button class="pill add wide" @click=${() => this._addGuard()}>${this.ic("mdi:plus")}${msg("Add device")}</button>` : nothing,
+    );
   }
   locksSection() {
     const al = arr(this._c.alarm).some((e) => this.ok(e)),
-      l = [...arr(this._c.locks), ...arr(this._c.garage_door)].filter((e) => this.ok(e));
+      l = [...arr(this._c.locks), ...this._guards(), ...arr(this._c.garage_door)].filter((e) => this.ok(e));
     return al || l.length
       ? html`${this.head(al ? (l.length ? msg("Alarm and locks") : msg("Alarm")) : msg("Locks and garage"), undefined, al ? "mdi:shield-home-outline" : "mdi:lock-outline")}
           <div class="stack">
@@ -5843,7 +5958,7 @@ class HuslyDashboard extends LitElement {
     const c = this._c,
       sorted = (l) => [...l].sort((a, b) => `${this.areaName(a) ?? ""} ${this.short(a)}`.localeCompare(`${this.areaName(b) ?? ""} ${this.short(b)}`, locale()));
     return [
-      ["locks", msg("Unlocked locks"), sorted(arr(c.locks))],
+      ["locks", msg("Unlocked locks"), sorted([...arr(c.locks), ...this._guards()])],
       ["doors", msg("Open doors and windows"), sorted([...new Set([...this.doors(), ...arr(c.garage_door)])])],
       ["lights", msg("Lights that are on"), sorted(this.lights())],
       ["blinds", msg("Open blinds and screens"), sorted(this.covers())],
@@ -5890,7 +6005,7 @@ class HuslyDashboard extends LitElement {
       l = this._active(k),
       shut = () => ((this._alertView = null), (this._alertPick = false)),
       // One press for all of them. Awnings and screens are left alone, as with "Open all"
-      some = k === "blinds" ? l.filter((e) => !this._outdoor(e)) : l,
+      some = k === "blinds" ? l.filter((e) => !this._outdoor(e)) : k === "locks" ? l.filter((e) => e.startsWith("lock.")) : l,
       all = {
         locks: ["mdi:lock", msg("Lock all"), "lock", "lock"],
         lights: ["mdi:lightbulb-off-outline", msg("Turn off all"), "light", "turn_off"],
@@ -5990,7 +6105,7 @@ class HuslyDashboard extends LitElement {
       off = (x) => this._alertOff(x);
     if (off(k)) return [];
     const l = {
-      locks: () => arr(c.locks).filter((e) => this.ok(e) && this.st(e).state !== "locked"),
+      locks: () => [...arr(c.locks), ...this._guards()].filter((e) => this._isOpen(e)),
       doors: () => [
         ...this.openings().filter((e) => !arr(c.garage_door).includes(e)),
         ...arr(c.garage_door).filter((e) => this.ok(e) && !["closed", "off"].includes(this.st(e).state)),
@@ -6589,6 +6704,7 @@ class HuslyDashboard extends LitElement {
     );
   }
   securityTile(e) {
+    if (!/^(lock|cover|alarm_control_panel)\./.test(e)) return html`<section class="card list">${this.anyRow(e)}</section>`;
     const s = this.ok(e);
     if (!s) return nothing;
     const a = s.attributes,
@@ -6668,7 +6784,7 @@ class HuslyDashboard extends LitElement {
       op = this.openings(),
       doors = this.doors(),
       dg = this.dangers();
-    const units = [...arr(c.alarm), ...arr(c.locks), ...arr(c.garage_door)].filter((e) => this.ok(e)),
+    const units = [...arr(c.alarm), ...arr(c.locks), ...this._guards(), ...arr(c.garage_door)].filter((e) => this.ok(e)),
       cams = this.byDomain("camera", undefined, c.cameras),
       dOrd = this._ord("doors", doors);
     const doorList = () =>
@@ -6722,7 +6838,7 @@ class HuslyDashboard extends LitElement {
                   ${doors.length ? html`<div>${this.head(msg("Doors"), undefined, "mdi:door")}${doorList()}</div>` : nothing}${dg.length ? html`<div>${this.head(msg("Detectors"), undefined, "mdi:smoke-detector-outline")}${detectorList()}</div>` : nothing}${cams.length ? html`<div>${this.cameras()}</div>` : nothing}
                 </div>`;
         },
-        (units.length > 0 || L) &&
+        (units.length > 0 || L || this._canEdit) &&
           (() =>
             !L
               ? this.securityEdit()
@@ -7133,7 +7249,7 @@ class HuslyDashboard extends LitElement {
             ${ka.map((e) => html`<button class="cam" @click=${() => this.info(e)}><img src=${this.st(e).attributes.entity_picture ?? ""} alt="" loading="lazy" /><span>${this.name(e)}</span></button>`)}
           </div>`,
       ],
-      devices: en.length && [msg("Devices"), en, () => list(en, (e) => this.item(e))],
+      devices: en.length && [msg("Devices"), en, () => list(en, (e) => (/^(input_)?select\./.test(e) ? this.choice(e) : this.item(e)))],
       trend: (t != null || h != null) && [
         msg("Trend"),
         [],
