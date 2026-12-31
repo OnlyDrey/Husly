@@ -33,6 +33,8 @@ The English text in the code is also the key. To add a language, copy `src/i18n/
 
 ## Release
 
+Versions follow [semantic versioning](https://semver.org): `1.0.1` for fixes, `1.1.0` for new features and `2.0.0` when people have to change their configuration.
+
 1. Update the version in `package.json` and write the change in `CHANGELOG.md`.
 2. `npm run build`, and commit `dist/husly.js`.
-3. Create a GitHub release with the tag `v1.0.0`. HACS then offers it to users.
+3. Create a GitHub release with the version as the tag, such as `v1.0.0`. HACS then offers it to users.
