@@ -60,6 +60,7 @@ const isMap = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const KIOSK = `
   div:not(.edit-mode) > .header { display: none !important; }
   div:not(.edit-mode) > #view { padding-top: calc(var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px)) !important; }
+  div:not(.edit-mode) > #view { --husly-top: max(9px, 18px - var(--safe-area-inset-top, 0px)); }
 `;
 
 class HuslyDashboard extends LitElement {

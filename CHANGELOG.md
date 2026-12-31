@@ -10,7 +10,7 @@
 - Blinds and outdoor shades are groups that can be moved, and show which room they are in.
 - Contact sensors in locks are included among the doors, and doors and locks show which room they are in.
 - Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu is divided into Home Assistant, Administrator and Husly.
-- Titles start at the same height on every page.
+- Titles start at the same height on every page, centred on your picture, and there is less empty space above them on phones.
 - Admin is divided into Tools, with what you have added, and Overview.
 - Unavailable and hidden devices under Admin are closed until you press them.
 - Usage lists everything that measures power and can be controlled, also heaters, heating cables and lights, and shows the whole house and the rest. Other devices and sensors can be added.

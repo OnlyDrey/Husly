@@ -86,7 +86,7 @@ export const styles = css`
     margin: 0 auto;
   }
   main {
-    padding: 18px 14px calc(92px + env(safe-area-inset-bottom));
+    padding: var(--husly-top, 18px) 14px calc(92px + env(safe-area-inset-bottom));
   }
   header {
     display: flex;
@@ -582,9 +582,6 @@ export const styles = css`
   }
   .cols .bars [aria-pressed="true"] u {
     background: var(--ink);
-  }
-  .contract .row .grow > span {
-    white-space: normal;
   }
   .contract .list + .newtariff {
     margin-top: 12px;
@@ -4158,11 +4155,10 @@ export const styles = css`
     margin-top: 5px;
   }
   .contract {
-    padding: 12px;
+    padding: 4px 12px;
   }
   .contract .list {
     padding: 0;
-    margin-top: 4px;
   }
   .contract .hint {
     border: 0;
@@ -4178,9 +4174,8 @@ export const styles = css`
     display: block;
     color: var(--mut);
     font-size: 13px;
-  }
-  .contract .row:last-child {
-    padding-bottom: 0;
+    margin-top: 2px;
+    white-space: normal;
   }
   .inn {
     display: flex;
@@ -4261,7 +4256,7 @@ export const styles = css`
     text-decoration: underline;
   }
   .newtariff .both {
-    margin: 14px 0 0;
+    margin: 14px 0 8px;
   }
   .both .pill.pri {
     background: var(--acc);
@@ -4434,6 +4429,10 @@ export const styles = css`
   main > header {
     min-height: 48px;
     align-items: flex-start;
+  }
+  /* The picture and the pencil are centred on the title */
+  main > header > .crn {
+    margin-top: -7px;
   }
   .crn {
     display: flex;

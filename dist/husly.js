@@ -249,7 +249,7 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
     margin: 0 auto;
   }
   main {
-    padding: 18px 14px calc(92px + env(safe-area-inset-bottom));
+    padding: var(--husly-top, 18px) 14px calc(92px + env(safe-area-inset-bottom));
   }
   header {
     display: flex;
@@ -745,9 +745,6 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
   }
   .cols .bars [aria-pressed="true"] u {
     background: var(--ink);
-  }
-  .contract .row .grow > span {
-    white-space: normal;
   }
   .contract .list + .newtariff {
     margin-top: 12px;
@@ -4321,11 +4318,10 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
     margin-top: 5px;
   }
   .contract {
-    padding: 12px;
+    padding: 4px 12px;
   }
   .contract .list {
     padding: 0;
-    margin-top: 4px;
   }
   .contract .hint {
     border: 0;
@@ -4341,9 +4337,8 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
     display: block;
     color: var(--mut);
     font-size: 13px;
-  }
-  .contract .row:last-child {
-    padding-bottom: 0;
+    margin-top: 2px;
+    white-space: normal;
   }
   .inn {
     display: flex;
@@ -4424,7 +4419,7 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
     text-decoration: underline;
   }
   .newtariff .both {
-    margin: 14px 0 0;
+    margin: 14px 0 8px;
   }
   .both .pill.pri {
     background: var(--acc);
@@ -4597,6 +4592,10 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
   main > header {
     min-height: 48px;
     align-items: flex-start;
+  }
+  /* The picture and the pencil are centred on the title */
+  main > header > .crn {
+    margin-top: -7px;
   }
   .crn {
     display: flex;
@@ -5313,6 +5312,7 @@ ss="sofa bed bed-king teddy-bear desk stove fridge shower toilet washing-machine
 split(" ").map(v=>"mdi:"+v)});var Ds=us(()=>{me();Pi();Ii();Ui();Vi();Ke();as();if(!document.getElementById("husly-font-inter")){let v=document.createElement("style");v.id="husly-font-inter",v.textContent=`@font-face{font-family:"Husly Inter";src:url(${Fi}) format("woff2");font-weight:100 900;font-display:swap}`,document.head.append(v)}ii();var Es=["Sections","Alerts","Own sections","Groups","Name"],xe=v=>!!v&&typeof v=="object"&&!Array.isArray(v),zs=`
   div:not(.edit-mode) > .header { display: none !important; }
   div:not(.edit-mode) > #view { padding-top: calc(var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px)) !important; }
+  div:not(.edit-mode) > #view { --husly-top: max(9px, 18px - var(--safe-area-inset-top, 0px)); }
 `,si=class extends wt{static properties={_wattHistory:{state:!0},_coverDrag:{state:!0},_heatHistory:{state:!0},_mailOpen:{state:!0},_vsel:{state:!0},_vrep:{state:!0},_vm:{state:!0},_mapInfo:{state:!0},_tab:{state:!0},_room:{state:!0},_filter:{state:!0},_all:{state:!0},_hist:{state:!0},_ask:{state:!0},_dragLight:{state:!0},_temp:{state:!0},_sub:{state:!0},_sel:{state:!0},_contractDraft:{state:!0},_month:{state:!0},_daySel:{state:!0},_edit:{state:!0},_dnd:{state:!0},_undo:{state:!0},_placesFor:{state:!0},
 _menu:{state:!0},_alertView:{state:!0},_alertPick:{state:!0},_alertOpen:{state:!0},_look:{state:!0},_hiddenOpen:{state:!0},_nt:{state:!0},_wasteOpen:{state:!0},_pick:{state:!0},_rel:{state:!0},_msg:{state:!0},_range:{state:!0},_week:{state:!0},_histErr:{state:!0},_size:{reflect:!0,attribute:"size"},_dark:{type:Boolean,reflect:!0,attribute:"dark"}};constructor(){super(),this._tab="home",this._room=null,this._filter="on",this._all=!1,this._hist={},this._ask=null,this._dragLight=null,this._temp={},
 this._sub=null,this._sel=null,this._range="d",this._rel={},this._week={},this._histErr=!1,this._size="s",this._seen=new Set,this._timers={},this._onHash=()=>this._readHash()}static getStubConfig(){return{}}setConfig(t){if(t.rooms!=null&&!Array.isArray(t.rooms))throw new Error('husly: "rooms" must be a list');this._base={auto_rooms:!0,battery_threshold:20,night_from:21,...t,rooms:w(t.rooms)},this._rebuild(),this._applyKiosk(),this.requestUpdate()}_season(t){return t.filter(e=>!e.months||e.months.
