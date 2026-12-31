@@ -87,6 +87,7 @@ Everything done in Edit is stored in Home Assistant with `frontend/set_system_da
 | `alertsOff` | Alert types and devices that are left out on Home |
 | `counts` | `{entity: [states]}` that count as unlocked |
 | `indoor`, `outdoor` | `{entity: bool}` for "Turn off indoors" and outdoor shades |
+| `belongs` | `{plug: {to: entity, control: bool}}` for a plug that measures another device. Read it with `_link(e)` and `_isLinked(e)` |
 | `sources` | `{key: entity}` for weather, temperature, price, usage, main heating and mail |
 
 People have these stored. Never change the meaning of a key without reading the old form too.
@@ -100,7 +101,7 @@ People have these stored. Never change the meaning of a key without reading the 
 | Name, name without the room, room | `name(e)`, `short(e)`, `areaName(e)` |
 | State if available, number, watts | `ok(e)`, `val(e)`, `_w(e)` |
 | A list that can be sorted and hidden | `sortEnt(key, list)`, and `_ord(key, list)` to read the order |
-| Several groups that can be moved | `groupEdit` |
+| Several groups that can be moved | `groupEdit`, with own sections included through `_withOwnGroups`. Add the page to `_isGrouped` |
 | A closed section, a switch for each device | `fold`, `choices` |
 | Choose an entity | `this._pick = { title, ids, run, single, hint }` |
 | Ask first, tell what happened | `ask(text, label, run)`, `_toast(text, error, undo)` |
@@ -125,7 +126,9 @@ People have these stored. Never change the meaning of a key without reading the 
 - Devices can be unavailable when Home Assistant starts, so do not decide once and for all from a state.
 - Several devices often have the same name in different rooms. Always show the room.
 - One device can have several entities of the same kind, such as camera streams, outlets or locks. Do not pick the first one silently.
-- Power is measured in both W and kW.
+- Power is measured in both W and kW. Use `_w(e)`.
+- One appliance can be two devices, itself and the plug it is connected to. Let the person link them instead of matching names.
+- `ha-icon` has another baseline in Home Assistant than in the demo. Align an icon in a line of text with `vertical-align: middle`.
 - `position: fixed` and the keyboard: see `_onView`, which measures the part of the screen that is free.
 - Kiosk mode must be undone when the card is removed, or other dashboards lose their header.
 

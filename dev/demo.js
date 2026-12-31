@@ -185,6 +185,8 @@ appliance("kitchen", "Oven", "inactive", [
   ["switch.oven_preheat", "on", { friendly_name: "Oven Fast preheat" }, { translation_key: "switch_oven_fast_pre_heat" }],
 ]);
 plug("laundry", "Washing machine", true, 1840);
+// Only there to measure the dishwasher
+plug("kitchen", "Dishwasher plug", true, 62);
 plug("laundry", "Tumble dryer", true, 1);
 plug("garage", "Battery charger", true, 38);
 plug("office", "Computer", true, 126);

@@ -156,6 +156,41 @@ for (const width of [393, 1440]) {
   await button("Done").click();
   await page.getByRole("group", { name: "Pet door" }).getByRole("button", { name: "Closed" }).click();
   check("and the options are buttons", (await calls()).at(-1), ["select.select_option", { option: "Closed" }, "select.pet_door"]);
+  // A plug that only measures another device is shown as part of it
+  await go("room-Kitchen");
+  await menu("Edit page");
+  await page.locator(".sorter button", { hasText: "Dishwasher plug" }).first().click();
+  await page.getByLabel("Measures the power of").selectOption({ label: "Dishwasher, Kitchen" });
+  await page.locator(".appv").getByRole("button", { name: "Save" }).click();
+  await button("Done").click();
+  check("the plug is linked", Object.values((await stored()).belongs), [{ to: "sensor.dishwasher_status", control: false }]);
+  check("and is no longer a device of its own", /Dishwasher plug/.test(await text()), false);
+  if (width < 700) check("the power is shown on the dishwasher", /62 W/.test(await text()), true);
+  check(
+    "it has the name of the dishwasher under Usage, without a switch",
+    await page.evaluate(() =>
+      document
+        .querySelector("husly-dashboard")
+        ._energyDevices()
+        .filter((x) => /^Dishwasher/.test(x.name))
+        .map((x) => [x.name, x.switch ?? null]),
+    ),
+    [["Dishwasher", null]],
+  );
+  await menu("Edit page");
+  await page.locator(".sorter button", { hasText: "Dishwasher" }).first().click();
+  await page.getByLabel("Power is measured by").selectOption({ label: "Nothing" });
+  await page.locator(".appv").getByRole("button", { name: "Save" }).click();
+  await button("Done").click();
+  check("and can be separated again", /Dishwasher plug/.test(await text()), true);
+
+  // Own sections are moved with the same arrows as the other groups
+  await restart(`system=${encodeURIComponent('{"sections":{"security/status|a":{"name":"Pets","items":["lock.shed"]}}}')}`, "security/status");
+  await menu("Edit page");
+  await button("Move Pets up").click();
+  await button("Move Pets up").click();
+  check("an own section is sorted among the groups", (await stored()).lister["security-groups"], ["alarm", "security/status|a", "locks", "garage"]);
+  await restart("", "home");
   await go("lights");
   await menu("Edit page");
   await fold("Turn off indoors").click();
@@ -189,6 +224,7 @@ for (const width of [393, 1440]) {
   check("everything that measures power and can be controlled is listed", (await usage()).sort(), [
     "Battery charger",
     "Computer",
+    "Dishwasher plug",
     "Fairy lights",
     "Floor heating",
     "Panel heater",
@@ -196,7 +232,7 @@ for (const width of [393, 1440]) {
     "Tumble dryer",
     "Washing machine",
   ]);
-  check("the whole house and the rest are shown", /4,120 W.*3,099 W.*1,021 W/s.test(await page.locator(".facts.three").innerText()), true);
+  check("the whole house and the rest are shown", /4,120 W.*3,161 W.*959 W/s.test(await page.locator(".facts.three").innerText()), true);
   await button("Add device").click();
   await button(/^Add Car charger/).click();
   await page.locator(".pick").getByRole("button", { name: "Close", exact: true }).click();

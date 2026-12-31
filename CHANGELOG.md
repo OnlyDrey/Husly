@@ -17,6 +17,8 @@
 - What Husly leaves out is listed under **Not shown** in Edit, in every room and on Security, and can be shown.
 - Every alarm panel, garage door, gate, lock and camera is shown, also without an area, and two devices of the same model are no longer merged.
 - Choose which lights belong to "Turn off indoors", and which shades are outdoors.
+- Own sections are moved with the same arrows as the other groups, also in rooms, on Security and among the shades.
+- A plug that only measures an appliance can be shown as part of it, with one name under Usage. It then has no switch unless you want one.
 - Anything can be placed among the locks, such as a pet door with several modes, and you choose which states count as unlocked.
 - `select` and `input_select` are shown as buttons when they have up to four options.
 - Dialogs with a text field are at the top on phones, so the keyboard does not cover them.

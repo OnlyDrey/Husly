@@ -2212,11 +2212,12 @@ export const styles = css`
       width: 128px;
     }
   }
+  /* "middle" does not depend on the baseline inside ha-icon, which differs between Home Assistant and the demo */
   .pil {
     display: inline-block;
     height: 17px;
     margin-left: 3px;
-    vertical-align: -4px;
+    vertical-align: middle;
     transition: transform 0.2s;
   }
   .pil ha-icon {
@@ -4432,7 +4433,7 @@ export const styles = css`
     width: 18px;
     height: 18px;
     margin-left: 4px;
-    vertical-align: -4px;
+    vertical-align: middle;
     color: var(--mut);
   }
   .avis .avl {
@@ -4480,18 +4481,18 @@ export const styles = css`
   .deep .grow b {
     font-weight: 500;
   }
-  .ownedit {
-    margin-top: 22px;
-  }
-  :host([size="l"]) .subpage .own,
-  :host([size="l"]) .subpage .ownedit {
+  :host([size="l"]) .subpage .own > *,
+  :host([size="l"]) .subpage .grp2 {
     max-width: 680px;
   }
   .grp2 {
     margin-top: 14px;
   }
-  .ownedit > .add {
-    margin-top: 14px;
+  .add.wide + .hint {
+    margin-top: 20px;
+  }
+  .add.sect {
+    margin-top: 32px;
   }
   .icf {
     display: flex;
