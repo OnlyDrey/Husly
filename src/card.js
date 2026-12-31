@@ -50,6 +50,12 @@ import {
 
 buildTables();
 
+// Added to the dashboard page of Home Assistant. The header comes back while the dashboard is being edited
+const KIOSK = `
+  div:not(.edit-mode) > .header { display: none !important; }
+  div:not(.edit-mode) > #view { padding-top: calc(var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px)) !important; }
+`;
+
 class HuslyDashboard extends LitElement {
   static properties = {
     _wattHistory: { state: true },
@@ -117,6 +123,7 @@ class HuslyDashboard extends LitElement {
     this._c = { ...this._base, rooms: this._order(this._season(this._base.rooms)) };
     this._reg = null;
     if (this._hass) this._resolve(this._hass);
+    this._applyKiosk();
     this.requestUpdate();
   }
   _season(l) {
@@ -822,8 +829,8 @@ class HuslyDashboard extends LitElement {
         .filter(Boolean);
       if (es.includes(m.temperature) && !S.some((e) => [...MOVE, "illuminance", "carbon_dioxide", "pm25"].includes(cls(e)))) continue;
       const mk = `${dv.manufacturer} ${dv.model}`,
-        kun = S.every((e) => cls(e) === "enum");
-      if (kun && dv.model && seenModels.has(mk)) continue;
+        only = S.every((e) => cls(e) === "enum");
+      if (only && dv.model && seenModels.has(mk)) continue;
       seenModels.add(mk); // the same printer can be present through two integrations
       if (S.length && !hid(S[0]))
         put("sensors", S[0], n, {
@@ -870,9 +877,38 @@ class HuslyDashboard extends LitElement {
     }
     this._subWx();
     this._subNt();
+    this._applyKiosk();
   }
   get hass() {
     return this._hass;
+  }
+  // Hides the header and the sidebar of Home Assistant while this dashboard is open.
+  // kiosk: true, "header", "sidebar", or an entity that turns it on and off
+  _applyKiosk(open = this.isConnected) {
+    const k = this._base?.kiosk,
+      entity = typeof k === "string" && k.includes("."),
+      on = open && !!k && (!entity || this._hass?.states[k]?.state === "on"),
+      header = on && k !== "sidebar",
+      sidebar = on && k !== "header";
+    if (header !== !!this._kioskStyle?.isConnected) {
+      this._kioskStyle?.remove();
+      this._kioskStyle = null;
+      if (header) {
+        let n = this;
+        while (n && n.localName !== "hui-root") n = n.assignedSlot ?? n.parentNode ?? n.host;
+        if (n?.shadowRoot) {
+          this._kioskStyle = document.createElement("style");
+          this._kioskStyle.textContent = KIOSK;
+          n.shadowRoot.append(this._kioskStyle);
+        }
+      }
+      requestAnimationFrame(() => this._measure());
+    }
+    // Home Assistant hides the sidebar itself. Leave it alone if something else, such as the app, has already asked for it
+    if (sidebar !== !!this._kioskSidebar && (this._kioskSidebar || !this._hass?.kioskMode)) {
+      this._kioskSidebar = sidebar;
+      window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: sidebar } }));
+    }
   }
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
   _measure() {
@@ -903,6 +939,7 @@ class HuslyDashboard extends LitElement {
     window.addEventListener("hashchange", this._onHash);
     this._readHash();
     [100, 600, 2000].forEach((t) => setTimeout(() => this._measure(), t));
+    this._applyKiosk();
     window.addEventListener("resize", (this._onSize ??= () => this._measure()));
     if (this._hass) {
       this._loadHist();
@@ -912,6 +949,7 @@ class HuslyDashboard extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._applyKiosk(false);
     window.removeEventListener("resize", this._onSize);
     this._unWx();
     this._ntSub?.p?.then((u) => u?.()).catch(() => {});

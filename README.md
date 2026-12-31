@@ -67,6 +67,16 @@ views:
 
 That is all it needs. Use a **panel** view, since Husly is a full page and not a small card.
 
+Two options many will want:
+
+```yaml
+      - type: custom:husly-dashboard
+        kiosk: true      # hide the header and sidebar of Home Assistant
+        language: nb     # when it should differ from your profile
+```
+
+Hiding the menus is recommended, since Husly has its own. See [Full screen](docs/configuration.md#full-screen).
+
 If something is missing or in the wrong room, check the area of the device in Home Assistant first. After that, see [Customize](docs/customization.md).
 
 ## Documentation
@@ -80,7 +90,7 @@ If something is missing or in the wrong room, check the area of the device in Ho
 
 ## Good to know
 
-- Version 1.0 is developed and tested on Home Assistant 2026.12. Older versions may work, but have not been tested.
+- Husly is developed and tested on Home Assistant 2026.12. Older versions may work, but have not been tested.
 - Temperatures are shown with the unit Home Assistant uses.
 - Electricity support, Norgespris and the electricity tax only appear when the country in Home Assistant is Norway.
 - Husly runs in your browser and uses only your own Home Assistant. There is no account, tracking or cloud service. Pictures that your integrations link to, such as symbols for waste collection, are loaded from where the integration points.

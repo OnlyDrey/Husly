@@ -15,13 +15,35 @@ power: sensor.house_power
 | Option | Default | Description |
 | --- | --- | --- |
 | `theme` | `auto` | `auto` follows Home Assistant. `dark` or `light` is fixed |
-| `language` | from your profile | `en` or `nb` |
+| `language` | from your profile | `en` or `nb`. Use this if Home Assistant is in another language than you want here |
+| `kiosk` | `false` | Hide the header and sidebar of Home Assistant. See [Full screen](#full-screen) |
 | `outdoor_temperature` | none | Sensor used for outdoor temperature. The weather entity is used otherwise |
 | `weather` | automatic | Weather entity |
 | `night_from` | `21` | Hour from which "Turn off indoors" is shown on Home, until 04:00 |
 | `humidity_limit` | `65` | Humidity in percent that is marked as high |
 | `battery_threshold` | `20` | Percent that counts as low |
 | `battery_critical` | `5` | Percent that counts as critical |
+
+## Full screen
+
+Husly has its own menu, so the header and sidebar of Home Assistant are not needed while it is open. Hiding them is optional, and no other add-on is required.
+
+| Value | Effect |
+| --- | --- |
+| `false` | Nothing is hidden |
+| `true` | The header and the sidebar are hidden |
+| `header` | Only the header is hidden |
+| `sidebar` | Only the sidebar is hidden |
+| `input_boolean.kiosk_mode` | Both are hidden while this entity is on. Any entity that is `on` or `off` works |
+
+```yaml
+type: custom:husly-dashboard
+kiosk: true
+```
+
+This only applies while Husly is open. Press your picture at the top right of Home to open the sidebar, settings or YAML editor. The header comes back while the dashboard is being edited.
+
+Do you use [Kiosk Mode](https://github.com/NemesisRE/kiosk-mode) from HACS? It works together with Husly, but is only needed for things Husly does not do, such as different rules per user.
 
 ## Security
 

@@ -6,6 +6,7 @@ views:
     cards:
       - type: custom:husly-dashboard
         theme: auto
+        kiosk: input_boolean.kiosk_mode   # or true
         outdoor_temperature: sensor.garden_temperature
         night_from: 21
         humidity_limit: 65
