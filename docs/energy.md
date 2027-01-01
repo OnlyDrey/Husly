@@ -75,7 +75,7 @@ grid_tariffs:
       - [15, 350]
 ```
 
-In Norway, enter the energy charge without the electricity tax, since Husly adds that.
+In Norway, enter the price from your grid company including VAT but without the electricity tax and the Enova fee. Husly adds them and shows them in the form. The rates come from [Skatteetaten](https://www.skatteetaten.no/satser/elektrisk-kraft/) and are part of Husly, not fetched while it runs.
 
 Leave out `tiers`, or set it to `[]`, if your grid company has no capacity tiers.
 

@@ -51,7 +51,10 @@ for (const width of [360, 393, 820, 1280, 1920])
       const text = await page.evaluate(() => document.querySelector("husly-dashboard").shadowRoot.textContent);
       if (/undefined|NaN|\[object|\{\d\}/.test(text)) fail(width, variant, name, text.match(/.{0,40}(undefined|NaN|\[object|\{\d\}).{0,20}/)[0]);
       await page.getByRole("button", { name: /, (menu|meny)/ }).click();
-      const edit = page.getByRole("menuitem", { name: /^(Edit page|Rediger siden)$/ });
+      const menu = await page.evaluate(() => document.querySelector("husly-dashboard").shadowRoot.querySelector(".menu").getBoundingClientRect().left);
+      if (menu < 0) fail(width, variant, name, "the menu is cut off");
+      await page.keyboard.press("Escape");
+      const edit = page.getByRole("button", { name: /^(Edit page|Rediger siden)$/ });
       if (await edit.count()) {
         at = name + " (edit)";
         await edit.click();

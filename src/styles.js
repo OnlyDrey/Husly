@@ -4274,6 +4274,21 @@ export const styles = css`
   .newtariff .filter {
     margin-top: 12px;
   }
+  .inn output {
+    min-width: 96px;
+    height: 44px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    border: 1px dashed var(--line);
+    color: var(--mut);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 10px;
+  }
   .inn.supplier input {
     width: 158px;
     text-align: left;
@@ -4394,12 +4409,15 @@ export const styles = css`
     z-index: 8;
     right: 0;
     top: 54px;
-    width: 236px;
+    width: 248px;
     padding: 6px;
     border-radius: 16px;
     background: var(--card);
     border: 1px solid var(--line);
     box-shadow: 0 14px 40px rgb(0 0 0/0.45);
+    max-height: calc(100dvh - 190px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .menu button {
     display: flex;
@@ -4421,17 +4439,61 @@ export const styles = css`
   .menu span {
     flex: 1;
   }
-  .menu div + div {
+  .menu > div {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px solid var(--line);
   }
-  .menu h3 {
-    margin: 0;
-    padding: 7px 12px 3px;
+  .menu .who {
+    min-height: 62px;
+    font-size: 14.5px;
+  }
+  .menu .who span {
+    min-width: 0;
+  }
+  .menu .who b,
+  .menu .who small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .menu .who b {
+    font-weight: 600;
+  }
+  .menu .who small {
+    margin-top: 1px;
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--mut);
+  }
+  .menu .who > ha-icon {
+    --mdc-icon-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+  .menu .pic {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-left: -4px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--accbg);
+    color: var(--acc);
+    font-style: normal;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .menu .pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .menu .pic span {
+    flex: none;
   }
   .menu ha-icon {
     color: var(--mut);

@@ -42,7 +42,7 @@ Husly suggests, and you decide. Nothing else is left out without being visible i
 
 ## Edit
 
-Press the pencil next to your picture at the top right, or press the picture and choose **Edit page**. Both are on every page that can be edited. Nothing you do in Edit changes your devices or their names in Home Assistant.
+Press the pencil next to your picture at the top right. It is on every page that can be edited. Nothing you do in Edit changes your devices or their names in Home Assistant.
 
 ![Editing a room](images/edit.png)
 
@@ -81,6 +81,10 @@ A number is shown as an input field or with plus and minus, the way it is set up
 A dishwasher can be in Home Assistant twice: as the dishwasher, and as the smart plug that measures it. Edit the room, press the name of the plug, and choose the dishwasher under **Measures the power of**. The plug is then shown as part of the dishwasher, which gets its power and usage, and it has the name of the dishwasher under Usage. The switch is left out, so that nobody turns off a running machine by accident, unless you turn on **Show the switch of the plug**.
 
 To separate them again, press the name of the dishwasher and choose **Nothing** under **Power is measured by**. This also works for a TV, a pump or anything else among the appliances or audio and video.
+
+### The menu under your picture
+
+Notifications, the sidebar and settings are always there. Administrators also see **Updates** when there are any. Under **More > Admin > Shortcuts in the menu** you can add pages from the sidebar of Home Assistant, such as HACS or History. Each user only sees the pages they have access to.
 
 ### Where changes are stored
 

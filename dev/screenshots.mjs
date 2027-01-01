@@ -28,8 +28,7 @@ await shot("appliance", ...big, "theme=dark", "room-Kitchen", (p) =>
     .click(),
 );
 await shot("edit", ...big, "theme=dark", "room-Kitchen", async (p) => {
-  await p.locator(".ava").click();
-  await p.getByRole("menuitem", { name: "Edit page" }).click();
+  await p.getByRole("button", { name: "Edit page" }).click();
 });
 for (const [f, h] of [
   ["phone-home", "home"],

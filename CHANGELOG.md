@@ -9,7 +9,7 @@
 - Security is divided into alarm, locks and garage door, and each group can be moved.
 - Blinds and outdoor shades are groups that can be moved, and show which room they are in.
 - Contact sensors in locks are included among the doors, and doors and locks show which room they are in.
-- Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu is divided into Home Assistant, Administrator and Husly.
+- Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu starts with your profile, followed by Home Assistant and Husly. Administrators see how many updates are waiting, and can add any page from the sidebar under **More > Admin > Shortcuts in the menu**.
 - Titles start at the same height on every page, centred on your picture, and there is less empty space above them on phones.
 - Admin is divided into Tools, with what you have added, and Overview.
 - Unavailable and hidden devices under Admin are closed until you press them.
@@ -32,6 +32,7 @@
 - Browse the months under **Energy > Meter**, as far back as Home Assistant has statistics: usage, bill, power peaks, usage per day and a comparison with the year before.
 - Press the name of the month to choose year and month. Drag across the charts to see usage and cost for each day or month.
 - Electricity contracts have a start date, like grid tariffs, and earlier ones are kept. Each month is calculated with what applied then. Both can be changed after they are saved. The list shows when each one applies, from and to. Grid tariffs show the price you entered, and below it the price with the taxes of that period.
+- The form for grid tariffs shows the electricity tax, the Enova fee and the sum, with the source.
 - Contracts can have the name of the supplier. A month with two contracts shows both schemes on the bill.
 - Norwegian rates from December 2021 onwards, when electricity support started. Fixed: the rates for October to December 2025 were those of 2026.
 - A grid tariff is no longer used before the date it starts.

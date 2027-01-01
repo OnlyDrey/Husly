@@ -16,6 +16,7 @@ import {
   DEAD,
   WEATHER,
   RATES,
+  ENOVA,
   SUPPORT_CAP,
   SCHEME,
   OPTION_ICON,
@@ -811,7 +812,7 @@ class HuslyDashboard extends LitElement {
       ? html`<button class="tb fin" aria-pressed="true" @click=${() => (this._edit = false)}>${this.ic("mdi:check")}${msg("Done")}</button>`
       : html`<div class="crn">
           ${editable && this._canEdit ? html`<button class="rnd" aria-label="${msg("Edit page")}" @click=${() => this._startEdit()}>${this.ic("mdi:pencil-outline")}</button>` : nothing}
-          ${this.avatar(editable && this._canEdit)}
+          ${this.avatar()}
         </div>`;
   }
   _startEdit() {
@@ -3025,6 +3026,28 @@ class HuslyDashboard extends LitElement {
       b = num(Math.max(...V), 2);
     return a === b ? msg("{0} {sub} with taxes", a) : msg("{0} to {1} {sub} with taxes", a, b);
   }
+  // Read-only rows in the form: the taxes in the period, and the sum with the energy charge that is being entered
+  _taxRows(f, l) {
+    const now = day(new Date()),
+      from = f.from || now,
+      next = l.filter((x) => x.from > from && x.from !== f.was).at(-1)?.from,
+      end = next ?? (from > now ? from : now),
+      T = [this.rate(from), ...RATES.filter((r) => r.from > from && (next ? r.from < end : r.from <= end))].map((r) => r.tax * 100),
+      e = this._num2(f.energy),
+      range = (V) => {
+        const a = num(Math.min(...V), 2),
+          b = num(Math.max(...V), 2);
+        return a === b ? a : `${a}–${b}`;
+      },
+      row = (n, v, sub) =>
+        html`<div class="row">
+          <span class="grow"><b>${n}</b>${sub ? html`<span>${sub}</span>` : nothing}</span
+          ><span class="inn"><output aria-label=${n}>${v}</output><em>${msg("{sub}/kWh")}</em></span>
+        </div>`;
+    return html`${row(msg("Electricity tax"), range(T), new Set(T).size > 1 ? msg("Changed during the period") : "")}${row(msg("Energy fund (Enova)"), num(ENOVA * 100, 2))}${
+      e == null || Number.isNaN(e) ? nothing : row(msg("Sum with taxes"), range(T.map((t) => t + ENOVA * 100 + e)))
+    }`;
+  }
   _newTariff(old) {
     const n = old ?? this.tariffs()[0] ?? { energy: 0, tiers: this._norway ? [5, 10, 15, 20, 25].map((g) => [g, 0]) : [] },
       q = (v) => (isLang("nb") ? v.toFixed(2).replace(".", ",") : v.toFixed(2));
@@ -3118,14 +3141,14 @@ class HuslyDashboard extends LitElement {
               : html`<div class="row">
                   <span class="grow"><b>${msg("No grid tariff added")}</b><span>${msg("Prices are shown without grid tariff.")}</span></span>
                 </div>`
-          }${all.map((x) => line(x))}
+          }${all.filter((x) => !f || x.from !== f.was).map((x) => line(x))}
         </div>
         ${
           !f
             ? nothing
             : html`<div class="newtariff">
                 <p class="hint">
-                  ${msg("Enter the prices including VAT.")}${this._norway ? msg(" Consumption tax and the Enova fee are added automatically.") : ""}
+                  ${this._norway ? msg("Enter the prices from your grid company including VAT, without the public taxes below.") : msg("Enter the prices including VAT.")}
                 </p>
                 <div class="list">
                   <label class="row"
@@ -3137,15 +3160,24 @@ class HuslyDashboard extends LitElement {
                         .value=${f.from}
                         aria-label="${msg("Valid from")}"
                         @input=${(e) => set("from", e.target.value)} /></span></label
-                  >${field(msg("Energy charge"), f.energy, msg("{sub}/kWh"), (v) => set("energy", v))}${f.tiers.map(([g, v], i) =>
-                    field(msg("Tier {0} to {1} kW", i ? f.tiers[i - 1][0] : 0, g), v, msg("{cur}/month"), (x) =>
-                      set(
-                        "tiers",
-                        this._tariffDraft.tiers.map((q, j) => (j === i ? [g, x] : q)),
+                  >${field(msg("Energy charge"), f.energy, msg("{sub}/kWh"), (v) => set("energy", v))}${this._norway ? this._taxRows(f, all) : nothing}${f.tiers.map(
+                    ([g, v], i) =>
+                      field(msg("Tier {0} to {1} kW", i ? f.tiers[i - 1][0] : 0, g), v, msg("{cur}/month"), (x) =>
+                        set(
+                          "tiers",
+                          this._tariffDraft.tiers.map((q, j) => (j === i ? [g, x] : q)),
+                        ),
                       ),
-                    ),
                   )}
                 </div>
+                ${
+                  this._norway
+                    ? html`<p class="hint">
+                        ${msg("Taxes include VAT and are updated with Husly.")}
+                        <a href="https://www.skatteetaten.no/satser/elektrisk-kraft/" target="_blank" rel="noopener">${msg("Source: {0}", "Skatteetaten")}</a>
+                      </p>`
+                    : nothing
+                }
                 <div class="both">
                   <button
                     class="pill"
@@ -3172,7 +3204,7 @@ class HuslyDashboard extends LitElement {
           : ord === "norgespris" && t.norgespris
             ? t.norgespris - spot
             : -(t.support ?? 0.9) * Math.max(0, (t.monthly ? average : spot) - t.threshold);
-    const gridCost = n ? n.energy + (this._norway ? t.tax : 0) : 0,
+    const gridCost = n ? n.energy + (this._norway ? t.tax + ENOVA : 0) : 0,
       markup = (this.contractAt(d)?.markup ?? 0) / 100;
     return { spot, adj, gridCost, markup, sum: spot + adj + gridCost + markup };
   }
@@ -5873,7 +5905,7 @@ class HuslyDashboard extends LitElement {
     await this.updateComplete;
     this.renderRoot.querySelector(".menu button")?.focus({ preventScroll: true });
   }
-  avatar(editable) {
+  avatar() {
     const u = this._hass.user,
       S = this._hass.states,
       pe = Object.keys(S).find((e) => e.startsWith("person.") && u?.id && S[e].attributes.user_id === u.id),
@@ -5899,26 +5931,24 @@ class HuslyDashboard extends LitElement {
           : html`<span>${ini}</span>`;
     const H = this._hiddenList(),
       hidden = H.rooms.length + H.devices.length;
+    const updates = this.admin ? Object.keys(S).filter((e) => e.startsWith("update.") && S[e].state === "on").length : 0;
+    // Editing the page has its own button next to the picture
     const M = [
       [
         "Home Assistant",
         [
           ["mdi:bell-outline", msg("Notifications"), () => this._fire("hass-show-notifications"), n],
           (this.admin || !this._lovelace?.config?.kiosk_mode?.non_admin_settings?.kiosk) && ["mdi:menu", msg("Sidebar"), () => this._fire("hass-toggle-menu")],
-          ["mdi:account-circle-outline", msg("Profile settings"), () => this._nav("/profile")],
-        ],
-      ],
-      this.admin && [
-        msg("Administrator"),
-        [
-          ["mdi:cog-outline", msg("Settings"), () => this._nav("/config")],
-          ["mdi:code-braces", msg("Edit YAML"), () => this._editYaml()],
+          this.admin && ["mdi:cog-outline", msg("Settings"), () => this._nav("/config")],
+          updates && ["mdi:update", msg("Updates"), () => this._nav("/config/updates"), updates, "quiet"],
+          ...this._panels()
+            .filter((x) => arr(this._pref?.shortcuts).includes(x.path))
+            .map((x) => [x.icon, x.name, () => this._nav("/" + x.path)]),
         ],
       ],
       [
         "Husly",
         [
-          editable && ["mdi:pencil-outline", msg("Edit page"), () => this._startEdit()],
           hidden &&
             this._canEdit && [
               "mdi:eye-off-outline",
@@ -5930,10 +5960,10 @@ class HuslyDashboard extends LitElement {
               hidden,
               "quiet",
             ],
+          this.admin && ["mdi:code-braces", msg("Edit YAML"), () => this._editYaml()],
         ],
       ],
     ]
-      .filter(Boolean)
       .map(([t, l]) => [t, l.filter(Boolean)])
       .filter(([, l]) => l.length);
     const key = (e) => {
@@ -5960,10 +5990,21 @@ class HuslyDashboard extends LitElement {
         this._menu
           ? html`<div class="away" @click=${() => this._closeMenu()}></div>
               <div class="menu" role="menu" aria-label="${msg("Profile menu")}" @keydown=${key}>
+                <button
+                  class="who"
+                  role="menuitem"
+                  aria-label="${msg("Profile settings")}"
+                  @click=${() => {
+                    this._closeMenu();
+                    this._nav("/profile");
+                  }}
+                >
+                  <i class="pic">${img}</i><span><b>${u?.name ?? msg("Profile")}</b><small>${msg("Profile settings")}</small></span
+                  >${this.ic("mdi:chevron-right")}
+                </button>
                 ${M.map(
                   ([title, items]) =>
                     html`<div role="group" aria-label=${title}>
-                      <h3 aria-hidden="true">${title}</h3>
                       ${items.map(
                         ([i, t, f, c, cls]) =>
                           html`<button
@@ -6305,6 +6346,39 @@ class HuslyDashboard extends LitElement {
       hint: format ? msg("Only sensors in a format Husly can read are listed.") : undefined,
       run: (e) => this._setPref({ sources: { ...this._pref?.sources, [k]: e } }),
     };
+  }
+  // Everything in the sidebar of Home Assistant that is not already in the menu
+  _panels() {
+    return Object.values(this._hass.panels ?? {})
+      .filter((x) => x.title && !["config", "profile"].includes(x.url_path) && !location.pathname.startsWith(`/${x.url_path}/`))
+      .map((x) => ({ path: x.url_path, name: this._hass.localize?.(`panel.${x.title}`) || x.title, icon: x.icon || "mdi:view-dashboard-outline" }))
+      .sort((a, b) => a.name.localeCompare(b.name, locale()));
+  }
+  shortcutsList() {
+    const P = this._panels(),
+      on = arr(this._pref?.shortcuts);
+    if (!P.length) return nothing;
+    return this.fold(
+      msg("Shortcuts in the menu"),
+      "mdi:link-variant",
+      html`<p class="hint">${msg("Pages from the sidebar of Home Assistant that are shown in the menu under your picture.")}</p>
+        ${P.map(
+          (x) =>
+            html`<div class="row">
+              <span class="ri">${this.ic(x.icon)}</span>
+              <div class="grow"><b>${x.name}</b></div>
+              <button
+                class="tog"
+                role="switch"
+                aria-checked=${on.includes(x.path)}
+                aria-label=${x.name}
+                @click=${() => this._setPref({ shortcuts: on.includes(x.path) ? on.filter((q) => q !== x.path) : [...on, x.path] })}
+              >
+                ${KNOB}
+              </button>
+            </div>`,
+        )}`,
+    );
   }
   sourcesList() {
     const S = this._pref?.sources ?? {};
@@ -7690,7 +7764,7 @@ class HuslyDashboard extends LitElement {
               ${this.head(msg("Tools"), add(this._lb("admin"), msg("Add to Admin")), "mdi:tools")}${adm.length ? html`<div class="card list">${this._ord("admin", adm).map((e) => this.item(e, msg("Turn on {0}?{1}", this.name(e), /permit_join/.test(e) ? msg(" The Zigbee network will be opened to new devices.") : "")))}</div>` : html`<p class="hint">${msg("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>`}
             </section>
             <section class="u over">
-              ${this.head(msg("Overview"), undefined, "mdi:clipboard-list-outline")} ${this.sourcesList()}
+              ${this.head(msg("Overview"), undefined, "mdi:clipboard-list-outline")} ${this.sourcesList()}${this.shortcutsList()}
               ${
                 dead.length
                   ? this.fold(

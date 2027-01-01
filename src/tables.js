@@ -7,26 +7,29 @@ export const DEAD = ["unavailable", "unknown"];
 
 export let WEATHER;
 // Norwegian rates in NOK per kWh including 25% VAT. Add new years at the top. Sources: regjeringen.no
-// tax is the electricity tax plus the Enova fee of 1 øre. support is the share that is covered above the threshold, 0.9 when it is left out.
+// tax is the electricity tax, from https://www.skatteetaten.no/satser/elektrisk-kraft/. support is the share that is covered above the threshold, 0.9 when it is left out.
 // Support started in December 2021 and was based on the average price of the month until September 2023. Norgespris started in October 2025.
 export const RATES = [
-  { from: "2027-01-01", norgespris: 0.5625, threshold: 0.9875, tax: 0.0915 + 0.0125 },
-  { from: "2026-01-01", norgespris: 0.5, threshold: 0.9625, tax: 0.0891 + 0.0125 },
-  { from: "2025-10-01", norgespris: 0.5, threshold: 0.9375, tax: 0.1566 + 0.0125 },
-  { from: "2025-04-01", threshold: 0.9375, tax: 0.2116 + 0.0125 },
-  { from: "2025-01-01", threshold: 0.9375, tax: 0.1224 + 0.0125 },
-  { from: "2024-04-01", threshold: 0.9125, tax: 0.2055 + 0.0125 },
-  { from: "2024-01-01", threshold: 0.9125, tax: 0.1189 + 0.0125 },
-  { from: "2023-09-01", threshold: 0.875, tax: 0.198 + 0.0125 },
-  { from: "2023-06-01", threshold: 0.875, monthly: true, tax: 0.198 + 0.0125 },
-  { from: "2023-04-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.198 + 0.0125 },
-  { from: "2023-01-01", threshold: 0.875, monthly: true, tax: 0.1145 + 0.0125 },
-  { from: "2022-09-01", threshold: 0.875, monthly: true, tax: 0.1926 + 0.0125 },
-  { from: "2022-04-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.1926 + 0.0125 },
-  { from: "2022-01-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.1114 + 0.0125 },
-  { from: "2021-12-01", threshold: 0.875, monthly: true, support: 0.55, tax: 0.2086 + 0.0125 },
-  { from: "2021-01-01", tax: 0.2086 + 0.0125 },
+  { from: "2027-01-01", norgespris: 0.5625, threshold: 0.9875, tax: 0.0915 },
+  { from: "2026-01-01", norgespris: 0.5, threshold: 0.9625, tax: 0.0891 },
+  { from: "2025-10-01", norgespris: 0.5, threshold: 0.9375, tax: 0.1566 },
+  { from: "2025-04-01", threshold: 0.9375, tax: 0.2116 },
+  { from: "2025-01-01", threshold: 0.9375, tax: 0.1224 },
+  { from: "2024-04-01", threshold: 0.9125, tax: 0.2055 },
+  { from: "2024-01-01", threshold: 0.9125, tax: 0.1189 },
+  { from: "2023-09-01", threshold: 0.875, tax: 0.198 },
+  { from: "2023-06-01", threshold: 0.875, monthly: true, tax: 0.198 },
+  { from: "2023-04-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.198 },
+  { from: "2023-01-01", threshold: 0.875, monthly: true, tax: 0.1145 },
+  { from: "2022-09-01", threshold: 0.875, monthly: true, tax: 0.1926 },
+  { from: "2022-04-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.1926 },
+  { from: "2022-01-01", threshold: 0.875, monthly: true, support: 0.8, tax: 0.1114 },
+  { from: "2021-12-01", threshold: 0.875, monthly: true, support: 0.55, tax: 0.2086 },
+  { from: "2021-01-01", tax: 0.2086 },
 ];
+
+// The fee to Energifondet (Enova), 1 øre plus VAT
+export const ENOVA = 0.0125;
 
 export const SUPPORT_CAP = 5000;
 

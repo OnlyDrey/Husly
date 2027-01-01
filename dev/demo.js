@@ -385,6 +385,14 @@ card.setConfig({
     ? { power: undefined, outdoor_temperature: undefined, main_climate: undefined, modes: undefined, maintenance: undefined, quick_actions: undefined }
     : {}),
 });
+for (const e of ["home_assistant_core", "zigbee2mqtt"])
+  states[`update.${e}`] = {
+    entity_id: `update.${e}`,
+    state: "on",
+    attributes: { friendly_name: e },
+    last_changed: new Date().toISOString(),
+    last_updated: new Date().toISOString(),
+  };
 card.hass = {
   states,
   entities,
@@ -392,6 +400,13 @@ card.hass = {
   areas,
   floors,
   user: { id: "1", name: "Alex", is_admin: !query.has("guest") },
+  panels: Object.fromEntries(
+    [
+      ["history", "History", "mdi:chart-box"],
+      ["hacs", "HACS", "mdi:storefront-outline"],
+      ["media-browser", "Media", "mdi:play-box-multiple"],
+    ].map(([url_path, title, icon]) => [url_path, { url_path, title, icon }]),
+  ),
   language: query.get("lang") ?? "en",
   locale: { time_format: query.get("clock") ?? "24" },
   config: { country: query.get("country") ?? "NO", currency: query.get("currency") ?? "NOK" },

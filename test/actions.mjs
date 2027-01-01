@@ -64,8 +64,11 @@ for (const width of [393, 1440]) {
   check("appliance dialog", /Eco 50/i.test(await text()), true);
   const stored = (t = "system") => page.evaluate((k) => window.prefs[k], t);
   const menu = async (item) => {
-    await page.locator(".ava").click();
-    await page.getByRole("menuitem", { name: item }).click();
+    if (item === "Edit page") await button(item).click();
+    else {
+      await page.locator(".ava").click();
+      await page.getByRole("menuitem", { name: item }).click();
+    }
     await page.waitForTimeout(100);
   };
   const restart = async (query, h) => {
@@ -492,6 +495,10 @@ for (const width of [393, 1440]) {
       ["30.48 øre/kWh", "01.08.2024 to 31.12.2025", "43.97 to 52.89 øre with taxes"],
     ],
   );
+  await button("Change grid tariff from 01.08.2024").click();
+  check("the one being changed is not in the list", await page.locator(".contract").last().getByText("01.08.2024").count(), 0);
+  check("the taxes are shown in the form, read-only", await page.locator(".newtariff output").allInnerTexts(), ["12.24–21.16", "1.25", "43.97–52.89"]);
+  await button("Cancel").click();
   check(
     "schemes only apply when they existed",
     await page.evaluate(() => {
@@ -535,9 +542,18 @@ for (const width of [393, 1440]) {
     [await stored("user"), await stored()],
     [{ hiddenRooms: { Garage: true } }, { hidden: { "light.hall_ceiling": true }, rooms: ["Kitchen"] }],
   );
-  await restart(`guest=1&config=${encodeURIComponent('{"edit":"admin"}')}`, "home");
+  await go("more/admin");
+  await page.locator("summary", { hasText: "Shortcuts in the menu" }).click();
+  await page.getByRole("switch", { name: "HACS" }).click();
+  check("a shortcut is stored", (await stored()).shortcuts, ["hacs"]);
   await page.locator(".ava").click();
-  check("edit: admin removes Edit for others", await page.getByRole("menuitem", { name: "Edit page" }).count(), 0);
+  check(
+    "the menu",
+    (await page.locator(".menu button").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").trim()),
+    ["A Alex Profile settings", "Notifications", "Sidebar", "Settings", "Updates 2", "HACS", "Edit YAML"],
+  );
+  await restart(`guest=1&config=${encodeURIComponent('{"edit":"admin"}')}`, "home");
+  check("edit: admin removes Edit for others", await page.getByRole("button", { name: "Edit page" }).count(), 0);
   await page.close();
 }
 await browser.close();
