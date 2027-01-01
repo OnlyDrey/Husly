@@ -35,6 +35,42 @@ for (const width of [393, 1440]) {
   check("arming asks first", await calls(), []);
   await page.getByRole("button", { name: "Turn on", exact: true }).last().click();
   check("arm away", await calls(), [["alarm_control_panel.alarm_arm_away", {}, "alarm_control_panel.home"]]);
+  await go("energy/meter");
+  const bill = (scheme, every) =>
+    page.evaluate(
+      ([scheme, every]) => {
+        const c = document.querySelector("husly-dashboard"),
+          t = Array.from({ length: 720 }, (_, i) => ({ d: new Date(2026, 10, 1, i), q: 2, p: every && i % every === 0 ? 2 : null }));
+        c._pref = {
+          ...c._pref,
+          energy: {
+            contracts: [
+              { from: "2026-11-16", scheme, markup: 0, fixed: 40 },
+              { from: "", scheme, markup: 0, fixed: 0 },
+            ],
+            grid_tariffs: [{ from: "2026-01-01", name: "Grid", energy: 0.1, tiers: [] }],
+          },
+        };
+        c._months.set("2026-11", { t, hours: 720, at: Date.now(), W: c._usageStat, P: c._c.electricity_price });
+        const r = c.rate("2026-11-10"),
+          b = c.bill(undefined, undefined, "2026-11");
+        return (
+          b && [
+            b.kwh,
+            b.estimated,
+            Math.abs(b.spot + b.adj - 1440 * (scheme === "norgespris" ? r.norgespris : 2 - 0.9 * (2 - r.threshold))) < 0.01,
+            Math.abs(b.grid - 1440 * (0.1 + r.tax + (r.fee ?? 0.0125))) < 0.01,
+            c._fixed("2026-11"),
+          ]
+        );
+      },
+      [scheme, every],
+    );
+  check("Norgespris with a price for every other hour", await bill("norgespris", 2), [1440, 360, true, true, 20]);
+  check("Norgespris without any prices", await bill("norgespris", 0), [1440, 720, true, true, 20]);
+  check("support with a price for every other hour", await bill("support", 2), [1440, 360, true, true, 20]);
+  check("support can not be calculated without prices", await bill("support", 0), null);
+
   const room = (name) => page.locator(".room", { has: page.getByRole("button", { name: `Open ${name}`, exact: true }) }),
     level = (name) => room(name).evaluate((x) => [x.style.getPropertyValue("--v"), x.querySelector(".li").innerText.trim()]),
     set = (l) =>

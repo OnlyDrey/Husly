@@ -54,11 +54,11 @@ devices:
 
 Use the arrows on the **Meter** page to browse the months. Press the name of the month to choose year and month. Press or drag across the charts to see the usage and cost of a day or a month. Husly uses the hourly statistics in Home Assistant for the usage of the whole house (`power`, or the grid in the Energy settings) and for the electricity price, so it goes back as far as they do. No meter reader is needed for this.
 
-Hours without a price count as usage but not as cost, and the page tells you when hours are missing. Power peaks are the highest hour of each of three days, calculated from the average power per hour.
+When the spot price is missing for some hours, they are calculated with the average price of the month, and the page tells you how many there are. With Norgespris this does not change the cost, since the price per kWh is the same whatever the spot price is, so a month without any prices can be calculated too. Hours without usage are not part of the cost. Power peaks are the highest hour of each of three days, calculated from the average power per hour.
 
 ## Contract
 
-Contracts are added under **Energy > Contract** with the date they start, a markup, a fixed fee and, if you want, the supplier. Each one applies until the next, so keep the old one and add a new one when you change. A contract without a date applies from the beginning.
+Contracts are added under **Energy > Contract** with the date they start, a markup, a fixed fee and, if you want, the supplier. Each one applies until the next, so keep the old one and add a new one when you change. A contract without a date applies from the beginning. When a contract starts during a month, the fixed fee is divided by the number of days.
 
 ## Grid tariff
 

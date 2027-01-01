@@ -3468,12 +3468,16 @@ class HuslyDashboard extends LitElement {
     const T = this._months?.get(key)?.t,
       now = key === this._monthKey(),
       x0 = now && this.priceNow();
-    if (!T || (!T.some((x) => x.p != null) && !x0)) return null;
-    const o = { kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0, by: {} };
+    if (!T) return null;
+    const o = { estimated: 0, hours: 0, kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0, by: {} };
     let b = 0;
     const priced = T.filter((x) => x.p != null),
       average = priced.length ? priced.reduce((a, x) => a + x.p, 0) / priced.length : undefined;
+    // An hour without a price still has a grid tariff, and with Norgespris the price per kWh is known anyway. So it gets the
+    // average price of the month, which Norgespris evens out. Without any prices only Norgespris can be calculated.
+    const price = (d) => average ?? (b < SUPPORT_CAP && (ord ?? this.scheme(d)) === "norgespris" ? this.rate(d).norgespris : undefined);
     const add = (q, k, d) => {
+      o.hours++;
       const by = ord ?? this.scheme(d);
       o.by[by] = (o.by[by] ?? 0) + q * k.adj;
       o.kwh += q;
@@ -3484,15 +3488,26 @@ class HuslyDashboard extends LitElement {
     };
     for (const x of T) {
       const d = day(x.d);
-      if (x.p != null && (!only || d === only)) add(x.q, this.kwh(x.p, d, ord, b, average), d);
+      if (!only || d === only) {
+        const p = x.p ?? price(d);
+        if (p != null) add(x.q, this.kwh(p, d, ord, b, average), d);
+        if (x.p == null && p != null) o.estimated++;
+      }
       b += x.q;
     }
     // The current hour is not in the statistics yet
     const today = day(new Date()),
       ny = Math.max(0, (this.val(`${this._c.meter}_dayuse`) ?? 0) - T.filter((x) => day(x.d) === today).reduce((a, x) => a + x.q, 0));
     if (x0 && ny < 15 && (!only || only === today)) add(ny, this.kwh(x0.spot, today, ord, b), today);
+    if (!o.hours) return null;
+    o.average = average;
     o.sum = o.spot + o.adj + o.grid + o.markup;
     return o;
+  }
+  // The fixed fee for a month. A contract that starts or ends during the month only counts for its days
+  _fixed(key) {
+    const n = new Date(+key.slice(0, 4), +key.slice(5), 0).getDate();
+    return Array.from({ length: n }, (_, i) => this.contractAt(`${key}-${String(i + 1).padStart(2, "0")}`)?.fixed ?? 0).reduce((a, v) => a + v, 0) / n;
   }
   // The highest hour of each of the three days with the highest peaks
   _peaksOf(key) {
@@ -3555,7 +3570,7 @@ class HuslyDashboard extends LitElement {
         at,
         this._peaksOf(key).map((x) => x[1]),
       );
-    return B && B.sum + (T?.[1] ?? 0) + (this.contractAt(at)?.fixed ?? 0);
+    return B && B.sum + (T?.[1] ?? 0) + this._fixed(key);
   }
   _openMonth(k) {
     this._month = k === this._monthKey() ? null : k;
@@ -7533,7 +7548,7 @@ class HuslyDashboard extends LitElement {
             pk3 = pk2.map((x) => x[1]).filter((v) => v > 0),
             { n, average, ti, T, N } = this._tier(at, pk3),
             kap = T?.[1] ?? 0,
-            fixed = C?.fixed ?? 0,
+            fixed = this._fixed(key),
             tot = B && B.sum + kap + fixed;
           const alt = o === "norgespris" ? "support" : "norgespris",
             hasAlt = this._norway && o !== "none" && !!this.rate(at).norgespris,
@@ -7599,10 +7614,17 @@ class HuslyDashboard extends LitElement {
           if (sm.k !== key) this._loadMonth(sm.k);
           const smKr = sm.k === key ? tot : this._monthSum(sm.k);
           const lost = M?.t ? Math.max(0, M.hours - Q.length - (past ? 0 : 1)) : 0,
-            unpriced = B && past ? Q.filter((x) => x.p == null).length : 0,
+            unpriced = Q.filter((x) => x.p == null).length,
+            even = B && Object.keys(B.by).every((x) => x === "norgespris") && used < SUPPORT_CAP,
             notes = [
               lost > 2 && msg("{0} of {1} hours are missing in the history.", lost, M.hours),
-              unpriced > 2 && msg("The price is missing for {0} hours, which are not part of the cost.", unpriced),
+              unpriced > 2 &&
+                B &&
+                (B.average == null
+                  ? even && msg("There are no spot prices in the history for this month. The cost is still right with Norgespris.")
+                  : even
+                    ? msg("The spot price is missing for {0} hours. That does not change the cost with Norgespris.", unpriced)
+                    : msg("The spot price is missing for {0} hours, which are calculated with the average price of the month.", unpriced)),
               past && B && !n && msg("No grid tariff has been added for this month."),
               past && B && this._norway && !C && msg("No contract has been added for this month, so electricity support is used."),
             ].filter(Boolean);
@@ -7666,7 +7688,7 @@ class HuslyDashboard extends LitElement {
                   B
                     ? html`${this.head(past ? msg("The bill") : msg("Your bill so far"), undefined, "mdi:receipt-text-outline")}
                         <div class="card list bill">
-                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num(B.kwh ? (B.spot / B.kwh) * 100 : 0, 0)))}${Object.entries(B.by).map(([q, v]) => (q === "none" ? nothing : line(SCHEME[q], v)))}${
+                          ${line(B.average == null && even ? msg("Electricity with Norgespris") : msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num(B.kwh ? (B.spot / B.kwh) * 100 : 0, 0)))}${Object.entries(B.by).map(([q, v]) => (q === "none" || (B.average == null && even) ? nothing : line(SCHEME[q], v)))}${
                             B.markup + fixed
                               ? line(msg("Markup and fixed fee"), B.markup + fixed)
                               : html`<div class="row">

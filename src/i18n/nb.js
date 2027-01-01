@@ -763,7 +763,13 @@ export default {
   "Per day": "Per dag",
   "Compared with {0}": "Mot {0}",
   "{0} of {1} hours are missing in the history.": "{0} av {1} timer mangler i historikken.",
-  "The price is missing for {0} hours, which are not part of the cost.": "Prisen mangler for {0} timer, som ikke er med i kostnaden.",
+  "There are no spot prices in the history for this month. The cost is still right with Norgespris.":
+    "Historikken har ingen spotpriser for denne måneden. Kostnaden stemmer likevel med Norgespris.",
+  "The spot price is missing for {0} hours. That does not change the cost with Norgespris.":
+    "Spotprisen mangler for {0} timer. Det endrer ikke kostnaden med Norgespris.",
+  "The spot price is missing for {0} hours, which are calculated with the average price of the month.":
+    "Spotprisen mangler for {0} timer, som er beregnet med snittprisen for måneden.",
+  "Electricity with Norgespris": "Strøm med Norgespris",
   "No grid tariff has been added for this month.": "Det er ikke lagt inn nettleie for denne måneden.",
   "No contract has been added for this month, so electricity support is used.": "Det er ikke lagt inn avtale for denne måneden, så strømstøtte er brukt.",
   "Previous month": "Forrige måned",
