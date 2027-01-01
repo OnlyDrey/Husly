@@ -1277,7 +1277,22 @@ class HuslyDashboard extends LitElement {
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
   _measure() {
     if (!this.isConnected) return;
-    const t = Math.max(0, Math.round(this.getBoundingClientRect().top + window.scrollY));
+    const box = this.getBoundingClientRect(),
+      t = Math.max(0, Math.round(box.top + window.scrollY)),
+      style = getComputedStyle(this),
+      inset = (k) => parseFloat(style.getPropertyValue(`--safe-area-inset-${k}`)) || 0,
+      L = Math.max(0, Math.round(box.left)),
+      R = Math.max(0, Math.round(document.documentElement.clientWidth - box.right)),
+      same = (a, b) => (a && Math.abs(a - b) <= 1 ? a : 0);
+    // A phone on its side has the camera to the left or right. Home Assistant leaves room for it, but not to the left when its
+    // sidebar is hidden. --sl and --sr are what is missing, and --strip-l and --strip-r what it has left empty.
+    for (const [k, v] of Object.entries({
+      "--sl": Math.max(0, inset("left") - L),
+      "--sr": Math.max(0, inset("right") - R),
+      "--strip-l": same(L, inset("left")),
+      "--strip-r": same(R, inset("right")),
+    }))
+      if (this.style.getPropertyValue(k) !== v + "px") this.style.setProperty(k, v + "px");
     if (t !== this._topOffset && t < 200) {
       this._topOffset = t;
       this.style.setProperty("--top", t + "px");

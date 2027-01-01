@@ -11,6 +11,7 @@
 - Contact sensors in locks are included among the doors, and doors and locks show which room they are in.
 - Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu starts with your profile, followed by Home Assistant and Husly. Administrators see how many updates are waiting.
 - Shortcuts in the menu under your picture, chosen under **More > Admin > Shortcuts in the menu** or with **Change shortcuts** in the menu. Pages are grouped by dashboards, apps, settings, system, developer tools and connections, so devices, helpers, automations and logs are one tap away. Add any address yourself, and choose the order.
+- The menu no longer ends up under the camera of a phone on its side.
 - The bill includes hours where the spot price is missing from the history. They used to be left out, also from the grid tariff and Norgespris, so the cost was too low.
 - The fixed fee is divided by days when a contract starts during the month.
 - The level on a room is the average of all its dimmable lights, also those that are off. Lamps that can only be on or off no longer count as 100%. Drag the room to dim it: the lights that are on change first, and the others are used when those are not enough.

@@ -455,4 +455,9 @@ card.hass = {
     },
   },
 };
+// A phone on its side in Home Assistant without the sidebar: there is only room for the camera to the right
+if (query.has("side")) {
+  for (const k of ["left", "right"]) document.documentElement.style.setProperty(`--safe-area-inset-${k}`, "59px");
+  document.body.style.paddingRight = "59px";
+}
 document.body.append(card);

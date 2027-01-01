@@ -131,6 +131,18 @@ for (const width of [393, 1440]) {
     [true, 0],
   );
   await page.setViewportSize({ width, height: 950 });
+  await page.goto("about:blank");
+  await page.goto(`${base}?theme=dark&side#home`);
+  await page.waitForTimeout(300);
+  check(
+    "a phone on its side has room for the camera",
+    await page.evaluate(() => {
+      const c = document.querySelector("husly-dashboard"),
+        x = (s) => c.shadowRoot.querySelector(s).getBoundingClientRect();
+      return [Math.min(x("nav button").left, x("h1").left) >= 59, x("main > header").right <= innerWidth - 59, c.style.getPropertyValue("--strip-r")];
+    }),
+    [true, true, "59px"],
+  );
   await go("climate/shades");
   await button(/^Close all/).click();
   await page.waitForTimeout(900);

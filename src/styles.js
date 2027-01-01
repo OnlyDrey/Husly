@@ -88,7 +88,9 @@ export const styles = css`
   main {
     --pt: var(--husly-top, 18px);
     --px: 14px;
-    padding: var(--pt) var(--px) calc(92px + env(safe-area-inset-bottom));
+    --ml: calc(var(--px) + var(--sl, 0px));
+    --mr: calc(var(--px) + var(--sr, 0px));
+    padding: var(--pt) var(--mr) calc(92px + env(safe-area-inset-bottom)) var(--ml);
   }
   header {
     display: flex;
@@ -142,7 +144,8 @@ export const styles = css`
     display: flex;
     background: var(--card);
     border-top: 1px solid var(--line);
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom) * 0.6);
+    padding: 4px calc(6px + var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) calc(4px + env(safe-area-inset-bottom) * 0.6)
+      calc(6px + var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
     box-shadow: 0 -8px 24px rgb(0 0 0/0.18);
   }
   nav button {
@@ -1327,7 +1330,8 @@ export const styles = css`
     background: rgb(0 0 0/0.6);
     display: grid;
     place-items: end center;
-    padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+    padding: 14px max(14px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) calc(20px + env(safe-area-inset-bottom))
+      max(14px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
   }
   .dlg {
     background: var(--card);
@@ -1358,12 +1362,13 @@ export const styles = css`
   :host([size="l"]) main {
     --pt: 22px;
     --px: 24px;
-    padding: var(--pt) var(--px) 36px;
+    --ml: var(--px);
+    padding: var(--pt) var(--mr) 36px var(--ml);
   }
   :host([size="m"]) .app,
   :host([size="l"]) .app {
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: calc(76px + var(--sl, 0px)) minmax(0, 1fr);
   }
   :host([size="m"]) nav,
   :host([size="l"]) nav {
@@ -1375,10 +1380,11 @@ export const styles = css`
     flex-direction: column;
     justify-content: flex-start;
     gap: 4px;
-    padding: 14px 6px;
+    padding: 14px 6px 14px calc(6px + var(--sl, 0px));
     border-top: 0;
     border-right: 1px solid var(--line);
     box-shadow: none;
+    overflow-y: auto;
   }
   :host([size="m"]) nav button,
   :host([size="l"]) nav button {
@@ -1465,7 +1471,8 @@ export const styles = css`
   :host([size="l"]) main {
     --pt: 24px;
     --px: 32px;
-    padding: var(--pt) var(--px) 40px;
+    --ml: var(--px);
+    padding: var(--pt) var(--mr) 40px var(--ml);
   }
   :host([size="l"]) .mas {
     max-width: none;
@@ -4559,8 +4566,8 @@ export const styles = css`
     position: sticky;
     z-index: 3;
     top: var(--top, var(--header-height, 0px));
-    margin: calc(-1 * var(--pt)) calc(-1 * var(--px)) 8px;
-    padding: var(--pt) var(--px) 6px;
+    margin: calc(-1 * var(--pt)) calc(-1 * var(--mr)) 8px calc(-1 * var(--ml));
+    padding: var(--pt) var(--mr) 6px var(--ml);
     background: var(--bg);
   }
   main > header::after {
@@ -5208,5 +5215,39 @@ export const styles = css`
   }
   .chart.hum .line polygon {
     fill: var(--hum);
+  }
+  /* The empty area next to the page on a phone on its side */
+  .app::before,
+  .app::after {
+    content: "";
+    position: fixed;
+    z-index: 4;
+    inset: 0 auto 0 0;
+    width: var(--strip-l, 0px);
+    background: var(--bg);
+  }
+  .app::after {
+    inset: 0 0 0 auto;
+    width: var(--strip-r, 0px);
+  }
+  :host([size="m"]) .app::before,
+  :host([size="l"]) .app::before {
+    background: var(--card);
+  }
+  /* A phone on its side */
+  @media (max-height: 460px) {
+    :host([size="m"]) main,
+    :host([size="l"]) main {
+      --pt: 12px;
+    }
+    :host([size="m"]) nav,
+    :host([size="l"]) nav {
+      gap: 2px;
+      padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    :host([size="m"]) nav button,
+    :host([size="l"]) nav button {
+      height: 52px;
+    }
   }
 `;
