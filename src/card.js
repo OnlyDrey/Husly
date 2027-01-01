@@ -1749,13 +1749,28 @@ class HuslyDashboard extends LitElement {
   _down(ev, e) {
     if (!ev.target.closest(".ico") && this._dimmable(this.st(e))) this._pull(ev, e, pct(this.st(e)), (v) => this._bright(e, v));
   }
+  // How lit a room is: the average of all lights that can be dimmed, where a light that is off counts as 0.
+  // A lamp that can only be on or off says nothing about the level, unless the room has no other lights.
+  _roomLevel(ls) {
+    const dim = ls.filter((e) => this._dimmable(this.st(e))),
+      sum = dim.reduce((q, e) => q + pct(this.st(e)), 0);
+    if (!dim.length) return ls.length ? Math.round((this.on(ls).length / ls.length) * 100) : 0;
+    return sum && Math.max(1, Math.round(sum / dim.length));
+  }
   _downRoom(ev, name, ls, start) {
-    // dims the lights that are on, or all of them if the room is dark
-    if (ev.target.closest(".tog")) return;
+    const dim = ls.filter((e) => this._dimmable(this.st(e)));
+    if (ev.target.closest(".tog") || !dim.length) return;
     this._pull(ev, name, start, (v) => {
-      const on = this.on(ls),
-        t = (on.length ? on : ls).filter((e) => this._dimmable(this.st(e)));
-      if (t.length) v < 1 ? this.call("light", "turn_off", {}, ls) : this.call("light", "turn_on", { brightness_pct: v }, t);
+      if (v === start) return;
+      if (v < 1) return this.call("light", "turn_off", {}, ls);
+      // The lights that are on change first. The others are only turned on when those are not enough, so that the
+      // room gets the level that was chosen without lighting more lamps than needed.
+      const on = this.on(dim),
+        off = dim.filter((e) => !on.includes(e)),
+        total = v * dim.length,
+        set = (l, p) => this.call("light", "turn_on", { brightness_pct: Math.min(100, Math.max(1, Math.round(p))) }, l);
+      if (on.length) set(on, total / on.length);
+      if (off.length && total > on.length * 100) set(off, (total - on.length * 100) / off.length);
     });
   }
   _pull(ev, e, start, done) {
@@ -4003,12 +4018,14 @@ class HuslyDashboard extends LitElement {
       h = this.val(r.humidity);
     const hv = this.hvac(r);
     if (!ls.length && t == null && !arr(r.climate).some((e) => this.ok(e)) && !r.auto?.count) return nothing;
-    const avg = n ? Math.round(this.on(ls).reduce((q, e) => q + pct(this.st(e)), 0) / n) : 0,
-      v = this._dragLight?.e === r.name ? this._dragLight.v : avg;
+    const level = this._roomLevel(ls),
+      pull = this._dragLight?.e === r.name,
+      v = pull ? this._dragLight.v : level,
+      dims = ls.some((e) => this._dimmable(this.st(e)));
     return html`<div
-      class="room ${v ? "on" : ""} ${this._dragLight?.e === r.name ? "drag" : ""}"
+      class="room ${v || (n && !pull) ? "on" : ""} ${pull ? "drag" : ""}"
       style="--v:${v}%"
-      @pointerdown=${(ev) => ls.length && this._downRoom(ev, r.name, ls, avg)}
+      @pointerdown=${(ev) => ls.length && this._downRoom(ev, r.name, ls, level)}
     >
       <button
         class="open"
@@ -4021,7 +4038,7 @@ class HuslyDashboard extends LitElement {
       </div>
       <b class="rn">${r.name}</b>
       <div class="rm">
-        ${t == null ? nothing : html`<span class="big-t">${this.ic("mdi:thermometer")}${hv ? html`<ha-icon class="hv ${hv[0]}" .icon=${hv[1]} role="img" aria-label=${hv[2]}></ha-icon>` : nothing}${num(t)}°</span>`}${h == null ? nothing : html`<span class="hu ${h > (this._c.humidity_limit ?? 65) ? "high" : ""}">${this.ic(h > (this._c.humidity_limit ?? 65) ? "mdi:water-alert" : "mdi:water-percent")}${num(h, 0)}${percent()}${h > (this._c.humidity_limit ?? 65) ? msg(" high") : ""}</span>`}${v ? html`<span class="li">${this.ic("mdi:lightbulb-on")}${v}${percent()}</span>` : ls.length ? html`<span class="li">${this.ic("mdi:lightbulb-off-outline")}${msg("Off")}</span>` : nothing}
+        ${t == null ? nothing : html`<span class="big-t">${this.ic("mdi:thermometer")}${hv ? html`<ha-icon class="hv ${hv[0]}" .icon=${hv[1]} role="img" aria-label=${hv[2]}></ha-icon>` : nothing}${num(t)}°</span>`}${h == null ? nothing : html`<span class="hu ${h > (this._c.humidity_limit ?? 65) ? "high" : ""}">${this.ic(h > (this._c.humidity_limit ?? 65) ? "mdi:water-alert" : "mdi:water-percent")}${num(h, 0)}${percent()}${h > (this._c.humidity_limit ?? 65) ? msg(" high") : ""}</span>`}${v && dims ? html`<span class="li">${this.ic("mdi:lightbulb-on")}${v}${percent()}</span>` : n && !pull ? html`<span class="li">${this.ic("mdi:lightbulb-on")}${msg("On")}</span>` : ls.length ? html`<span class="li">${this.ic("mdi:lightbulb-off-outline")}${msg("Off")}</span>` : nothing}
       </div>
     </div>`;
   }

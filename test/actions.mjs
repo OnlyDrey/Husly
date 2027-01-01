@@ -35,6 +35,39 @@ for (const width of [393, 1440]) {
   check("arming asks first", await calls(), []);
   await page.getByRole("button", { name: "Turn on", exact: true }).last().click();
   check("arm away", await calls(), [["alarm_control_panel.alarm_arm_away", {}, "alarm_control_panel.home"]]);
+  const room = (name) => page.locator(".room", { has: page.getByRole("button", { name: `Open ${name}`, exact: true }) }),
+    level = (name) => room(name).evaluate((x) => [x.style.getPropertyValue("--v"), x.querySelector(".li").innerText.trim()]),
+    set = (l) =>
+      page.evaluate((l) => {
+        const c = document.querySelector("husly-dashboard"),
+          states = { ...c._hass.states };
+        for (const [e, state, brightness] of l) states[e] = { ...states[e], state, attributes: { ...states[e].attributes, brightness } };
+        c.hass = { ...c._hass, states };
+      }, l),
+    pull = async (name, by) => {
+      await room(name).scrollIntoViewIfNeeded();
+      const r = await room(name).boundingBox(),
+        x = r.x + r.width * (by > 0 ? 0.05 : 0.95),
+        y = r.y + r.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + r.width * by, y, { steps: 5 });
+      await page.mouse.up();
+      return (await calls()).map(([s, d, e]) => [s, d.brightness_pct, e]);
+    };
+  await go("home");
+  check("a light that is off lowers the level of the room", await level("Bedroom"), ["10%", "10%"]);
+  check("the light that is on is dimmed first", await pull("Bedroom", 0.2), [["light.turn_on", 60, ["light.bedroom_reading_light"]]]);
+  await page.waitForTimeout(1000);
+  check("the others are used when it is not enough", await pull("Bedroom", 0.6), [
+    ["light.turn_on", 100, ["light.bedroom_reading_light"]],
+    ["light.turn_on", 40, ["light.bedroom_ceiling"]],
+  ]);
+  await set([["light.garden_wall_lights", "off"]]);
+  await page.waitForTimeout(100);
+  check("a lamp that can only be on or off has no level", await level("Garden"), ["0%", "On"]);
+  check("and the other light can still be dimmed", await pull("Garden", 0.3), [["light.turn_on", 30, ["light.garden_wall_lights"]]]);
+
   await go("lights");
   await button("Edit page").click();
   await button("Add section").click();

@@ -40,6 +40,12 @@ Husly suggests, and you decide. Nothing else is left out without being visible i
 | Which sensors the weather, temperature, price, usage and mail come from | **More > Admin > Sources** |
 | Heat pump and vacuum are not on Home | Edit **Home** > **Sections** |
 
+## The level of a room
+
+The level on a room is the average of the lights that can be dimmed, and a light that is off counts as 0%. A room with one light at 100% and one that is off shows 50%. Lamps that can only be on or off do not count. When they are the only ones that are on, the room shows **On**.
+
+Drag the room sideways to dim it. The lights that are on change first. The others are only turned on when those are not enough for the level you chose. Drag all the way down to turn everything off.
+
 ## Edit
 
 Press the pencil next to your picture at the top right. It is on every page that can be edited. Nothing you do in Edit changes your devices or their names in Home Assistant.
