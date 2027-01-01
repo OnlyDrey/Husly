@@ -1275,24 +1275,40 @@ class HuslyDashboard extends LitElement {
     this.style.setProperty("--free-top", Math.max(0, Math.round(v.offsetTop)) + "px");
   };
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
+  // A phone on its side has the camera to the left or right. Home Assistant leaves room for it, but not to the left when its
+  // sidebar is hidden. An iPhone also reports the same room on both sides, so the way it is turned tells where the camera is.
+  _sides() {
+    const style = getComputedStyle(this),
+      inset = (k) => parseFloat(style.getPropertyValue(`--safe-area-inset-${k}`)) || 0,
+      l = inset("left"),
+      r = inset("right"),
+      turn = window.orientation ?? screen.orientation?.angle,
+      both = l > 0 && l === r,
+      // The other side only needs to stay clear of the round corners
+      need = { l: both && (turn === -90 || turn === 270) ? Math.min(l, 12) : l, r: both && turn === 90 ? Math.min(r, 12) : r },
+      gaps = () => {
+        const b = this.getBoundingClientRect();
+        return { l: Math.max(0, Math.round(b.left)), r: Math.max(0, Math.round(document.documentElement.clientWidth - b.right)) };
+      },
+      set = (k, v) => this.style.getPropertyValue(k) !== v + "px" && this.style.setProperty(k, v + "px"),
+      same = (a, b) => b > 0 && Math.abs(a - b) <= 1;
+    // Takes back what Home Assistant has left empty on the side without the camera
+    set("--pull-l", 0);
+    set("--pull-r", 0);
+    const from = gaps(),
+      empty = { l: same(from.l, l), r: same(from.r, r) };
+    for (const k of ["l", "r"]) if (empty[k]) set(`--pull-${k}`, Math.max(0, from[k] - need[k]));
+    // --sl and --sr are what is still missing, and --strip-l and --strip-r what is empty and gets the color of the page
+    const now = gaps();
+    for (const k of ["l", "r"]) {
+      set(`--s${k}`, Math.max(0, need[k] - now[k]));
+      set(`--strip-${k}`, empty[k] ? now[k] : 0);
+    }
+  }
   _measure() {
     if (!this.isConnected) return;
-    const box = this.getBoundingClientRect(),
-      t = Math.max(0, Math.round(box.top + window.scrollY)),
-      style = getComputedStyle(this),
-      inset = (k) => parseFloat(style.getPropertyValue(`--safe-area-inset-${k}`)) || 0,
-      L = Math.max(0, Math.round(box.left)),
-      R = Math.max(0, Math.round(document.documentElement.clientWidth - box.right)),
-      same = (a, b) => (a && Math.abs(a - b) <= 1 ? a : 0);
-    // A phone on its side has the camera to the left or right. Home Assistant leaves room for it, but not to the left when its
-    // sidebar is hidden. --sl and --sr are what is missing, and --strip-l and --strip-r what it has left empty.
-    for (const [k, v] of Object.entries({
-      "--sl": Math.max(0, inset("left") - L),
-      "--sr": Math.max(0, inset("right") - R),
-      "--strip-l": same(L, inset("left")),
-      "--strip-r": same(R, inset("right")),
-    }))
-      if (this.style.getPropertyValue(k) !== v + "px") this.style.setProperty(k, v + "px");
+    this._sides();
+    const t = Math.max(0, Math.round(this.getBoundingClientRect().top + window.scrollY));
     if (t !== this._topOffset && t < 200) {
       this._topOffset = t;
       this.style.setProperty("--top", t + "px");
@@ -1323,6 +1339,8 @@ class HuslyDashboard extends LitElement {
     [100, 600, 2000].forEach((t) => setTimeout(() => this._measure(), t));
     this._applyKiosk();
     window.addEventListener("resize", (this._onSize ??= () => this._measure()));
+    // Turning a phone from one side to the other does not change the size
+    window.addEventListener("orientationchange", this._onSize);
     if (this._hass) {
       this._loadHist();
       this._loadPref();
@@ -1335,6 +1353,7 @@ class HuslyDashboard extends LitElement {
     this._draft.stop();
     this._applyKiosk(false);
     window.removeEventListener("resize", this._onSize);
+    window.removeEventListener("orientationchange", this._onSize);
     this._unWx();
     this._ntSub?.p?.then((u) => u?.()).catch(() => {});
     this._ntSub = null;

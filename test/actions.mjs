@@ -143,6 +143,25 @@ for (const width of [393, 1440]) {
     }),
     [true, true, "59px"],
   );
+
+  for (const [side, want] of [
+    ["left", [59, 12]],
+    ["right", [12, 59]],
+  ]) {
+    await page.goto("about:blank");
+    await page.goto(`${base}?theme=dark&side=${side}#home`);
+    await page.waitForTimeout(300);
+    check(
+      `only the side with the camera has room for it: ${side}`,
+      await page.evaluate(() => {
+        const c = document.querySelector("husly-dashboard"),
+          nav = c.shadowRoot.querySelector("nav"),
+          px = (k) => parseFloat(c.style.getPropertyValue(k));
+        return [nav.getBoundingClientRect().left + px("--sl"), innerWidth - c.getBoundingClientRect().right + px("--sr")];
+      }),
+      want,
+    );
+  }
   await go("climate/shades");
   await button(/^Close all/).click();
   await page.waitForTimeout(900);

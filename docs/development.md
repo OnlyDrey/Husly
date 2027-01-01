@@ -14,7 +14,7 @@ The demo is an invented house without a Home Assistant server. Options go in the
 
 `demo.html?theme=dark&lang=nb&country=US&currency=USD&clock=12&guest=1&bare=1#climate/heating`
 
-`system={"hidden":{"light.hall_ceiling":true}}` sets the shared preferences, URL-encoded. `bare` removes all configuration, which shows what a new user gets. `guest` shows what a user who is not an administrator sees. `side` is a phone on its side, with room for the camera to the right only. Set `CHROME=/path/to/chrome` to test with a browser you already have.
+`system={"hidden":{"light.hall_ceiling":true}}` sets the shared preferences, URL-encoded. `bare` removes all configuration, which shows what a new user gets. `guest` shows what a user who is not an administrator sees. `side` is a phone on its side, with room for the camera to the right only. `side=left` and `side=right` say where the camera is. Set `CHROME=/path/to/chrome` to test with a browser you already have.
 
 | File | Content |
 | --- | --- |

@@ -459,5 +459,7 @@ card.hass = {
 if (query.has("side")) {
   for (const k of ["left", "right"]) document.documentElement.style.setProperty(`--safe-area-inset-${k}`, "59px");
   document.body.style.paddingRight = "59px";
+  // side=left or side=right is where the camera is
+  if (query.get("side")) Object.defineProperty(window, "orientation", { value: query.get("side") === "left" ? 90 : -90, configurable: true });
 }
 document.body.append(card);

@@ -5216,6 +5216,9 @@ export const styles = css`
   .chart.hum .line polygon {
     fill: var(--hum);
   }
+  :host {
+    margin-inline: calc(-1 * var(--pull-l, 0px)) calc(-1 * var(--pull-r, 0px));
+  }
   /* The empty area next to the page on a phone on its side */
   .app::before,
   .app::after {
