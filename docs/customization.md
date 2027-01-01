@@ -84,7 +84,15 @@ To separate them again, press the name of the dishwasher and choose **Nothing** 
 
 ### The menu under your picture
 
-Notifications, the sidebar and settings are always there. Administrators also see **Updates** when there are any. Under **More > Admin > Shortcuts in the menu** you can add pages from the sidebar of Home Assistant, such as HACS or History. Each user only sees the pages they have access to.
+Notifications, the sidebar and settings are always there. Administrators also see **Updates** when there are any.
+
+Administrators choose the shortcuts for everyone with **Change shortcuts** in the menu, which opens **More > Admin > Shortcuts in the menu**:
+
+- **Pages in groups.** Dashboards, apps and integrations, and the other pages in the sidebar are found automatically. Below them are the pages in the settings of Home Assistant, such as Devices, Helpers, Automations, Logs and the developer tools.
+- **Your own.** Press **Add your own shortcut** and give it a name, an icon and an address. The address can be a page in Home Assistant, such as `/config/devices/dashboard?domain=mqtt`, or a web address, which opens in a new tab.
+- **Order.** Drag the chosen shortcuts, or use the arrows. Press the cross to remove one.
+
+Each user only sees the pages they have access to. Another dashboard is a shortcut like any other, so two dashboards can link to each other.
 
 ### Where changes are stored
 

@@ -1,38 +1,38 @@
 // Husly 1.1.0 | MIT | https://github.com/OnlyDrey/husly
-var at=(_,t,e)=>()=>{if(e)throw e[0];try{return _&&(t=_(_=0)),t}catch(s){throw e=[s],s}};var fs=(_,t)=>()=>{try{return t||_((t={exports:{}}).exports,t),t.exports}catch(e){throw t=0,e}};var re,oe,Me,bi,Kt,vi,He,_i,Le,Pe=at(()=>{re=globalThis,oe=re.ShadowRoot&&(re.ShadyCSS===void 0||re.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Me=Symbol(),bi=new WeakMap,Kt=class{constructor(t,e,s){if(this._$cssResult$=!0,s!==Me)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(oe&&t===void 0){let s=e!==void 0&&e.length===1;s&&(t=bi.get(e)),
-t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),s&&bi.set(e,t))}return t}toString(){return this.cssText}},vi=_=>new Kt(typeof _=="string"?_:_+"",void 0,Me),He=(_,...t)=>{let e=_.length===1?_[0]:t.reduce((s,a,r)=>s+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(a)+_[r+1],_[0]);return new Kt(
-e,_,Me)},_i=(_,t)=>{if(oe)_.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let s=document.createElement("style"),a=re.litNonce;a!==void 0&&s.setAttribute("nonce",a),s.textContent=e.cssText,_.appendChild(s)}},Le=oe?_=>_:_=>_ instanceof CSSStyleSheet?(t=>{let e="";for(let s of t.cssRules)e+=s.cssText;return vi(e)})(_):_});var bs,vs,_s,ws,$s,ys,ne,wi,xs,ks,Gt,je,yi,$i,gt,le=at(()=>{Pe();Pe();({is:bs,defineProperty:vs,getOwnPropertyDescriptor:_s,getOwnPropertyNames:ws,getOwnPropertySymbols:$s,getPrototypeOf:ys}=Object),ne=globalThis,wi=ne.trustedTypes,xs=wi?wi.emptyScript:"",ks=ne.reactiveElementPolyfillSupport,Gt=(_,t)=>_,je={toAttribute(_,t){switch(t){case Boolean:_=_?xs:null;break;case Object:case Array:_=_==null?_:JSON.stringify(_)}return _},fromAttribute(_,t){let e=_;switch(t){case Boolean:e=_!==null;break;case Number:
-e=_===null?null:Number(_);break;case Object:case Array:try{e=JSON.parse(_)}catch{e=null}}return e}},yi=(_,t)=>!bs(_,t),$i={attribute:!0,type:String,converter:je,reflect:!1,useDefault:!1,hasChanged:yi};Symbol.metadata??=Symbol("metadata"),ne.litPropertyMetadata??=new WeakMap;gt=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=$i){if(e.state&&(e.attribute=
-!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let s=Symbol(),a=this.getPropertyDescriptor(t,s,e);a!==void 0&&vs(this.prototype,t,a)}}static getPropertyDescriptor(t,e,s){let{get:a,set:r}=_s(this.prototype,t)??{get(){return this[e]},set(o){this[e]=o}};return{get:a,set(o){let n=a?.call(this);r?.call(this,o),this.requestUpdate(t,n,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.
-get(t)??$i}static _$Ei(){if(this.hasOwnProperty(Gt("elementProperties")))return;let t=ys(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(Gt("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Gt("properties"))){let e=this.properties,s=[...ws(e),...$s(e)];for(let a of s)this.createProperty(a,e[a])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)
+var at=(_,t,e)=>()=>{if(e)throw e[0];try{return _&&(t=_(_=0)),t}catch(s){throw e=[s],s}};var fs=(_,t)=>()=>{try{return t||_((t={exports:{}}).exports,t),t.exports}catch(e){throw t=0,e}};var oe,le,Me,bi,Kt,vi,He,_i,Le,je=at(()=>{oe=globalThis,le=oe.ShadowRoot&&(oe.ShadyCSS===void 0||oe.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Me=Symbol(),bi=new WeakMap,Kt=class{constructor(t,e,s){if(this._$cssResult$=!0,s!==Me)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(le&&t===void 0){let s=e!==void 0&&e.length===1;s&&(t=bi.get(e)),
+t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),s&&bi.set(e,t))}return t}toString(){return this.cssText}},vi=_=>new Kt(typeof _=="string"?_:_+"",void 0,Me),He=(_,...t)=>{let e=_.length===1?_[0]:t.reduce((s,a,r)=>s+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(a)+_[r+1],_[0]);return new Kt(
+e,_,Me)},_i=(_,t)=>{if(le)_.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let s=document.createElement("style"),a=oe.litNonce;a!==void 0&&s.setAttribute("nonce",a),s.textContent=e.cssText,_.appendChild(s)}},Le=le?_=>_:_=>_ instanceof CSSStyleSheet?(t=>{let e="";for(let s of t.cssRules)e+=s.cssText;return vi(e)})(_):_});var bs,vs,_s,ws,$s,ys,ce,wi,ks,xs,Yt,Pe,yi,$i,gt,he=at(()=>{je();je();({is:bs,defineProperty:vs,getOwnPropertyDescriptor:_s,getOwnPropertyNames:ws,getOwnPropertySymbols:$s,getPrototypeOf:ys}=Object),ce=globalThis,wi=ce.trustedTypes,ks=wi?wi.emptyScript:"",xs=ce.reactiveElementPolyfillSupport,Yt=(_,t)=>_,Pe={toAttribute(_,t){switch(t){case Boolean:_=_?ks:null;break;case Object:case Array:_=_==null?_:JSON.stringify(_)}return _},fromAttribute(_,t){let e=_;switch(t){case Boolean:e=_!==null;break;case Number:
+e=_===null?null:Number(_);break;case Object:case Array:try{e=JSON.parse(_)}catch{e=null}}return e}},yi=(_,t)=>!bs(_,t),$i={attribute:!0,type:String,converter:Pe,reflect:!1,useDefault:!1,hasChanged:yi};Symbol.metadata??=Symbol("metadata"),ce.litPropertyMetadata??=new WeakMap;gt=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=$i){if(e.state&&(e.attribute=
+!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let s=Symbol(),a=this.getPropertyDescriptor(t,s,e);a!==void 0&&vs(this.prototype,t,a)}}static getPropertyDescriptor(t,e,s){let{get:a,set:r}=_s(this.prototype,t)??{get(){return this[e]},set(n){this[e]=n}};return{get:a,set(n){let o=a?.call(this);r?.call(this,n),this.requestUpdate(t,o,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.
+get(t)??$i}static _$Ei(){if(this.hasOwnProperty(Yt("elementProperties")))return;let t=ys(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(Yt("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Yt("properties"))){let e=this.properties,s=[...ws(e),...$s(e)];for(let a of s)this.createProperty(a,e[a])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)
 for(let[s,a]of e)this.elementProperties.set(s,a)}this._$Eh=new Map;for(let[e,s]of this.elementProperties){let a=this._$Eu(e,s);a!==void 0&&this._$Eh.set(a,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let s=new Set(t.flat(1/0).reverse());for(let a of s)e.unshift(Le(a))}else t!==void 0&&e.push(Le(t));return e}static _$Eu(t,e){let s=e.attribute;return s===!1?void 0:typeof s=="string"?s:typeof t=="string"?t.toLowerCase():void 0}constructor(){
 super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let s of e.keys())this.hasOwnProperty(s)&&(t.set(
 s,this[s]),delete this[s]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return _i(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,s){this._$AK(t,s)}_$ET(t,e){let s=this.constructor.elementProperties.
-get(t),a=this.constructor._$Eu(t,s);if(a!==void 0&&s.reflect===!0){let r=(s.converter?.toAttribute!==void 0?s.converter:je).toAttribute(e,s.type);this._$Em=t,r==null?this.removeAttribute(a):this.setAttribute(a,r),this._$Em=null}}_$AK(t,e){let s=this.constructor,a=s._$Eh.get(t);if(a!==void 0&&this._$Em!==a){let r=s.getPropertyOptions(a),o=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:je;this._$Em=a;let n=o.fromAttribute(e,r.type);this[a]=
-n??this._$Ej?.get(a)??n,this._$Em=null}}requestUpdate(t,e,s,a=!1,r){if(t!==void 0){let o=this.constructor;if(a===!1&&(r=this[t]),s??=o.getPropertyOptions(t),!((s.hasChanged??yi)(r,e)||s.useDefault&&s.reflect&&r===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,s))))return;this.C(t,e,s)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:a,wrapped:r},o){s&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),r!==!0||o!==void 0)||(this._$AL.has(t)||(this.hasUpdated||
+get(t),a=this.constructor._$Eu(t,s);if(a!==void 0&&s.reflect===!0){let r=(s.converter?.toAttribute!==void 0?s.converter:Pe).toAttribute(e,s.type);this._$Em=t,r==null?this.removeAttribute(a):this.setAttribute(a,r),this._$Em=null}}_$AK(t,e){let s=this.constructor,a=s._$Eh.get(t);if(a!==void 0&&this._$Em!==a){let r=s.getPropertyOptions(a),n=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:Pe;this._$Em=a;let o=n.fromAttribute(e,r.type);this[a]=
+o??this._$Ej?.get(a)??o,this._$Em=null}}requestUpdate(t,e,s,a=!1,r){if(t!==void 0){let n=this.constructor;if(a===!1&&(r=this[t]),s??=n.getPropertyOptions(t),!((s.hasChanged??yi)(r,e)||s.useDefault&&s.reflect&&r===this._$Ej?.get(t)&&!this.hasAttribute(n._$Eu(t,s))))return;this.C(t,e,s)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:a,wrapped:r},n){s&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,n??e??this[t]),r!==!0||n!==void 0)||(this._$AL.has(t)||(this.hasUpdated||
 s||(e=void 0),this._$AL.set(t,e)),a===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[a,r]of this._$Ep)this[a]=r;this._$Ep=void 0}let s=this.constructor.elementProperties;
-if(s.size>0)for(let[a,r]of s){let{wrapped:o}=r,n=this[a];o!==!0||this._$AL.has(a)||n===void 0||this.C(a,void 0,r,n)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(s=>s.hostUpdate?.()),this.update(e)):this._$EM()}catch(s){throw t=!1,this._$EM(),s}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){
-return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};gt.elementStyles=[],gt.shadowRootOptions={mode:"open"},gt[Gt("elementProperties")]=new Map,gt[Gt("finalized")]=new Map,ks?.({ReactiveElement:gt}),(ne.reactiveElementVersions??=[]).push("2.1.2")});function Di(_,t){if(!Fe(_)||!_.hasOwnProperty("raw"))throw Error("invalid template strings array");return ki!==void 0?ki.createHTML(t):t}function Ot(_,t,e=_,s){if(t===lt)return t;let a=s!==void 0?e._$Co?.[s]:e._$Cl,r=Xt(t)?void 0:t._$litDirective$;return a?.constructor!==r&&(a?._$AO?.(!1),r===void 0?a=void 0:(a=new r(_),a._$AT(_,e,s)),s!==void 0?(e._$Co??=[])[s]=a:e._$Cl=a),a!==void 0&&(t=Ot(_,a._$AS(_,t.values),a,s)),t}var We,xi,ce,ki,Ie,ft,Ue,Ss,Nt,qt,Xt,Fe,Ti,Re,Yt,Si,Ai,St,Ni,Oi,Ei,Ve,l,Be,Is,
-lt,f,Ci,At,zi,Jt,he,Pt,Ct,de,pe,me,ue,Mi,As,Hi,Tt=at(()=>{We=globalThis,xi=_=>_,ce=We.trustedTypes,ki=ce?ce.createPolicy("lit-html",{createHTML:_=>_}):void 0,Ie="$lit$",ft=`lit$${Math.random().toFixed(9).slice(2)}$`,Ue="?"+ft,Ss=`<${Ue}>`,Nt=document,qt=()=>Nt.createComment(""),Xt=_=>_===null||typeof _!="object"&&typeof _!="function",Fe=Array.isArray,Ti=_=>Fe(_)||typeof _?.[Symbol.iterator]=="function",Re=`[ 	
-\f\r]`,Yt=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Si=/-->/g,Ai=/>/g,St=RegExp(`>|${Re}(?:([^\\s"'>=/]+)(${Re}*=${Re}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Ni=/'/g,Oi=/"/g,Ei=/^(?:script|style|textarea|title)$/i,Ve=_=>(t,...e)=>({_$litType$:_,strings:t,values:e}),l=Ve(1),Be=Ve(2),Is=Ve(3),lt=Symbol.for("lit-noChange"),f=Symbol.for("lit-nothing"),Ci=new WeakMap,At=Nt.createTreeWalker(Nt,129);zi=(_,t)=>{let e=_.length-1,s=[],a,r=t===2?"<svg>":t===3?"<math>":"",o=Yt;for(let n=0;n<e;n++){let h=_[n],d,c,p=-1,u=0;for(;u<h.length&&(o.lastIndex=u,c=o.exec(h),c!==null);)u=o.lastIndex,o===Yt?c[1]==="!--"?o=Si:c[1]!==void 0?o=Ai:
-c[2]!==void 0?(Ei.test(c[2])&&(a=RegExp("</"+c[2],"g")),o=St):c[3]!==void 0&&(o=St):o===St?c[0]===">"?(o=a??Yt,p=-1):c[1]===void 0?p=-2:(p=o.lastIndex-c[2].length,d=c[1],o=c[3]===void 0?St:c[3]==='"'?Oi:Ni):o===Oi||o===Ni?o=St:o===Si||o===Ai?o=Yt:(o=St,a=void 0);let m=o===St&&_[n+1].startsWith("/>")?" ":"";r+=o===Yt?h+Ss:p>=0?(s.push(d),h.slice(0,p)+Ie+h.slice(p)+ft+m):h+ft+(p===-2?n:m)}return[Di(_,r+(_[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),s]},Jt=class _{constructor({strings:t,_$litType$:e},s){
-let a;this.parts=[];let r=0,o=0,n=t.length-1,h=this.parts,[d,c]=zi(t,e);if(this.el=_.createElement(d,s),At.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(a=At.nextNode())!==null&&h.length<n;){if(a.nodeType===1){if(a.hasAttributes())for(let p of a.getAttributeNames())if(p.endsWith(Ie)){let u=c[o++],m=a.getAttribute(p).split(ft),v=/([.?@])?(.*)/.exec(u);h.push({type:1,index:r,name:v[2],strings:m,ctor:v[1]==="."?de:v[1]==="?"?pe:v[1]===
-"@"?me:Ct}),a.removeAttribute(p)}else p.startsWith(ft)&&(h.push({type:6,index:r}),a.removeAttribute(p));if(Ei.test(a.tagName)){let p=a.textContent.split(ft),u=p.length-1;if(u>0){a.textContent=ce?ce.emptyScript:"";for(let m=0;m<u;m++)a.append(p[m],qt()),At.nextNode(),h.push({type:2,index:++r});a.append(p[u],qt())}}}else if(a.nodeType===8)if(a.data===Ue)h.push({type:2,index:r});else{let p=-1;for(;(p=a.data.indexOf(ft,p+1))!==-1;)h.push({type:7,index:r}),p+=ft.length-1}r++}}static createElement(t,e){
-let s=Nt.createElement("template");return s.innerHTML=t,s}};he=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:s}=this._$AD,a=(t?.creationScope??Nt).importNode(e,!0);At.currentNode=a;let r=At.nextNode(),o=0,n=0,h=s[0];for(;h!==void 0;){if(o===h.index){let d;h.type===2?d=new Pt(r,r.nextSibling,this,t):h.type===1?d=new h.ctor(r,h.name,h.strings,this,t):h.type===6&&
-(d=new ue(r,this,t)),this._$AV.push(d),h=s[++n]}o!==h?.index&&(r=At.nextNode(),o++)}return At.currentNode=Nt,a}p(t){let e=0;for(let s of this._$AV)s!==void 0&&(s.strings!==void 0?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}},Pt=class _{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,a){this.type=2,this._$AH=f,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=a,this._$Cv=a?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==
-void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=Ot(this,t,e),Xt(t)?t===f||t==null||t===""?(this._$AH!==f&&this._$AR(),this._$AH=f):t!==this._$AH&&t!==lt&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Ti(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==f&&Xt(this._$AH)?this._$AA.nextSibling.data=
-t:this.T(Nt.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:s}=t,a=typeof s=="number"?this._$AC(t):(s.el===void 0&&(s.el=Jt.createElement(Di(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===a)this._$AH.p(e);else{let r=new he(a,this),o=r.u(this.options);r.p(e),this.T(o),this._$AH=r}}_$AC(t){let e=Ci.get(t.strings);return e===void 0&&Ci.set(t.strings,e=new Jt(t)),e}k(t){Fe(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,s,a=0;for(let r of t)a===e.length?e.push(s=new _(this.O(qt()),
-this.O(qt()),this,this.options)):s=e[a],s._$AI(r),a++;a<e.length&&(this._$AR(s&&s._$AB.nextSibling,a),e.length=a)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let s=xi(t).nextSibling;xi(t).remove(),t=s}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},Ct=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,a,r){this.type=1,this._$AH=f,this._$AN=void 0,this.element=t,this.name=e,this._$AM=a,this.options=r,
-s.length>2||s[0]!==""||s[1]!==""?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=f}_$AI(t,e=this,s,a){let r=this.strings,o=!1;if(r===void 0)t=Ot(this,t,e,0),o=!Xt(t)||t!==this._$AH&&t!==lt,o&&(this._$AH=t);else{let n=t,h,d;for(t=r[0],h=0;h<r.length-1;h++)d=Ot(this,n[s+h],e,h),d===lt&&(d=this._$AH[h]),o||=!Xt(d)||d!==this._$AH[h],d===f?t=f:t!==f&&(t+=(d??"")+r[h+1]),this._$AH[h]=d}o&&!a&&this.j(t)}j(t){t===f?this.element.removeAttribute(this.name):this.element.setAttribute(
-this.name,t??"")}},de=class extends Ct{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===f?void 0:t}},pe=class extends Ct{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==f)}},me=class extends Ct{constructor(t,e,s,a,r){super(t,e,s,a,r),this.type=5}_$AI(t,e=this){if((t=Ot(this,t,e,0)??f)===lt)return;let s=this._$AH,a=t===f&&s!==f||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,r=t!==f&&(s===f||a);a&&this.
-element.removeEventListener(this.name,this,s),r&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},ue=class{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){Ot(this,t)}},Mi={M:Ie,P:ft,A:Ue,C:1,L:zi,R:he,D:Ti,V:Ot,I:Pt,H:Ct,N:pe,U:me,B:de,F:ue},As=We.litHtmlPolyfillSupport;As?.(Jt,Pt),(We.
-litHtmlVersions??=[]).push("3.3.3");Hi=(_,t,e)=>{let s=e?.renderBefore??t,a=s._$litPart$;if(a===void 0){let r=e?.renderBefore??null;s._$litPart$=a=new Pt(t.insertBefore(qt(),r),r,void 0,e??{})}return a._$AI(_),a}});var Ke,yt,Ns,Li=at(()=>{le();le();Tt();Tt();Ke=globalThis,yt=class extends gt{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=Hi(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(
-!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return lt}};yt._$litElement$=!0,yt.finalized=!0,Ke.litElementHydrateSupport?.({LitElement:yt});Ns=Ke.litElementPolyfillSupport;Ns?.({LitElement:yt});(Ke.litElementVersions??=[]).push("4.2.2")});var Pi=at(()=>{});var ge=at(()=>{le();Tt();Li();Pi()});var bt,fe,jt,Ge=at(()=>{bt={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},fe=_=>(...t)=>({_$litDirective$:_,values:t}),jt=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,s){this._$Ct=t,this._$AM=e,this._$Ci=s}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}}});var Os,ji,Wi,Ri,Rt,xt,Cs,be,Ii,ve,Ye=at(()=>{Tt();({I:Os}=Mi),ji=_=>_,Wi=_=>_.strings===void 0,Ri=()=>document.createComment(""),Rt=(_,t,e)=>{let s=_._$AA.parentNode,a=t===void 0?_._$AB:t._$AA;if(e===void 0){let r=s.insertBefore(Ri(),a),o=s.insertBefore(Ri(),a);e=new Os(r,o,_,_.options)}else{let r=e._$AB.nextSibling,o=e._$AM,n=o!==_;if(n){let h;e._$AQ?.(_),e._$AM=_,e._$AP!==void 0&&(h=_._$AU)!==o._$AU&&e._$AP(h)}if(r!==a||n){let h=e._$AA;for(;h!==r;){let d=ji(h).nextSibling;ji(s).insertBefore(h,
-a),h=d}}}return e},xt=(_,t,e=_)=>(_._$AI(t,e),_),Cs={},be=(_,t=Cs)=>_._$AH=t,Ii=_=>_._$AH,ve=_=>{_._$AR(),_._$AA.remove()}});var qe,Ui=at(()=>{Tt();Ge();Ye();qe=fe(class extends jt{constructor(_){if(super(_),_.type!==bt.PROPERTY&&_.type!==bt.ATTRIBUTE&&_.type!==bt.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!Wi(_))throw Error("`live` bindings can only contain a single expression")}render(_){return _}update(_,[t]){if(t===lt||t===f)return t;let e=_.element,s=_.name;if(_.type===bt.PROPERTY){if(t===e[s])return lt}else if(_.type===bt.BOOLEAN_ATTRIBUTE){if(!!t===e.hasAttribute(
-s))return lt}else if(_.type===bt.ATTRIBUTE&&e.getAttribute(s)===t+"")return lt;return be(_),t}})});var Fi=at(()=>{Ui()});var Vi,it,Bi=at(()=>{Tt();Ge();Ye();Vi=(_,t,e)=>{let s=new Map;for(let a=t;a<=e;a++)s.set(_[a],a);return s},it=fe(class extends jt{constructor(_){if(super(_),_.type!==bt.CHILD)throw Error("repeat() can only be used in text expressions")}dt(_,t,e){let s;e===void 0?e=t:t!==void 0&&(s=t);let a=[],r=[],o=0;for(let n of _)a[o]=s?s(n,o):o,r[o]=e(n,o),o++;return{values:r,keys:a}}render(_,t,e){return this.dt(_,t,e).values}update(_,[t,e,s]){let a=Ii(_),{values:r,keys:o}=this.dt(t,e,s);if(!Array.isArray(a))
-return this.ut=o,r;let n=this.ut??=[],h=[],d,c,p=0,u=a.length-1,m=0,v=r.length-1;for(;p<=u&&m<=v;)if(a[p]===null)p++;else if(a[u]===null)u--;else if(n[p]===o[m])h[m]=xt(a[p],r[m]),p++,m++;else if(n[u]===o[v])h[v]=xt(a[u],r[v]),u--,v--;else if(n[p]===o[v])h[v]=xt(a[p],r[v]),Rt(_,h[v+1],a[p]),p++,v--;else if(n[u]===o[m])h[m]=xt(a[u],r[m]),Rt(_,a[p],a[u]),u--,m++;else if(d===void 0&&(d=Vi(o,m,v),c=Vi(n,p,u)),d.has(n[p]))if(d.has(n[u])){let g=c.get(o[m]),S=g!==void 0?a[g]:null;if(S===null){let x=Rt(
-_,a[p]);xt(x,r[m]),h[m]=x}else h[m]=xt(S,r[m]),Rt(_,a[p],S),a[g]=null;m++}else ve(a[u]),u--;else ve(a[p]),p++;for(;m<=v;){let g=Rt(_,h[v+1]);xt(g,r[m]),h[m++]=g}for(;p<=u;){let g=a[p++];g!==null&&ve(g)}return this.ut=o,be(_,h),lt}})});var Ki=at(()=>{Bi()});var Yi,Gi=at(()=>{Yi="data:font/woff2;base64,d09GMgABAAAAAMBUABUAAAAB9iAAAL/bAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGocEG4LBRBzaJj9IVkFSjRs/TVZBUl4GYD9TVEFUgU4nJgCHJi9sEQgKgct8gbB9C4kuADCCviIBNgIkA5JYBCAFhhgHIAwHW4TikUCYMnbtEgYfUFG3IQA9V2rW1qvlAnrbLsK3FQBz+5MLuOvDxsFgYXtD9v////+CpCJjpgXTdtvGBEUQ1P//Qc3M4JFypOyWSzhYETQ42+Q9DAx6swBzYQ0xmWJTiQ4Kv8LDMVNdlkkYEbeipqYlM1HQzD3Qbfh9vCQNEbGqHPZQNnkXuz2xSfe7ZjaoHl04Tp/vCOWltL2zcTtgaPHAiejJ9lTeFlTMjrx1fHJfahaBPsENOUI8iYD7hLqIW1E33GTALucoosuvEalyzMN3FvklFnkdr44Wiz5\
+if(s.size>0)for(let[a,r]of s){let{wrapped:n}=r,o=this[a];n!==!0||this._$AL.has(a)||o===void 0||this.C(a,void 0,r,o)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(s=>s.hostUpdate?.()),this.update(e)):this._$EM()}catch(s){throw t=!1,this._$EM(),s}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){
+return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};gt.elementStyles=[],gt.shadowRootOptions={mode:"open"},gt[Yt("elementProperties")]=new Map,gt[Yt("finalized")]=new Map,xs?.({ReactiveElement:gt}),(ce.reactiveElementVersions??=[]).push("2.1.2")});function Di(_,t){if(!Fe(_)||!_.hasOwnProperty("raw"))throw Error("invalid template strings array");return xi!==void 0?xi.createHTML(t):t}function Ot(_,t,e=_,s){if(t===lt)return t;let a=s!==void 0?e._$Co?.[s]:e._$Cl,r=Jt(t)?void 0:t._$litDirective$;return a?.constructor!==r&&(a?._$AO?.(!1),r===void 0?a=void 0:(a=new r(_),a._$AT(_,e,s)),s!==void 0?(e._$Co??=[])[s]=a:e._$Cl=a),a!==void 0&&(t=Ot(_,a._$AS(_,t.values),a,s)),t}var We,ki,de,xi,Ie,ft,Ue,Ss,Nt,Xt,Jt,Fe,Ei,Re,qt,Si,Ai,St,Ni,Oi,Ti,Ve,l,Be,Is,
+lt,f,Ci,At,zi,Zt,pe,jt,Ct,me,ue,ge,fe,Mi,As,Hi,Et=at(()=>{We=globalThis,ki=_=>_,de=We.trustedTypes,xi=de?de.createPolicy("lit-html",{createHTML:_=>_}):void 0,Ie="$lit$",ft=`lit$${Math.random().toFixed(9).slice(2)}$`,Ue="?"+ft,Ss=`<${Ue}>`,Nt=document,Xt=()=>Nt.createComment(""),Jt=_=>_===null||typeof _!="object"&&typeof _!="function",Fe=Array.isArray,Ei=_=>Fe(_)||typeof _?.[Symbol.iterator]=="function",Re=`[ 	
+\f\r]`,qt=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Si=/-->/g,Ai=/>/g,St=RegExp(`>|${Re}(?:([^\\s"'>=/]+)(${Re}*=${Re}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),Ni=/'/g,Oi=/"/g,Ti=/^(?:script|style|textarea|title)$/i,Ve=_=>(t,...e)=>({_$litType$:_,strings:t,values:e}),l=Ve(1),Be=Ve(2),Is=Ve(3),lt=Symbol.for("lit-noChange"),f=Symbol.for("lit-nothing"),Ci=new WeakMap,At=Nt.createTreeWalker(Nt,129);zi=(_,t)=>{let e=_.length-1,s=[],a,r=t===2?"<svg>":t===3?"<math>":"",n=qt;for(let o=0;o<e;o++){let h=_[o],d,c,p=-1,u=0;for(;u<h.length&&(n.lastIndex=u,c=n.exec(h),c!==null);)u=n.lastIndex,n===qt?c[1]==="!--"?n=Si:c[1]!==void 0?n=Ai:
+c[2]!==void 0?(Ti.test(c[2])&&(a=RegExp("</"+c[2],"g")),n=St):c[3]!==void 0&&(n=St):n===St?c[0]===">"?(n=a??qt,p=-1):c[1]===void 0?p=-2:(p=n.lastIndex-c[2].length,d=c[1],n=c[3]===void 0?St:c[3]==='"'?Oi:Ni):n===Oi||n===Ni?n=St:n===Si||n===Ai?n=qt:(n=St,a=void 0);let m=n===St&&_[o+1].startsWith("/>")?" ":"";r+=n===qt?h+Ss:p>=0?(s.push(d),h.slice(0,p)+Ie+h.slice(p)+ft+m):h+ft+(p===-2?o:m)}return[Di(_,r+(_[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),s]},Zt=class _{constructor({strings:t,_$litType$:e},s){
+let a;this.parts=[];let r=0,n=0,o=t.length-1,h=this.parts,[d,c]=zi(t,e);if(this.el=_.createElement(d,s),At.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(a=At.nextNode())!==null&&h.length<o;){if(a.nodeType===1){if(a.hasAttributes())for(let p of a.getAttributeNames())if(p.endsWith(Ie)){let u=c[n++],m=a.getAttribute(p).split(ft),v=/([.?@])?(.*)/.exec(u);h.push({type:1,index:r,name:v[2],strings:m,ctor:v[1]==="."?me:v[1]==="?"?ue:v[1]===
+"@"?ge:Ct}),a.removeAttribute(p)}else p.startsWith(ft)&&(h.push({type:6,index:r}),a.removeAttribute(p));if(Ti.test(a.tagName)){let p=a.textContent.split(ft),u=p.length-1;if(u>0){a.textContent=de?de.emptyScript:"";for(let m=0;m<u;m++)a.append(p[m],Xt()),At.nextNode(),h.push({type:2,index:++r});a.append(p[u],Xt())}}}else if(a.nodeType===8)if(a.data===Ue)h.push({type:2,index:r});else{let p=-1;for(;(p=a.data.indexOf(ft,p+1))!==-1;)h.push({type:7,index:r}),p+=ft.length-1}r++}}static createElement(t,e){
+let s=Nt.createElement("template");return s.innerHTML=t,s}};pe=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:s}=this._$AD,a=(t?.creationScope??Nt).importNode(e,!0);At.currentNode=a;let r=At.nextNode(),n=0,o=0,h=s[0];for(;h!==void 0;){if(n===h.index){let d;h.type===2?d=new jt(r,r.nextSibling,this,t):h.type===1?d=new h.ctor(r,h.name,h.strings,this,t):h.type===6&&
+(d=new fe(r,this,t)),this._$AV.push(d),h=s[++o]}n!==h?.index&&(r=At.nextNode(),n++)}return At.currentNode=Nt,a}p(t){let e=0;for(let s of this._$AV)s!==void 0&&(s.strings!==void 0?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}},jt=class _{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,a){this.type=2,this._$AH=f,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=a,this._$Cv=a?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==
+void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=Ot(this,t,e),Jt(t)?t===f||t==null||t===""?(this._$AH!==f&&this._$AR(),this._$AH=f):t!==this._$AH&&t!==lt&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Ei(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==f&&Jt(this._$AH)?this._$AA.nextSibling.data=
+t:this.T(Nt.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:s}=t,a=typeof s=="number"?this._$AC(t):(s.el===void 0&&(s.el=Zt.createElement(Di(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===a)this._$AH.p(e);else{let r=new pe(a,this),n=r.u(this.options);r.p(e),this.T(n),this._$AH=r}}_$AC(t){let e=Ci.get(t.strings);return e===void 0&&Ci.set(t.strings,e=new Zt(t)),e}k(t){Fe(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,s,a=0;for(let r of t)a===e.length?e.push(s=new _(this.O(Xt()),
+this.O(Xt()),this,this.options)):s=e[a],s._$AI(r),a++;a<e.length&&(this._$AR(s&&s._$AB.nextSibling,a),e.length=a)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let s=ki(t).nextSibling;ki(t).remove(),t=s}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},Ct=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,a,r){this.type=1,this._$AH=f,this._$AN=void 0,this.element=t,this.name=e,this._$AM=a,this.options=r,
+s.length>2||s[0]!==""||s[1]!==""?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=f}_$AI(t,e=this,s,a){let r=this.strings,n=!1;if(r===void 0)t=Ot(this,t,e,0),n=!Jt(t)||t!==this._$AH&&t!==lt,n&&(this._$AH=t);else{let o=t,h,d;for(t=r[0],h=0;h<r.length-1;h++)d=Ot(this,o[s+h],e,h),d===lt&&(d=this._$AH[h]),n||=!Jt(d)||d!==this._$AH[h],d===f?t=f:t!==f&&(t+=(d??"")+r[h+1]),this._$AH[h]=d}n&&!a&&this.j(t)}j(t){t===f?this.element.removeAttribute(this.name):this.element.setAttribute(
+this.name,t??"")}},me=class extends Ct{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===f?void 0:t}},ue=class extends Ct{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==f)}},ge=class extends Ct{constructor(t,e,s,a,r){super(t,e,s,a,r),this.type=5}_$AI(t,e=this){if((t=Ot(this,t,e,0)??f)===lt)return;let s=this._$AH,a=t===f&&s!==f||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,r=t!==f&&(s===f||a);a&&this.
+element.removeEventListener(this.name,this,s),r&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},fe=class{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){Ot(this,t)}},Mi={M:Ie,P:ft,A:Ue,C:1,L:zi,R:pe,D:Ei,V:Ot,I:jt,H:Ct,N:ue,U:ge,B:me,F:fe},As=We.litHtmlPolyfillSupport;As?.(Zt,jt),(We.
+litHtmlVersions??=[]).push("3.3.3");Hi=(_,t,e)=>{let s=e?.renderBefore??t,a=s._$litPart$;if(a===void 0){let r=e?.renderBefore??null;s._$litPart$=a=new jt(t.insertBefore(Xt(),r),r,void 0,e??{})}return a._$AI(_),a}});var Ge,yt,Ns,Li=at(()=>{he();he();Et();Et();Ge=globalThis,yt=class extends gt{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=Hi(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(
+!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return lt}};yt._$litElement$=!0,yt.finalized=!0,Ge.litElementHydrateSupport?.({LitElement:yt});Ns=Ge.litElementPolyfillSupport;Ns?.({LitElement:yt});(Ge.litElementVersions??=[]).push("4.2.2")});var ji=at(()=>{});var be=at(()=>{he();Et();Li();ji()});var bt,ve,Pt,Ke=at(()=>{bt={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},ve=_=>(...t)=>({_$litDirective$:_,values:t}),Pt=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,s){this._$Ct=t,this._$AM=e,this._$Ci=s}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}}});var Os,Pi,Wi,Ri,Rt,kt,Cs,_e,Ii,we,Ye=at(()=>{Et();({I:Os}=Mi),Pi=_=>_,Wi=_=>_.strings===void 0,Ri=()=>document.createComment(""),Rt=(_,t,e)=>{let s=_._$AA.parentNode,a=t===void 0?_._$AB:t._$AA;if(e===void 0){let r=s.insertBefore(Ri(),a),n=s.insertBefore(Ri(),a);e=new Os(r,n,_,_.options)}else{let r=e._$AB.nextSibling,n=e._$AM,o=n!==_;if(o){let h;e._$AQ?.(_),e._$AM=_,e._$AP!==void 0&&(h=_._$AU)!==n._$AU&&e._$AP(h)}if(r!==a||o){let h=e._$AA;for(;h!==r;){let d=Pi(h).nextSibling;Pi(s).insertBefore(h,
+a),h=d}}}return e},kt=(_,t,e=_)=>(_._$AI(t,e),_),Cs={},_e=(_,t=Cs)=>_._$AH=t,Ii=_=>_._$AH,we=_=>{_._$AR(),_._$AA.remove()}});var qe,Ui=at(()=>{Et();Ke();Ye();qe=ve(class extends Pt{constructor(_){if(super(_),_.type!==bt.PROPERTY&&_.type!==bt.ATTRIBUTE&&_.type!==bt.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!Wi(_))throw Error("`live` bindings can only contain a single expression")}render(_){return _}update(_,[t]){if(t===lt||t===f)return t;let e=_.element,s=_.name;if(_.type===bt.PROPERTY){if(t===e[s])return lt}else if(_.type===bt.BOOLEAN_ATTRIBUTE){if(!!t===e.hasAttribute(
+s))return lt}else if(_.type===bt.ATTRIBUTE&&e.getAttribute(s)===t+"")return lt;return _e(_),t}})});var Fi=at(()=>{Ui()});var Vi,it,Bi=at(()=>{Et();Ke();Ye();Vi=(_,t,e)=>{let s=new Map;for(let a=t;a<=e;a++)s.set(_[a],a);return s},it=ve(class extends Pt{constructor(_){if(super(_),_.type!==bt.CHILD)throw Error("repeat() can only be used in text expressions")}dt(_,t,e){let s;e===void 0?e=t:t!==void 0&&(s=t);let a=[],r=[],n=0;for(let o of _)a[n]=s?s(o,n):n,r[n]=e(o,n),n++;return{values:r,keys:a}}render(_,t,e){return this.dt(_,t,e).values}update(_,[t,e,s]){let a=Ii(_),{values:r,keys:n}=this.dt(t,e,s);if(!Array.isArray(a))
+return this.ut=n,r;let o=this.ut??=[],h=[],d,c,p=0,u=a.length-1,m=0,v=r.length-1;for(;p<=u&&m<=v;)if(a[p]===null)p++;else if(a[u]===null)u--;else if(o[p]===n[m])h[m]=kt(a[p],r[m]),p++,m++;else if(o[u]===n[v])h[v]=kt(a[u],r[v]),u--,v--;else if(o[p]===n[v])h[v]=kt(a[p],r[v]),Rt(_,h[v+1],a[p]),p++,v--;else if(o[u]===n[m])h[m]=kt(a[u],r[m]),Rt(_,a[p],a[u]),u--,m++;else if(d===void 0&&(d=Vi(n,m,v),c=Vi(o,p,u)),d.has(o[p]))if(d.has(o[u])){let g=c.get(n[m]),S=g!==void 0?a[g]:null;if(S===null){let k=Rt(
+_,a[p]);kt(k,r[m]),h[m]=k}else h[m]=kt(S,r[m]),Rt(_,a[p],S),a[g]=null;m++}else we(a[u]),u--;else we(a[p]),p++;for(;m<=v;){let g=Rt(_,h[v+1]);kt(g,r[m]),h[m++]=g}for(;p<=u;){let g=a[p++];g!==null&&we(g)}return this.ut=n,_e(_,h),lt}})});var Gi=at(()=>{Bi()});var Yi,Ki=at(()=>{Yi="data:font/woff2;base64,d09GMgABAAAAAMBUABUAAAAB9iAAAL/bAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGocEG4LBRBzaJj9IVkFSjRs/TVZBUl4GYD9TVEFUgU4nJgCHJi9sEQgKgct8gbB9C4kuADCCviIBNgIkA5JYBCAFhhgHIAwHW4TikUCYMnbtEgYfUFG3IQA9V2rW1qvlAnrbLsK3FQBz+5MLuOvDxsFgYXtD9v////+CpCJjpgXTdtvGBEUQ1P//Qc3M4JFypOyWSzhYETQ42+Q9DAx6swBzYQ0xmWJTiQ4Kv8LDMVNdlkkYEbeipqYlM1HQzD3Qbfh9vCQNEbGqHPZQNnkXuz2xSfe7ZjaoHl04Tp/vCOWltL2zcTtgaPHAiejJ9lTeFlTMjrx1fHJfahaBPsENOUI8iYD7hLqIW1E33GTALucoosuvEalyzMN3FvklFnkdr44Wiz5\
 TElRXquduWqZm32B3WMVHfJuS5VNUcUMTdgx9UuUoS6HyELtcRX8NfOl+Aaf6o18v74OyrSJ+52Rv0fU71XxVOW5rsmPjNkoqKsdbT/krOKTROahJZmnCRi5/75K2FTnnnDdRkkqqpEqqVNfyL3Yxw6epeaWImFIgV1Oe7kindEfGuyJCxJ8os0xYB9gt+BdjIh02h3kSRTjfr3p2JTtA6E9HwPySA2ZreH5uvff+399fsPwbMMYYowaMGpEjWuiRR1mIoNQpIKICcoqNWGAdYpxinIk2YRaicNiIdUaBhAjQR2vBW/W6Z+729hOGiIRi0CijIlWEio5lYUgiXQ/B3DpAUJEQCUFKehtRA0aNRTEWCRsbowcMGAzGqLFRowatEqlItAEqBqBi5L+z4yvUjxye5vTfxfEKhZpPRHoJtD4x6VxPwkWUEJWLECJGII54ERtWo11d2f9leNz0/w81KjrttNvd7q6Iwba7XXHd/777fB3XfXL\
 ldZ11bVcTimiwkAQIIUBIIBAseMF/wE37FywQIEECSSAJwaRYabEyqOnc7u6L2FL61c9UduadebuK0a4wCrMnp3+Ybf35YkVE7Fgh359v0mWHWUi5jO7LmD3MJCdmUFSCXUe/BL89xO7X1k6L2Hlil3jpSsVuf/4lPzUDMWNilhnt1oBvLn9yPa4mp/SKiBSCJKzGnIjJRpSkKTz9dKuI2IKO7XYLicQuVKIQ1X6fPQcUIuHC5SMRXCpGA6vXfw5sUKEEdgAkFKE7hE0AgYGf3rP/MxM0asrlhdV9lDd9EL5krFAwKcImmcDjt0ZOYBb4GAqqr7JeJkfO1hl2Zj/P8631+eqvY+oFGr1EwdnpChArhs6Piwq7uFgmC8Caj69LEL/0dfY1nZrttE5NoPTTcVAY280ppQFILV1t3eidZ7D0NpiDZ6i6Ecz+tlsPtwSnCf7CCpwkAwQGbLlp2BmNYgrdsMHxDBgu393hC+D/+HezZkoC7Qx\
 Byu6Z+9ftE9J0S53tUpO8zAn5hd9TFeRMbIyK2TIfoF29NguR68QVAafOO/AD26C+Lvx+IVkJ+U4vH5zQ3vNUEqOQfY7AJ0kEFADg4LmHhyXwHQtsXQ/2gyWTSbUEhHR/TTsjsVABN4qkA8I4joNZgh7f3t+V9O7aD380w91lNkYVpSY0Olos1L0sHDsY5G4PBmsz+P/3qub2XfwHApDkMwQ5tL5cQTv0eZBTIE9ZQ/zUlEpbqWVX178Q+g2gPkHSRhFtkLQ8H+TI+YBED0iOTvhByqZIya1IKSpTNJreHsApX7Q0+aKiGVpOoeU0ZdKr0rpnl13ti1WyK3WZk92q1LbcZrmexTbLTfz/VNNvcecSHgEONASnuOsQi36dulj0bhpwCJ7Z4QMWEqFEj/I6kVTkOitSdOCuY2kXnewqnz7HSp1DU7lo/m9/U/2UQBJdeL7/i+lcDBfw4WJu/4zNJgW4GMWrWZj/39RP6llt7V62HYFSC1v\
@@ -163,7 +163,7 @@ tCkrt7glpsqXPFs8P+mo39Ubctr5ajOw9bTBsc4o2coLwnqTpi2GxdYwByMFqLd4vcLgpcVcL2CIWjlV
 ShevOHKuTEBACJc2XltUz8el0HeD6xyZZkRHQP9s6X3a2QQHG+FYnUz0lP55qHYLzMHe1Rv9/8lIHGPigkxPv1N9GwOMnf1Jd3oGuLaLUcCW2S71/WeRjCQAIAJCB/+6/F408f+Lji81SDgAAnD74C/nqCEw3vvvTSvJe1lMAQAoIAFC0/fvnDdMPrwR+eGoK8PhdqGRTByzYsjsEgPy34P6vS9EmOF2+FSYuuhv8ta4DTDy2x110+t3OIfDXC10AE4uaeaB+H3q4G9qew2PqJ0A/BeCdc34Za8CHZzW+i9jDjOqlBw94ZIv+204Gf038LfmnNS6FCV4ho/UyWr0C/nfprfDSu8glMGFX7TZUiHrh9KEYdzWftwguRIKy99GuIuVhZgln9w80XLSCbO+Hh9KspX6D6u+0Q+0ZGrrnySpP5hzzgRoCY4dH0JWYfQ1ONNSNtghUJEbQeU/6hzSIRTtreiWi8xbM9EHDI+vJ1r1k63FwDUE\
 6bvY/ZHnys78ZxNIPeEEPJ/cD8yPNZYZKzke5yAChh0Tq1L9xeU+NKwk+vYvwk4tuCVxoJuWWwYamXtui6Uh6crzFyPor8gcuTgMblDU0k/prNvfzLBi8Ke3rVPYrlPVGpvSPlK0bOIcAatRLLerMdVS9E8dGIDdmbybXosbctpdxKIxrV4tUTIh0+RBgFArQBq3QCc2+i21ktd7yECCKuFI7AOgCw4LsotK4rJejbcyq7+iBSdDbOK/lUPsMz5udpgzNabBAMdyitN5gW3tlIEva19+q7SC1HQBzQH+o4Hk/2k5j2vgxHW2u/kMaG9+mND+GrpLVWtiiUcnSOJ7gKwbxz173tvlkojGmz5DZGDPEcRA+QS9cjO6AO9fG7vwDvWiDgPYptF0fzBqglhP/CJkzBk39X7RtgqpmI6A9Iyr7SW6VTOo68nsrZVXA1NZMYetieprv2dpJVNkTXr+0KpuCzOZCav1FUTNxwy8T0gxBVDPhvB1\
 zmykK91CdkyxGo1e6qbzOs+iJ8QrhY27FmRnInD3lTf1AE+Zb15OWVhRZ3Rj0NoTOegmrMmML4M7AdT8gAFYu+JPwlBUK4M89u7oVsMxezo3Vc3ZtUwF/7hf4BRcLwFokXbEegM+nXePQ16udbvTgg+qVNHs8xmwFuD/g1oDTALcEvACw0kctFU9cVagOdnUAfgIgPunrsg7AB9/PT5qIrO875UF5H4Lo19EmlxTASnsTNQjUtUlBSEUDPerteWZb0M/NOgMATw2xbIKYmd+EcJLfhEnLriacxFATjYsLKtHCTUMgBGxbockO0vomeyiVTQ4wlUxSl9MBHfd5ZzQ5wZPS5AxJ2+SCgG+TK0wuTW7okanuVq+4yRc2JvgdO3B1BfJMlm+CIpPlyjGVAyeFikR/18W8ahP7cnF5UGYa/9lNbgxmClLadbOo76+AqsyVi7PsypPzHJHIdMXsIvi06bIV0Z78uh8vOx/Ml2QauAklirK7rrW\
-hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQnBihQaK5Zono5dfnehVwWWa+W8+tifL/AjEKmFuz7KSafrUAO2TuUrohdYbHfgx279MhsxaawNVXlYpe6PF20K8t42RLm8aGWr2Sl8fdm9oO3dgkA"});var qi,Xi=at(()=>{ge();qi=He`
+hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQnBihQaK5Zono5dfnehVwWWa+W8+tifL/AjEKmFuz7KSafrUAO2TuUrohdYbHfgx279MhsxaawNVXlYpe6PF20K8t42RLm8aGWr2Sl8fdm9oO3dgkA"});var qi,Xi=at(()=>{be();qi=He`
   :host {
     --bg: #f4f5f7;
     --card: #fff;
@@ -3665,6 +3665,35 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
   .sub > .row {
     padding-left: 12px;
   }
+  /* Groups of pages that can be shortcuts */
+  .links > summary {
+    gap: 12px;
+    min-height: 52px;
+  }
+  .links > summary ha-icon {
+    color: var(--mut);
+  }
+  .links > summary span {
+    flex: 1;
+  }
+  .links > summary em {
+    font-style: normal;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--mut);
+  }
+  .links > .row {
+    padding-left: 0;
+  }
+  .shortcuts {
+    scroll-margin-top: 12px;
+  }
+  .shortcuts .sorter {
+    margin: 10px 0 0;
+  }
+  .shortcuts .add.wide {
+    margin: 10px 0 12px;
+  }
   .chc {
     border-top: 1px solid var(--line);
     padding-bottom: 12px;
@@ -5371,62 +5400,65 @@ he beginning":"starten","Change contract from {0}":"Endre avtale fra {0}","Delet
 e da.",Cost:"Kostnad","Per day":"Per dag","Compared with {0}":"Mot {0}","{0} of {1} hours are missing in the history.":"{0} av {1} timer mangler i historikken.","The price is missing for {0} hours, which are not part of the cost.":"Prisen mangler for {0} timer, som ikke er med i kostnaden.","No grid tariff has been added for this month.":"Det er ikke lagt inn nettleie for denne måneden.","No contract has been added for this month, so electricity support is used.":"Det er ikke lagt inn avtale fo\
 r denne måneden, så strømstøtte er brukt.","Previous month":"Forrige måned","Next month":"Neste måned","Loading the month.":"Henter måneden.","There is no usage in the history for this month.":"Det finnes ikke forbruk i historikken for denne måneden.","Add it":"Legg inn","Day by day":"Dag for dag","Month by month":"Måned for måned","Usage per month":"Forbruk per måned","The bill":"Regningen","Calculated from hourly usage and price. Your bill may differ slightly.":"Beregnet fra forbruk\
  og pris per time. Regningen din kan avvike litt.","Power peaks":"Effekttopper","Choose month":"Velg måned","Choose month, {0}":"Velg måned, {0}",Year:"År","Open|month":"Åpne","{0} to {1}|dates":"{0} til {1}","Until {0}":"Til {0}","From {0}":"Fra {0}",now:"nå","{0} {sub} with taxes":"{0} {sub} med avgifter","{0} to {1} {sub} with taxes":"{0} til {1} {sub} med avgifter",Supplier:"Leverandør",Optional:"Valgfritt","Enter the prices from your grid company including VAT, without the public taxe\
-s below.":"Skriv inn prisene fra nettselskapet med mva, uten de offentlige avgiftene under.","Electricity tax":"Forbruksavgift","Changed during the period":"Endret i perioden","Energy fund (Enova)":"Energifondet (Enova)","Sum with taxes":"Sum med avgifter",Updates:"Oppdateringer","Shortcuts in the menu":"Snarveier i menyen","Pages from the sidebar of Home Assistant that are shown in the menu under your picture.":"Sider fra sidemenyen i Home Assistant som vises i menyen under bildet ditt.","Taxes\
- include VAT and come from Public rates below.":"Avgiftene er med mva og kommer fra Offentlige satser under.","Choose the date the rates are valid from":"Velg datoen satsene gjelder fra","Rates saved":"Satsene er lagret","Public rates":"Offentlige satser","New rates":"Nye satser","These rates are from {0}. Check if they have changed.":"Satsene er fra {0}. Sjekk om de er endret.","Electricity tax {0}, Enova {1}":"Forbruksavgift {0}, Enova {1}","Support above {0}":"Strømstøtte over {0}","Norgesp\
-ris {0}":"Norgespris {0}","Entered by you":"Lagt inn selv","Change rates from {0}":"Endre satser fra {0}","Delete rates from {0}":"Slett satser fra {0}","Delete the rates valid from {0}?":"Slette satsene som gjelder fra {0}?","Enter the rates including VAT. Some sources show them without, and then you multiply by 1.25.":"Skriv inn satsene med mva. Noen kilder viser dem uten, og da ganger du med 1,25.","Support above":"Strømstøtte over","Covers 90% above this":"Dekker 90 % over dette","Hide ear\
-lier rates":"Skjul tidligere satser","Show earlier rates":"Vis tidligere satser","In øre per kWh including VAT. New rates come with updates of Husly, or you can enter them yourself.":"I øre per kWh med mva. Nye satser kommer med oppdateringer av Husly, eller du kan legge dem inn selv.","Sources:":"Kilder:"}});function es(_,t){let e=[ht,_e,kt,Wt].join(),s=String(t??_?.language??"en").toLowerCase(),a=s.split("-")[0];ht=Xe[Qi[a]??a]?Qi[a]??a:"en",_e=ht==="en"?_?.config?.country==="US"?"en-US":"en-GB":ht==="nb"?"nb-NO":s;let r=_?.config?.currency??"EUR";return kt=["NOK","SEK","DKK"].includes(r)?"kr":new Intl.NumberFormat("en",{style:"currency",currency:r,currencyDisplay:"narrowSymbol"}).formatToParts(0).find(o=>o.type==="currency")?.value??r,ts=Es[r]??"ct",Wt=_?.locale?.time_format==="12",e!==[ht,_e,kt,Wt].
-join()}function i(_,...t){let e=Xe[ht]?.[_]??_.split("|")[0];return(is()?e.replace(/(\{\d+\}) \{cur\}/g,"{cur}$1"):e).replace(/\{(\d+|cur|sub)\}/g,(s,a)=>a==="cur"?kt:a==="sub"?ts:t[a]??"")}function ss(_){for(let[t,e]of Object.entries(Xe[ht]??{}))if(e===_)return t.split("|")[0];return _}var Xe,Qi,Es,ht,_e,kt,ts,Wt,is,V,vt,_t,rt,we,It,Et,ot,Dt,Je=at(()=>{Zi();Xe={nb:Ji},Qi={no:"nb",nn:"nb"},Es={NOK:"øre",SEK:"öre",DKK:"øre",EUR:"ct",USD:"¢",GBP:"p"},ht="en",_e="en-GB",kt="kr",ts="øre",Wt=!1;
-is=()=>ht==="en"&&kt!=="kr";V=()=>_e,vt=()=>kt,_t=_=>is()?`${kt}${_}`:`${_} ${kt}`,rt=()=>ht==="nb"?" %":"%",we=_=>ht===_,It=_=>String(_).padStart(2,"0"),Et=(_,t)=>Wt?`${_%12||12}:${It(t)} ${_<12?"am":"pm"}`:`${It(_)}${ht==="nb"?".":":"}${It(t)}`,ot=_=>Wt?`${_%12||12} ${_%24<12?"am":"pm"}`:ht==="nb"?It(_):`${It(_)}:00`,Dt=_=>Wt?`${_%12||12}${_%24<12?"a":"p"}`:It(_)});function ri(){$e=[["home",i("Home"),"mdi:home-variant"],["lights",i("Lights"),"mdi:lightbulb-variant"],["climate",i("Climate"),"mdi:thermometer"],["energy",i("Energy"),"mdi:lightning-bolt"],["security",i("Security"),"mdi:shield-home"],["more",i("More"),"mdi:dots-horizontal"]],wt={"clear-night":[i("Clear|weather"),"mdi:weather-night"],sunny:[i("Sunny"),"mdi:weather-sunny","sun"],partlycloudy:[i("Partly cloudy"),"mdi:weather-partly-cloudy","sun"],cloudy:[i("Cloudy"),"mdi:weather-cloudy"],fog:[i("F\
+s below.":"Skriv inn prisene fra nettselskapet med mva, uten de offentlige avgiftene under.","Electricity tax":"Forbruksavgift","Changed during the period":"Endret i perioden","Energy fund (Enova)":"Energifondet (Enova)","Sum with taxes":"Sum med avgifter",Updates:"Oppdateringer","Shortcuts in the menu":"Snarveier i menyen","Choose what is shown in the menu under your picture. Each user only sees the pages they have access to.":"Velg hva som vises i menyen under bildet ditt. Hver bruker ser bare\
+ sidene de har tilgang til.",Shortcuts:"Snarveier","{0} of {1}":"{0} av {1}","Change shortcuts":"Endre snarveier","Add your own shortcut":"Legg til egen snarvei","New shortcut":"Ny snarvei","Change shortcut":"Endre snarvei","The shortcut was removed":"Snarveien er fjernet",Address:"Adresse","For example Router":"For eksempel Ruter","Opens {0}":"Åpner {0}","A web address, or a page in Home Assistant that starts with /. Web addresses open in a new tab.":"En nettadresse, eller en side i Home Assis\
+tant som starter med /. Nettadresser åpnes i ny fane.","This address can not be opened. Use a web address, or a page in Home Assistant that starts with /.":"Denne adressen kan ikke åpnes. Bruk en nettadresse, eller en side i Home Assistant som starter med /.",Dashboards:"Dashboard","Apps and integrations":"Apper og integrasjoner","Other pages in the sidebar":"Andre sider i sidemenyen","Devices and automations":"Enheter og automasjoner",System:"System","Developer tools":"Utviklerverktøy",Connections:"\
+Tilkoblinger",Calendar:"Kalender",History:"Historikk",Activity:"Aktivitet",Map:"Kart",Media:"Medier","To-do lists":"Gjøremål",Entities:"Entiteter",Helpers:"Hjelpere",Integrations:"Integrasjoner",Automations:"Automasjoner",Scripts:"Skript",Blueprints:"Maler",Areas:"Områder",Labels:"Etiketter",Logs:"Logger",Repairs:"Reparasjoner",Backups:"Sikkerhetskopier",Apps:"Apper",People:"Personer",Network:"Nettverk",Storage:"Lagring",Hardware:"Maskinvare",About:"Om",States:"Tilstander",Actions:"Handlinger",
+Templates:"Jinja-maler",Events:"Hendelser",Statistics:"Statistikk","Taxes include VAT and come from Public rates below.":"Avgiftene er med mva og kommer fra Offentlige satser under.","Choose the date the rates are valid from":"Velg datoen satsene gjelder fra","Rates saved":"Satsene er lagret","Public rates":"Offentlige satser","New rates":"Nye satser","These rates are from {0}. Check if they have changed.":"Satsene er fra {0}. Sjekk om de er endret.","Electricity tax {0}, Enova {1}":"Forbruksavg\
+ift {0}, Enova {1}","Support above {0}":"Strømstøtte over {0}","Norgespris {0}":"Norgespris {0}","Entered by you":"Lagt inn selv","Change rates from {0}":"Endre satser fra {0}","Delete rates from {0}":"Slett satser fra {0}","Delete the rates valid from {0}?":"Slette satsene som gjelder fra {0}?","Enter the rates including VAT. Some sources show them without, and then you multiply by 1.25.":"Skriv inn satsene med mva. Noen kilder viser dem uten, og da ganger du med 1,25.","Support above":"Strøm\
+støtte over","Covers 90% above this":"Dekker 90 % over dette","Hide earlier rates":"Skjul tidligere satser","Show earlier rates":"Vis tidligere satser","In øre per kWh including VAT. New rates come with updates of Husly, or you can enter them yourself.":"I øre per kWh med mva. Nye satser kommer med oppdateringer av Husly, eller du kan legge dem inn selv.","Sources:":"Kilder:"}});function es(_,t){let e=[ht,$e,xt,Wt].join(),s=String(t??_?.language??"en").toLowerCase(),a=s.split("-")[0];ht=Xe[Qi[a]??a]?Qi[a]??a:"en",$e=ht==="en"?_?.config?.country==="US"?"en-US":"en-GB":ht==="nb"?"nb-NO":s;let r=_?.config?.currency??"EUR";return xt=["NOK","SEK","DKK"].includes(r)?"kr":new Intl.NumberFormat("en",{style:"currency",currency:r,currencyDisplay:"narrowSymbol"}).formatToParts(0).find(n=>n.type==="currency")?.value??r,ts=Ts[r]??"ct",Wt=_?.locale?.time_format==="12",e!==[ht,$e,xt,Wt].
+join()}function i(_,...t){let e=Xe[ht]?.[_]??_.split("|")[0];return(is()?e.replace(/(\{\d+\}) \{cur\}/g,"{cur}$1"):e).replace(/\{(\d+|cur|sub)\}/g,(s,a)=>a==="cur"?xt:a==="sub"?ts:t[a]??"")}function ss(_){for(let[t,e]of Object.entries(Xe[ht]??{}))if(e===_)return t.split("|")[0];return _}var Xe,Qi,Ts,ht,$e,xt,ts,Wt,is,V,vt,_t,rt,Qt,It,Tt,nt,Dt,Je=at(()=>{Zi();Xe={nb:Ji},Qi={no:"nb",nn:"nb"},Ts={NOK:"øre",SEK:"öre",DKK:"øre",EUR:"ct",USD:"¢",GBP:"p"},ht="en",$e="en-GB",xt="kr",ts="øre",Wt=!1;
+is=()=>ht==="en"&&xt!=="kr";V=()=>$e,vt=()=>xt,_t=_=>is()?`${xt}${_}`:`${_} ${xt}`,rt=()=>ht==="nb"?" %":"%",Qt=_=>ht===_,It=_=>String(_).padStart(2,"0"),Tt=(_,t)=>Wt?`${_%12||12}:${It(t)} ${_<12?"am":"pm"}`:`${It(_)}${ht==="nb"?".":":"}${It(t)}`,nt=_=>Wt?`${_%12||12} ${_%24<12?"am":"pm"}`:ht==="nb"?It(_):`${It(_)}:00`,Dt=_=>Wt?`${_%12||12}${_%24<12?"a":"p"}`:It(_)});function ri(){ye=[["home",i("Home"),"mdi:home-variant"],["lights",i("Lights"),"mdi:lightbulb-variant"],["climate",i("Climate"),"mdi:thermometer"],["energy",i("Energy"),"mdi:lightning-bolt"],["security",i("Security"),"mdi:shield-home"],["more",i("More"),"mdi:dots-horizontal"]],wt={"clear-night":[i("Clear|weather"),"mdi:weather-night"],sunny:[i("Sunny"),"mdi:weather-sunny","sun"],partlycloudy:[i("Partly cloudy"),"mdi:weather-partly-cloudy","sun"],cloudy:[i("Cloudy"),"mdi:weather-cloudy"],fog:[i("F\
 og"),"mdi:weather-fog"],windy:[i("Wind"),"mdi:weather-windy"],"windy-variant":[i("Windy and cloudy"),"mdi:weather-windy-variant"],rainy:[i("Rain"),"mdi:weather-rainy","wet"],pouring:[i("Heavy rain"),"mdi:weather-pouring","wet"],snowy:[i("Snow"),"mdi:weather-snowy","wet"],"snowy-rainy":[i("Sleet"),"mdi:weather-snowy-rainy","wet"],hail:[i("Hail"),"mdi:weather-hail","wet"],lightning:[i("Thunder"),"mdi:weather-lightning","sun"],"lightning-rainy":[i("Rain and thunder"),"mdi:weather-lightning-rainy","\
 wet"],exceptional:[i("Extreme weather"),"mdi:alert-outline","sun"]},Ut={support:i("Electricity support"),norgespris:i("Norgespris"),none:i("None")},ti={[i("Rooms")]:"mdi:floor-plan",[i("Lights")]:"mdi:lightbulb-outline",[i("Heating")]:"mdi:radiator",[i("Shades")]:"mdi:roller-shade",[i("Trend")]:"mdi:chart-line",[i("Now playing")]:"mdi:music",[i("Vacuum")]:"mdi:robot-vacuum",[i("Cameras")]:"mdi:cctv",[i("Heaters")]:"mdi:radiator",[i("Floor heating")]:"mdi:heating-coil",[i("Blinds")]:"mdi:roller-s\
-hade",[i("Tomorrow")]:"mdi:calendar-arrow-right",[i("Power peaks this month")]:"mdi:chart-bar",[i("Devices")]:"mdi:devices",[i("Doors and security")]:"mdi:shield-home-outline",[i("Appliances")]:"mdi:power-plug-outline",[i("Sensors")]:"mdi:motion-sensor",[i("Audio and video")]:"mdi:speaker",[i("Camera")]:"mdi:cctv",[i("Lowest first")]:"mdi:sort-ascending"},nt={smoke:[i("No smoke"),i("Smoke"),"mdi:smoke-detector-variant"],moisture:[i("Dry|surface"),i("Water leak"),"mdi:water-alert"],gas:[i("No gas"),
-i("Gas"),"mdi:gas-cylinder"],carbon_monoxide:[i("No CO"),i("Carbon monoxide"),"mdi:molecule-co"]},te={inactive:i("Off"),ready:i("Ready"),delayedstart:i("Delayed start"),run:i("Running"),pause:i("Pause"),actionrequired:i("Needs attention"),finished:i("Done"),error:i("Error"),aborting:i("Aborting")},Se={prewash:i("Prewash"),prerinse:i("Pre-rinsing"),mainwash:i("Main wash"),rinse:i("Rinsing"),intermediaterinse:i("Rinsing"),finalrinse:i("Final rinse"),drying:i("Drying"),preheat:i("Preheating")},ei={
+hade",[i("Tomorrow")]:"mdi:calendar-arrow-right",[i("Power peaks this month")]:"mdi:chart-bar",[i("Devices")]:"mdi:devices",[i("Doors and security")]:"mdi:shield-home-outline",[i("Appliances")]:"mdi:power-plug-outline",[i("Sensors")]:"mdi:motion-sensor",[i("Audio and video")]:"mdi:speaker",[i("Camera")]:"mdi:cctv",[i("Lowest first")]:"mdi:sort-ascending"},ot={smoke:[i("No smoke"),i("Smoke"),"mdi:smoke-detector-variant"],moisture:[i("Dry|surface"),i("Water leak"),"mdi:water-alert"],gas:[i("No gas"),
+i("Gas"),"mdi:gas-cylinder"],carbon_monoxide:[i("No CO"),i("Carbon monoxide"),"mdi:molecule-co"]},ie={inactive:i("Off"),ready:i("Ready"),delayedstart:i("Delayed start"),run:i("Running"),pause:i("Pause"),actionrequired:i("Needs attention"),finished:i("Done"),error:i("Error"),aborting:i("Aborting")},Ae={prewash:i("Prewash"),prerinse:i("Pre-rinsing"),mainwash:i("Main wash"),rinse:i("Rinsing"),intermediaterinse:i("Rinsing"),finalrinse:i("Final rinse"),drying:i("Drying"),preheat:i("Preheating")},ei={
 auto1:i("Auto 35 to 45°"),auto2:i("Auto 45 to 65°"),auto3:i("Auto 65 to 75°"),eco50:i("Eco 50°"),intensiv70:i("Intensive 70°"),kurz60:i("Short 60°"),quick45:i("Quick 45°"),quick65:i("Quick 65°"),glas40:i("Glass 40°"),nightwash:i("Night wash"),machinecare:i("Machine care"),prerinse:i("Pre-rinse"),hotair:i("Hot air"),hotaireco:i("Hot air eco"),hotairgrilling:i("Hot air grilling"),topbottomheating:i("Top and bottom heat"),topbottomheatingeco:i("Top and bottom heat eco"),bottomheating:i("Bo\
 ttom heat"),pizzasetting:i("Pizza"),grilllargearea:i("Large grill"),grillsmallarea:i("Small grill"),preheating:i("Preheat"),slowcook:i("Slow cook"),keepwarm:i("Keep warm"),defrost:i("Defrost"),intensiveheat:i("Intensive heat"),microwave:i("Microwave")},ii={docked:i("Docked"),cleaning:i("Vacuum"),returning:i("Returning to dock"),paused:i("Pause"),idle:i("Idle"),error:i("Needs help")},si={quiet:i("Quiet"),gentle:i("Gentle"),balanced:i("Normal"),turbo:i("Turbo"),max:i("Max"),off:i("Off"),low:i("Low\
 |water"),medium:i("Medium"),high:i("High|water"),custom_water_flow:i("Custom")},ai={lidar_blocked:i("The laser is blocked"),bumper_stuck:i("The bumper is stuck"),wheels_suspended:i("The wheels are off the ground"),cliff_sensor_error:i("Clean the cliff sensors"),main_brush_jammed:i("The main brush is stuck"),side_brush_jammed:i("The side brush is stuck"),wheels_jammed:i("The wheels are stuck"),robot_trapped:i("Stuck"),no_dustbin:i("The dustbin is missing"),strainer_error:i("The filter is wet or c\
 logged"),filter_blocked:i("The filter is clogged"),low_battery:i("Low battery"),charging_error:i("Not charging"),robot_tilted:i("Tilted"),return_to_dock_fail:i("Cannot find the dock"),nogo_zone_detected:i("In a no-go zone"),invisible_wall_detected:i("At a virtual wall"),wall_sensor_dirty:i("Clean the wall sensor")},pt={off:[i("Off"),"mdi:power"],heat:[i("Heat"),"mdi:fire"],cool:[i("Cool"),"mdi:snowflake"],heat_cool:[i("Auto"),"mdi:autorenew"],auto:[i("Auto"),"mdi:autorenew"],dry:[i("Dry|hvac"),"\
-mdi:water-percent"],fan_only:[i("Fan"),"mdi:fan"]},ie={disarmed:i("Disarmed"),armed_home:i("Armed home"),armed_away:i("Armed away"),armed_night:i("Armed night"),arming:i("Arming"),pending:i("Waiting for code"),triggered:i("Alarm triggered")},zt={open:i("Open"),closed:i("Closed"),opening:i("Opening"),closing:i("Closing")},se={locked:i("Locked"),unlocked:i("Unlocked"),locking:i("Locking"),unlocking:i("Unlocking"),jammed:i("Jammed")}}var $e,Zt,wt,ye,Qt,as,Ut,Ze,Qe,W,$,O,xe,rs,ti,os,ke,nt,Q,Ft,te,Ds,
-Se,ei,ee,ii,si,ai,ut,Vt,Z,ns,pt,ie,zt,se,ls,cs=at(()=>{ge();Je();Zt=["unavailable","unknown"],ye=[{from:"2027-01-01",norgespris:.5625,threshold:.9875,tax:.0915},{from:"2026-01-01",norgespris:.5,threshold:.9625,tax:.0891},{from:"2025-10-01",norgespris:.5,threshold:.9375,tax:.1566},{from:"2025-04-01",threshold:.9375,tax:.2116},{from:"2025-01-01",threshold:.9375,tax:.1224},{from:"2024-04-01",threshold:.9125,tax:.2055},{from:"2024-01-01",threshold:.9125,tax:.1189},{from:"2023-09-01",threshold:.875,tax:.198},
-{from:"2023-06-01",threshold:.875,monthly:!0,tax:.198},{from:"2023-04-01",threshold:.875,monthly:!0,support:.8,tax:.198},{from:"2023-01-01",threshold:.875,monthly:!0,tax:.1145},{from:"2022-09-01",threshold:.875,monthly:!0,tax:.1926},{from:"2022-04-01",threshold:.875,monthly:!0,support:.8,tax:.1926},{from:"2022-01-01",threshold:.875,monthly:!0,support:.8,tax:.1114},{from:"2021-12-01",threshold:.875,monthly:!0,support:.55,tax:.2086},{from:"2021-01-01",tax:.2086}],Qt=.0125,as=5e3,Ze=[[/^auto/i,"mdi\
+mdi:water-percent"],fan_only:[i("Fan"),"mdi:fan"]},ae={disarmed:i("Disarmed"),armed_home:i("Armed home"),armed_away:i("Armed away"),armed_night:i("Armed night"),arming:i("Arming"),pending:i("Waiting for code"),triggered:i("Alarm triggered")},zt={open:i("Open"),closed:i("Closed"),opening:i("Opening"),closing:i("Closing")},re={locked:i("Locked"),unlocked:i("Unlocked"),locking:i("Locking"),unlocking:i("Unlocking"),jammed:i("Jammed")}}var ye,te,wt,ke,ee,as,Ut,Ze,Qe,W,$,O,xe,rs,ti,ns,Se,ot,Q,Ft,ie,Ds,
+Ae,ei,se,ii,si,ai,ut,Vt,Z,os,pt,ae,zt,re,ls,cs=at(()=>{be();Je();te=["unavailable","unknown"],ke=[{from:"2027-01-01",norgespris:.5625,threshold:.9875,tax:.0915},{from:"2026-01-01",norgespris:.5,threshold:.9625,tax:.0891},{from:"2025-10-01",norgespris:.5,threshold:.9375,tax:.1566},{from:"2025-04-01",threshold:.9375,tax:.2116},{from:"2025-01-01",threshold:.9375,tax:.1224},{from:"2024-04-01",threshold:.9125,tax:.2055},{from:"2024-01-01",threshold:.9125,tax:.1189},{from:"2023-09-01",threshold:.875,tax:.198},
+{from:"2023-06-01",threshold:.875,monthly:!0,tax:.198},{from:"2023-04-01",threshold:.875,monthly:!0,support:.8,tax:.198},{from:"2023-01-01",threshold:.875,monthly:!0,tax:.1145},{from:"2022-09-01",threshold:.875,monthly:!0,tax:.1926},{from:"2022-04-01",threshold:.875,monthly:!0,support:.8,tax:.1926},{from:"2022-01-01",threshold:.875,monthly:!0,support:.8,tax:.1114},{from:"2021-12-01",threshold:.875,monthly:!0,support:.55,tax:.2086},{from:"2021-01-01",tax:.2086}],ee=.0125,as=5e3,Ze=[[/^auto/i,"mdi\
 :home-automation"],[/syk|sick/i,"mdi:emoticon-sick-outline"],[/hjemmekontor|home office/i,"mdi:laptop"],[/ferie|holiday|vacation/i,"mdi:palm-tree"],[/borte|away/i,"mdi:home-export-outline"],[/hjemme|\bhome\b/i,"mdi:home-account"],[/natt|sov|night|sleep/i,"mdi:weather-night"],[/gjest|besøk|guest/i,"mdi:account-group"],[/fest|party/i,"mdi:party-popper"],[/film|kino|movie|cinema/i,"mdi:movie-open"]],Qe=_=>Ze.find(([t])=>t.test(_))?.[1]??"mdi:circle-medium",W=(_,t=0)=>{let e=new Date(_);return e.setDate(
 e.getDate()+t),`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`},$=_=>_==null?[]:Array.isArray(_)?_:[_],O=(_,t=1)=>Number(_).toLocaleString(V(),{minimumFractionDigits:t,maximumFractionDigits:t}),xe=_=>_.state!=="on"?0:_.attributes.brightness==null?100:Math.max(1,Math.round(_.attributes.brightness/2.55)),rs=[[/stue|living|lounge/i,"mdi:sofa"],[/kjøkken|kitchen/i,"mdi:silverware-fork-knife"],[/barnerom|nursery|kids|child/i,"mdi:teddy-bear"],[/soverom|bedroom/i,
-"mdi:bed-king"],[/kontor|office|study/i,"mdi:desk"],[/^bad|baderom|bathroom|toilet|\bwc\b/i,"mdi:shower-head"],[/vaskerom|laundry|utility/i,"mdi:washing-machine"],[/loft|attic/i,"mdi:home-roof"],[/kjeller|basement|cellar/i,"mdi:stairs-down"],[/garasje|garage/i,"mdi:garage-variant"],[/gang|entré|entre|hall|entrance/i,"mdi:coat-rack"],[/^ute|outdoor|outside|garden|patio|terrace/i,"mdi:tree"]],os={indoor:"mdi:home-thermometer",heating:"mdi:radiator",temperature:"mdi:thermometer",humidity:"mdi:wate\
-r-percent",shades:"mdi:roller-shade",price:"mdi:chart-bar",contract:"mdi:file-document-edit-outline",meter:"mdi:gauge",usage:"mdi:power-plug",status:"mdi:shield-home",doors:"mdi:door",detectors:"mdi:smoke-detector-variant",cameras:"mdi:cctv",mode:"mdi:tune-variant",maintenance:"mdi:wrench-clock",other:"mdi:shape-outline",batteries:"mdi:battery-70",admin:"mdi:shield-key"},ke=_=>_>=95?"mdi:battery":_<10?"mdi:battery-alert-variant-outline":`mdi:battery-${Math.floor(_/10)*10}`,Q=l`<i><ha-icon class="off" .icon=${"\
+"mdi:bed-king"],[/kontor|office|study/i,"mdi:desk"],[/^bad|baderom|bathroom|toilet|\bwc\b/i,"mdi:shower-head"],[/vaskerom|laundry|utility/i,"mdi:washing-machine"],[/loft|attic/i,"mdi:home-roof"],[/kjeller|basement|cellar/i,"mdi:stairs-down"],[/garasje|garage/i,"mdi:garage-variant"],[/gang|entré|entre|hall|entrance/i,"mdi:coat-rack"],[/^ute|outdoor|outside|garden|patio|terrace/i,"mdi:tree"]],ns={indoor:"mdi:home-thermometer",heating:"mdi:radiator",temperature:"mdi:thermometer",humidity:"mdi:wate\
+r-percent",shades:"mdi:roller-shade",price:"mdi:chart-bar",contract:"mdi:file-document-edit-outline",meter:"mdi:gauge",usage:"mdi:power-plug",status:"mdi:shield-home",doors:"mdi:door",detectors:"mdi:smoke-detector-variant",cameras:"mdi:cctv",mode:"mdi:tune-variant",maintenance:"mdi:wrench-clock",other:"mdi:shape-outline",batteries:"mdi:battery-70",admin:"mdi:shield-key"},Se=_=>_>=95?"mdi:battery":_<10?"mdi:battery-alert-variant-outline":`mdi:battery-${Math.floor(_/10)*10}`,Q=l`<i><ha-icon class="off" .icon=${"\
 mdi:power-off"}></ha-icon><ha-icon class="on" .icon=${"mdi:power-on"}></ha-icon></i>`,Ft=["motion","occupancy","presence","moving"],Ds=[[/oppvask|dishwasher/i,"mdi:dishwasher"],[/kombi|mikro|microwave/i,"mdi:microwave"],[/topp|\bhob\b|cooktop/i,"mdi:pot-steam"],[/ovn|\boven\b/i,"mdi:stove"],[/tørke|dryer/i,"mdi:tumble-dryer"],[/vask|wash/i,"mdi:washing-machine"],[/kjøl|frys|fridge|freezer/i,"mdi:fridge"],[/ps\d|playstation|xbox/i,"mdi:controller"],[/vifte|\bfan\b/i,"mdi:fan"],[/skriver|print/i,
-"mdi:printer"],[/vannskål|water bowl/i,"mdi:cup-water"],[/lad(er|ing)|charg/i,"mdi:battery-charging"],[/bereder|vannstank|boiler|water heater/i,"mdi:water-boiler"]],ee=(_,t)=>Ds.find(([e])=>e.test(_))?.[1]??t,ut=["door","window","opening","garage_door"],Vt=["garage","gate","door"],Z=(_,t)=>$(t).some(e=>e===_||e.includes("*")&&new RegExp("^"+e.split("*").map(s=>s.replace(/[.+?^${}()|[\]\\]/g,"\\$&")).join(".*")+"$").test(_)),ns=/[\s_-]+(battery level|battery|batteri(nivå)?|contact|kontakt|door|dør|window|vindu|opening|åpning|smoke|røyk|water leak|moisture)$/i;
+"mdi:printer"],[/vannskål|water bowl/i,"mdi:cup-water"],[/lad(er|ing)|charg/i,"mdi:battery-charging"],[/bereder|vannstank|boiler|water heater/i,"mdi:water-boiler"]],se=(_,t)=>Ds.find(([e])=>e.test(_))?.[1]??t,ut=["door","window","opening","garage_door"],Vt=["garage","gate","door"],Z=(_,t)=>$(t).some(e=>e===_||e.includes("*")&&new RegExp("^"+e.split("*").map(s=>s.replace(/[.+?^${}()|[\]\\]/g,"\\$&")).join(".*")+"$").test(_)),os=/[\s_-]+(battery level|battery|batteri(nivå)?|contact|kontakt|door|dør|window|vindu|opening|åpning|smoke|røyk|water leak|moisture)$/i;
 ls="sofa bed bed-king teddy-bear desk stove fridge shower toilet washing-machine garage car door gate window-closed-variant stairs flower tree-outline grill hot-tub lightbulb-outline lamp floor-lamp radiator fan air-conditioner power-plug-outline solar-power battery thermometer water-outline fire television speaker music controller paw cat dog fish baby-carriage account-outline shield-home-outline lock-outline cctv bell-outline calendar cart-outline tools server wifi star-outline heart-outline".
-split(" ").map(_=>"mdi:"+_)});var Hs=fs(()=>{ge();Fi();Ki();Gi();Xi();Je();cs();if(!document.getElementById("husly-font-inter")){let _=document.createElement("style");_.id="husly-font-inter",_.textContent=`@font-face{font-family:"Husly Inter";src:url(${Yi}) format("woff2");font-weight:100 900;font-display:swap}`,document.head.append(_)}ri();var zs=["Sections","Alerts","Own sections","Groups","Name"],Ae=_=>!!_&&typeof _=="object"&&!Array.isArray(_),Ms=`
+split(" ").map(_=>"mdi:"+_)});var Hs=fs(()=>{be();Fi();Gi();Ki();Xi();Je();cs();if(!document.getElementById("husly-font-inter")){let _=document.createElement("style");_.id="husly-font-inter",_.textContent=`@font-face{font-family:"Husly Inter";src:url(${Yi}) format("woff2");font-weight:100 900;font-display:swap}`,document.head.append(_)}ri();var zs=["Sections","Alerts","Own sections","Groups","Name"],Bt=_=>!!_&&typeof _=="object"&&!Array.isArray(_),Ms=`
   div:not(.edit-mode) > .header { display: none !important; }
   div:not(.edit-mode) > #view { padding-top: calc(var(--safe-area-inset-top, 0px) + var(--view-container-padding-top, 0px)) !important; }
   div:not(.edit-mode) > #view { --husly-top: max(9px, 18px - var(--safe-area-inset-top, 0px)); }
-`,oi=class extends yt{static properties={_wattHistory:{state:!0},_coverDrag:{state:!0},_heatHistory:{state:!0},_mailOpen:{state:!0},_vsel:{state:!0},_vrep:{state:!0},_vm:{state:!0},_mapInfo:{state:!0},_tab:{state:!0},_room:{state:!0},_filter:{state:!0},_all:{state:!0},_hist:{state:!0},_ask:{state:!0},_dragLight:{state:!0},_temp:{state:!0},_sub:{state:!0},_sel:{state:!0},_contractDraft:{state:!0},_rateDraft:{state:!0},_allRates:{state:!0},_month:{state:!0},_daySel:{state:!0},_monthSel:{state:!0},
-_yearPick:{state:!0},_edit:{state:!0},_dnd:{state:!0},_undo:{state:!0},_placesFor:{state:!0},_menu:{state:!0},_alertView:{state:!0},_alertPick:{state:!0},_alertOpen:{state:!0},_look:{state:!0},_hiddenOpen:{state:!0},_nt:{state:!0},_wasteOpen:{state:!0},_pick:{state:!0},_rel:{state:!0},_msg:{state:!0},_range:{state:!0},_week:{state:!0},_histErr:{state:!0},_size:{reflect:!0,attribute:"size"},_dark:{type:Boolean,reflect:!0,attribute:"dark"}};constructor(){super(),this._tab="home",this._room=null,this.
-_filter="on",this._all=!1,this._hist={},this._ask=null,this._dragLight=null,this._temp={},this._sub=null,this._sel=null,this._range="d",this._rel={},this._week={},this._histErr=!1,this._size="s",this._seen=new Set,this._timers={},this._onHash=()=>this._readHash()}static getStubConfig(){return{}}setConfig(t){if(t.rooms!=null&&!Array.isArray(t.rooms))throw new Error('husly: "rooms" must be a list');this._base={auto_rooms:!0,battery_threshold:20,night_from:21,...t,rooms:$(t.rooms)},this._rebuild(),
-this._applyKiosk(),this.requestUpdate()}_season(t){return t.filter(e=>!e.months||e.months.includes(new Date().getMonth()+1))}_order(t){let e=o=>String(o).trim().toLowerCase(),s=$(this._pref?.rooms).map(e),a=$(this._base.room_order).map(e);a.forEach((o,n)=>{s.includes(o)||s.splice(s.indexOf(a.slice(0,n).reverse().find(h=>s.includes(h)))+1,0,o)});let r=o=>{let n=s.indexOf(e(o.name));return n<0?s.length:n};return t.filter(o=>!this._pref?.hiddenRooms?.[o.name]).map((o,n)=>[o,n]).sort((o,n)=>r(o[0])-
-r(n[0])||o[1]-n[1]).map(o=>o[0])}floors(){let t=new Map;this._c.rooms.forEach(a=>{let r=a.floor??i("Other");t.has(r)||t.set(r,{name:r,level:a.level,rooms:[]}),t.get(r).rooms.push(a)});let e=$(this._pref?.floors),s=a=>{let r=e.indexOf(a.name);return r>=0?r-1e3:a.name===i("Other")?999:a.level==null?500:a.level<0?100-a.level:a.level};return[...t.values()].sort((a,r)=>s(a)-s(r))}get admin(){return!!this._hass?.user?.is_admin}async _loadPref(){this._loadGrid();let t=this._hass.connection,e=(a,r)=>{this[a===
-"system"?"_shared":"_own"]=r??{},this._mergePref()};if(this._prefSub)return;let s=this._prefSub=["system","user"].map(async a=>{try{return await t.subscribeMessage(r=>e(a,r.value),{type:`frontend/subscribe_${a}_data`,key:"husly"})}catch{try{e(a,(await this._hass.callWS({type:`frontend/get_${a}_data`,key:"husly"}))?.value)}catch(r){console.warn(`husly: could not load preferences (${a})`,r)}}});await Promise.all(s)}_mergePref(){let t=this._shared??{},e=this._own??{},s=this.admin?{...e,...t}:{...t,
-...e};if(!this.admin)for(let r in e)Ae(e[r])&&Ae(t[r])&&(s[r]={...t[r],...e[r]});if(JSON.stringify(s)===JSON.stringify(this._pref??{}))return;let a=this._pref??{};this._pref=s,["overrides","hidden","hiddenRooms","roomIcons","power","shown","sources","belongs"].some(r=>JSON.stringify(a[r])!==JSON.stringify(s[r]))||JSON.stringify(a.lister?.["security-own"])!==JSON.stringify(s.lister?.["security-own"])?this._rebuild():this._c=this._full={...this._full,rooms:this._order($(this._full?.rooms))},this.requestUpdate()}_setPref(t){
-let e=this.admin?"_shared":"_own",s={...this[e]};for(let[a,r]of Object.entries(t)){let o=this.admin?void 0:this._shared?.[a],n=(h,d)=>JSON.stringify(h)===JSON.stringify(d);Ae(r)&&Ae(o)?s[a]=Object.fromEntries(Object.entries(r).filter(([h,d])=>!n(d,o[h]))):o!==void 0&&n(r,o)?delete s[a]:s[a]=r}this[e]=s,this._mergePref(),this._hass.callWS({type:`frontend/set_${this.admin?"system":"user"}_data`,key:"husly",value:s}).catch(a=>this._toast(i("Could not save the setup"),a))}get _canEdit(){return this.
-admin||this._base?.edit!=="admin"}_isHidden(t){return this._pref?.hidden?.[t]===!0}_places(t){let e=t.split(".")[0],s=this.st(t)?.attributes.device_class,a=e==="cover"&&Vt.includes(s),r=e==="light"?["home","lights"]:e==="climate"||e==="cover"&&!a?["home","climate"]:a||["lock","alarm_control_panel"].includes(e)||e==="binary_sensor"&&(ut.includes(s)||nt[s])?["home","security"]:e==="camera"?["home","security"]:s==="battery"||e==="scene"?["home","more"]:e==="switch"?["energy"]:["media_player","vacuu\
-m"].includes(e)?["home"]:[];return this._isGuard(t)&&r.push(...["home","security"].filter(o=>!r.includes(o))),!r.includes("energy")&&this._measured().some(o=>[o.id,o.power].includes(t))&&r.push("energy"),this.areaName(t)&&!["scene","alarm_control_panel"].includes(e)&&s!=="battery"?[...r,"room"]:r}_placeName(t,e){return t==="room"?this.areaName(e):{home:i("Home"),lights:i("Lights"),climate:i("Climate"),energy:i("Energy"),security:i("Security"),more:i("More")}[t]}_shownAt(t){let e=this._pref?.hidden?.[t];
-return Array.isArray(e)?this._places(t).filter(s=>!e.includes(s)):e||this.admin&&this._tagged(this._lb("hide")).includes(t)?[]:this._places(t)}_setShownAt(t,e){let s=this._places(t),a=s.filter(o=>!e.includes(o)),r=()=>{this._setPref({hidden:{...this._pref?.hidden,[t]:a.length?a.length===s.length?!0:a:!1}}),a.length<s.length&&this.admin&&$(this._hass.entities?.[t]?.labels).includes(this._lb("hide"))&&this._label(t,this._lb("hide"),!1)};nt[this.st(t)?.attributes.device_class]&&a.includes("home")&&
-this._shownAt(t).includes("home")?this.ask(i("Hide {0}? Husly will no longer warn you if it goes off.",this.name(t)),i("Hide"),r):r()}_scope(){let t=this._room?"room":["weather","robot"].includes(this._tab)?"home":this._tab,e=this._pref?.hidden,s=this._scoped;if(s&&s.p===t&&s.full===this._full&&s.H===e)return s.c;let a=Object.values(e??{}).some(Array.isArray)?this._visible(this._full,t):this._full;return this._scoped={p:t,H:e,full:this._full,c:a},a}_hide(t,e=!0){let s=()=>{let a=this.name(t);this.
-_setPref({hidden:{...this._pref?.hidden,[t]:e}}),e?this._toast(i("{0} is hidden",a),void 0,()=>this._hide(t,!1),this._places(t).length>1?[i("Choose pages"),()=>this._placesFor=t]:null):this.admin&&$(this._hass.entities?.[t]?.labels).includes(this._lb("hide"))?this._label(t,this._lb("hide"),!1):this._toast(i("{0} is shown again",a))};e&&nt[this.st(t)?.attributes.device_class]?this.ask(i("Hide {0}? Husly will no longer warn you if it goes off.",this.name(t)),i("Hide"),s):s()}_hideRoom(t,e=!0){this.
-_setPref({hiddenRooms:{...this._pref?.hiddenRooms,[t]:e}}),this._toast(e?i("{0} is hidden",t):i("{0} is shown again",t),void 0,e?()=>this._hideRoom(t,!1):void 0)}_hiddenList(){let t=Object.entries(this._pref?.hiddenRooms??{}).filter(([,s])=>s).map(([s])=>s),e=Object.entries(this._pref?.hidden??{}).filter(([s,a])=>a&&this._hass.states[s]).map(([s])=>s);return{rooms:t,devices:[...new Set([...e,...this.admin?this._tagged(this._lb("hide")):[]])]}}eye(t,e){return l`<button class="rnd" aria-label="${i(
-"Hide")} ${t}" @click=${e}>${this.ic("mdi:eye-off-outline")}</button>`}_withSources(t){let e=this._pref?.sources??{},s=Object.fromEntries(Object.entries(e).filter(([,a])=>a));return this._pref?.power&&!("power"in e)&&(s.power=this._pref.power),{...t,...s}}_visible(t,e){let s=Object.entries(this._pref?.hidden??{}).filter(([,h])=>h===!0||e&&Array.isArray(h)&&h.includes(e)).map(([h])=>h),a=new Set(s),r=h=>typeof h=="string"&&a.has(h),o=h=>Array.isArray(h)?h.filter(d=>!r(d)):r(h)?[]:h,n={...t};if(!s.
-length)return n;r(n.main_climate)&&delete n.main_climate;for(let h of["alarm","garage_door","locks","doors","cameras","media","vacuum","modes","admin","maintenance","batteries"])n[h]!=null&&(n[h]=o(n[h]));return n.quick_actions&&(n.quick_actions=$(n.quick_actions).filter(h=>!r(h.entity))),n.devices&&(n.devices=$(n.devices).filter(h=>!r(h.switch))),n.other&&(n.other=$(n.other).map(h=>({...h,entities:o($(h.entities))}))),n.rooms=$(n.rooms).map(h=>{let d={...h};for(let c of["lights","blinds","clima\
-te","devices"])d[c]!=null&&(d[c]=o($(d[c])));if(d.auto){d.auto={...d.auto};for(let c of["security","appliances","sensors","media","cameras"])d.auto[c]=o($(d.auto[c]))}return d}),n.hide=[...$(t.hide),...s],n}_rebuild(){let t=this._visible(this._withSources(this._base));this._c=this._full={...t,rooms:this._order(this._season(t.rooms))},this._reg=null,this._hass&&this._resolve(this._hass)}_toast(t,e,s,a){e&&console.warn("husly:",t,e),this._msg=t,this._undo=s??null,this._more=a??null,clearTimeout(this.
-_mt),this._mt=setTimeout(()=>{this._msg=null,this._undo=null},s?8e3:4e3)}_ord(t,e,s=a=>a){let a=$(this._pref?.lister?.[t]),r=o=>{let n=a.indexOf(s(o));return n<0?a.length:n};return $(e).map((o,n)=>[o,n]).sort((o,n)=>r(o[0])-r(n[0])||o[1]-n[1]).map(o=>o[0])}_saveList(t,e){this._setPref({lister:{...this._pref?.lister,[t]:e}})}_saveRooms(t){let e=new Set(t),s=[...t];this._setPref({rooms:[...this._c.rooms.map(a=>e.has(a.name)?s.shift():a.name),...this._hiddenList().rooms]})}_ui(t,e){return this._uiC??=
-(()=>{try{return JSON.parse(localStorage.getItem("husly-dashboard")??"{}")}catch{return{}}})(),this._uiC[t]??e}_setUi(t,e){this._ui(t),this._uiC={...this._uiC,[t]:e};try{localStorage.setItem("husly-dashboard",JSON.stringify(this._uiC))}catch{}this.requestUpdate()}_editEntity(t){let e=this._pref?.overrides?.[t]??{};this._msg=null;let s=this._pref?.belongs?.[t];this._override={e:t,icon:e.icon??"",name:e.name??"",room:e.room??"",to:s?.to??"",control:!!(s??this._link(t))?.control,plug:this._link(t)?.
-plug??""},this.requestUpdate()}_link(t){let[e,s]=Object.entries(this._pref?.belongs??{}).find(([a,r])=>r?.to===t&&this._hass.states[a])??[];return e?{plug:e,power:this._measured().find(a=>a.switch===e)?.power,switch:s.control?e:void 0,control:s.control}:null}_isLinked(t){let e=this._pref?.belongs?.[t]?.to;return!!e&&!!this._hass.states[e]}_linkText(t){let e=this._w(this._link(t)?.power);return e>=1?`, ${O(e,0)} W`:""}_targets(t){let e=this.areaName(t);return $(this._full?.rooms).flatMap(s=>[...$(
-s.auto?.appliances),...$(s.auto?.media)].map(a=>({id:a,room:s.name,name:this._roomName(s,a),full:!!s.auto.info[a]}))).filter(s=>s.id!==t&&!this._isLinked(s.id)).sort((s,a)=>(a.room===e)-(s.room===e)||`${s.room} ${s.name}`.localeCompare(`${a.room} ${a.name}`,V()))}linkFields(t){let e=this._measured(),s=e.some(c=>c.switch===t.e&&t.e.startsWith("switch.")),a=c=>this._override={...this._override,...c},r=this._targets(t.e),o=$(this._full?.rooms).some(c=>[...$(c.auto?.appliances),...$(c.auto?.media)].
-includes(t.e)),n=e.filter(c=>c.switch?.startsWith("switch.")&&c.switch!==t.e&&(c.switch===t.plug||!this._isLinked(c.switch))),h=(c,p,u,m,v)=>l`<label class="fe"
+`,ni=class extends yt{static properties={_wattHistory:{state:!0},_coverDrag:{state:!0},_heatHistory:{state:!0},_mailOpen:{state:!0},_vsel:{state:!0},_vrep:{state:!0},_vm:{state:!0},_mapInfo:{state:!0},_tab:{state:!0},_room:{state:!0},_filter:{state:!0},_all:{state:!0},_hist:{state:!0},_ask:{state:!0},_dragLight:{state:!0},_temp:{state:!0},_sub:{state:!0},_sel:{state:!0},_contractDraft:{state:!0},_rateDraft:{state:!0},_allRates:{state:!0},_month:{state:!0},_daySel:{state:!0},_monthSel:{state:!0},
+_yearPick:{state:!0},_edit:{state:!0},_dnd:{state:!0},_undo:{state:!0},_placesFor:{state:!0},_menu:{state:!0},_alertView:{state:!0},_alertPick:{state:!0},_alertOpen:{state:!0},_look:{state:!0},_hiddenOpen:{state:!0},_linkEdit:{state:!0},_nt:{state:!0},_wasteOpen:{state:!0},_pick:{state:!0},_rel:{state:!0},_msg:{state:!0},_range:{state:!0},_week:{state:!0},_histErr:{state:!0},_size:{reflect:!0,attribute:"size"},_dark:{type:Boolean,reflect:!0,attribute:"dark"}};constructor(){super(),this._tab="hom\
+e",this._room=null,this._filter="on",this._all=!1,this._hist={},this._ask=null,this._dragLight=null,this._temp={},this._sub=null,this._sel=null,this._range="d",this._rel={},this._week={},this._histErr=!1,this._size="s",this._seen=new Set,this._timers={},this._onHash=()=>this._readHash()}static getStubConfig(){return{}}setConfig(t){if(t.rooms!=null&&!Array.isArray(t.rooms))throw new Error('husly: "rooms" must be a list');this._base={auto_rooms:!0,battery_threshold:20,night_from:21,...t,rooms:$(t.
+rooms)},this._rebuild(),this._applyKiosk(),this.requestUpdate()}_season(t){return t.filter(e=>!e.months||e.months.includes(new Date().getMonth()+1))}_order(t){let e=n=>String(n).trim().toLowerCase(),s=$(this._pref?.rooms).map(e),a=$(this._base.room_order).map(e);a.forEach((n,o)=>{s.includes(n)||s.splice(s.indexOf(a.slice(0,o).reverse().find(h=>s.includes(h)))+1,0,n)});let r=n=>{let o=s.indexOf(e(n.name));return o<0?s.length:o};return t.filter(n=>!this._pref?.hiddenRooms?.[n.name]).map((n,o)=>[n,
+o]).sort((n,o)=>r(n[0])-r(o[0])||n[1]-o[1]).map(n=>n[0])}floors(){let t=new Map;this._c.rooms.forEach(a=>{let r=a.floor??i("Other");t.has(r)||t.set(r,{name:r,level:a.level,rooms:[]}),t.get(r).rooms.push(a)});let e=$(this._pref?.floors),s=a=>{let r=e.indexOf(a.name);return r>=0?r-1e3:a.name===i("Other")?999:a.level==null?500:a.level<0?100-a.level:a.level};return[...t.values()].sort((a,r)=>s(a)-s(r))}get admin(){return!!this._hass?.user?.is_admin}async _loadPref(){this._loadGrid();let t=this._hass.
+connection,e=(a,r)=>{this[a==="system"?"_shared":"_own"]=r??{},this._mergePref()};if(this._prefSub)return;let s=this._prefSub=["system","user"].map(async a=>{try{return await t.subscribeMessage(r=>e(a,r.value),{type:`frontend/subscribe_${a}_data`,key:"husly"})}catch{try{e(a,(await this._hass.callWS({type:`frontend/get_${a}_data`,key:"husly"}))?.value)}catch(r){console.warn(`husly: could not load preferences (${a})`,r)}}});await Promise.all(s)}_mergePref(){let t=this._shared??{},e=this._own??{},s=this.
+admin?{...e,...t}:{...t,...e};if(!this.admin)for(let r in e)Bt(e[r])&&Bt(t[r])&&(s[r]={...t[r],...e[r]});if(JSON.stringify(s)===JSON.stringify(this._pref??{}))return;let a=this._pref??{};this._pref=s,["overrides","hidden","hiddenRooms","roomIcons","power","shown","sources","belongs"].some(r=>JSON.stringify(a[r])!==JSON.stringify(s[r]))||JSON.stringify(a.lister?.["security-own"])!==JSON.stringify(s.lister?.["security-own"])?this._rebuild():this._c=this._full={...this._full,rooms:this._order($(this.
+_full?.rooms))},this.requestUpdate()}_setPref(t){let e=this.admin?"_shared":"_own",s={...this[e]};for(let[a,r]of Object.entries(t)){let n=this.admin?void 0:this._shared?.[a],o=(h,d)=>JSON.stringify(h)===JSON.stringify(d);Bt(r)&&Bt(n)?s[a]=Object.fromEntries(Object.entries(r).filter(([h,d])=>!o(d,n[h]))):n!==void 0&&o(r,n)?delete s[a]:s[a]=r}this[e]=s,this._mergePref(),this._hass.callWS({type:`frontend/set_${this.admin?"system":"user"}_data`,key:"husly",value:s}).catch(a=>this._toast(i("Could not\
+ save the setup"),a))}get _canEdit(){return this.admin||this._base?.edit!=="admin"}_isHidden(t){return this._pref?.hidden?.[t]===!0}_places(t){let e=t.split(".")[0],s=this.st(t)?.attributes.device_class,a=e==="cover"&&Vt.includes(s),r=e==="light"?["home","lights"]:e==="climate"||e==="cover"&&!a?["home","climate"]:a||["lock","alarm_control_panel"].includes(e)||e==="binary_sensor"&&(ut.includes(s)||ot[s])?["home","security"]:e==="camera"?["home","security"]:s==="battery"||e==="scene"?["home","more"]:
+e==="switch"?["energy"]:["media_player","vacuum"].includes(e)?["home"]:[];return this._isGuard(t)&&r.push(...["home","security"].filter(n=>!r.includes(n))),!r.includes("energy")&&this._measured().some(n=>[n.id,n.power].includes(t))&&r.push("energy"),this.areaName(t)&&!["scene","alarm_control_panel"].includes(e)&&s!=="battery"?[...r,"room"]:r}_placeName(t,e){return t==="room"?this.areaName(e):{home:i("Home"),lights:i("Lights"),climate:i("Climate"),energy:i("Energy"),security:i("Security"),more:i(
+"More")}[t]}_shownAt(t){let e=this._pref?.hidden?.[t];return Array.isArray(e)?this._places(t).filter(s=>!e.includes(s)):e||this.admin&&this._tagged(this._lb("hide")).includes(t)?[]:this._places(t)}_setShownAt(t,e){let s=this._places(t),a=s.filter(n=>!e.includes(n)),r=()=>{this._setPref({hidden:{...this._pref?.hidden,[t]:a.length?a.length===s.length?!0:a:!1}}),a.length<s.length&&this.admin&&$(this._hass.entities?.[t]?.labels).includes(this._lb("hide"))&&this._label(t,this._lb("hide"),!1)};ot[this.
+st(t)?.attributes.device_class]&&a.includes("home")&&this._shownAt(t).includes("home")?this.ask(i("Hide {0}? Husly will no longer warn you if it goes off.",this.name(t)),i("Hide"),r):r()}_scope(){let t=this._room?"room":["weather","robot"].includes(this._tab)?"home":this._tab,e=this._pref?.hidden,s=this._scoped;if(s&&s.p===t&&s.full===this._full&&s.H===e)return s.c;let a=Object.values(e??{}).some(Array.isArray)?this._visible(this._full,t):this._full;return this._scoped={p:t,H:e,full:this._full,c:a},
+a}_hide(t,e=!0){let s=()=>{let a=this.name(t);this._setPref({hidden:{...this._pref?.hidden,[t]:e}}),e?this._toast(i("{0} is hidden",a),void 0,()=>this._hide(t,!1),this._places(t).length>1?[i("Choose pages"),()=>this._placesFor=t]:null):this.admin&&$(this._hass.entities?.[t]?.labels).includes(this._lb("hide"))?this._label(t,this._lb("hide"),!1):this._toast(i("{0} is shown again",a))};e&&ot[this.st(t)?.attributes.device_class]?this.ask(i("Hide {0}? Husly will no longer warn you if it goes off.",this.
+name(t)),i("Hide"),s):s()}_hideRoom(t,e=!0){this._setPref({hiddenRooms:{...this._pref?.hiddenRooms,[t]:e}}),this._toast(e?i("{0} is hidden",t):i("{0} is shown again",t),void 0,e?()=>this._hideRoom(t,!1):void 0)}_hiddenList(){let t=Object.entries(this._pref?.hiddenRooms??{}).filter(([,s])=>s).map(([s])=>s),e=Object.entries(this._pref?.hidden??{}).filter(([s,a])=>a&&this._hass.states[s]).map(([s])=>s);return{rooms:t,devices:[...new Set([...e,...this.admin?this._tagged(this._lb("hide")):[]])]}}eye(t,e){
+return l`<button class="rnd" aria-label="${i("Hide")} ${t}" @click=${e}>${this.ic("mdi:eye-off-outline")}</button>`}_withSources(t){let e=this._pref?.sources??{},s=Object.fromEntries(Object.entries(e).filter(([,a])=>a));return this._pref?.power&&!("power"in e)&&(s.power=this._pref.power),{...t,...s}}_visible(t,e){let s=Object.entries(this._pref?.hidden??{}).filter(([,h])=>h===!0||e&&Array.isArray(h)&&h.includes(e)).map(([h])=>h),a=new Set(s),r=h=>typeof h=="string"&&a.has(h),n=h=>Array.isArray(h)?
+h.filter(d=>!r(d)):r(h)?[]:h,o={...t};if(!s.length)return o;r(o.main_climate)&&delete o.main_climate;for(let h of["alarm","garage_door","locks","doors","cameras","media","vacuum","modes","admin","maintenance","batteries"])o[h]!=null&&(o[h]=n(o[h]));return o.quick_actions&&(o.quick_actions=$(o.quick_actions).filter(h=>!r(h.entity))),o.devices&&(o.devices=$(o.devices).filter(h=>!r(h.switch))),o.other&&(o.other=$(o.other).map(h=>({...h,entities:n($(h.entities))}))),o.rooms=$(o.rooms).map(h=>{let d={
+...h};for(let c of["lights","blinds","climate","devices"])d[c]!=null&&(d[c]=n($(d[c])));if(d.auto){d.auto={...d.auto};for(let c of["security","appliances","sensors","media","cameras"])d.auto[c]=n($(d.auto[c]))}return d}),o.hide=[...$(t.hide),...s],o}_rebuild(){let t=this._visible(this._withSources(this._base));this._c=this._full={...t,rooms:this._order(this._season(t.rooms))},this._reg=null,this._hass&&this._resolve(this._hass)}_toast(t,e,s,a){e&&console.warn("husly:",t,e),this._msg=t,this._undo=
+s??null,this._more=a??null,clearTimeout(this._mt),this._mt=setTimeout(()=>{this._msg=null,this._undo=null},s?8e3:4e3)}_ord(t,e,s=a=>a){let a=$(this._pref?.lister?.[t]),r=n=>{let o=a.indexOf(s(n));return o<0?a.length:o};return $(e).map((n,o)=>[n,o]).sort((n,o)=>r(n[0])-r(o[0])||n[1]-o[1]).map(n=>n[0])}_saveList(t,e){this._setPref({lister:{...this._pref?.lister,[t]:e}})}_saveRooms(t){let e=new Set(t),s=[...t];this._setPref({rooms:[...this._c.rooms.map(a=>e.has(a.name)?s.shift():a.name),...this._hiddenList().
+rooms]})}_ui(t,e){return this._uiC??=(()=>{try{return JSON.parse(localStorage.getItem("husly-dashboard")??"{}")}catch{return{}}})(),this._uiC[t]??e}_setUi(t,e){this._ui(t),this._uiC={...this._uiC,[t]:e};try{localStorage.setItem("husly-dashboard",JSON.stringify(this._uiC))}catch{}this.requestUpdate()}_editEntity(t){let e=this._pref?.overrides?.[t]??{};this._msg=null;let s=this._pref?.belongs?.[t];this._override={e:t,icon:e.icon??"",name:e.name??"",room:e.room??"",to:s?.to??"",control:!!(s??this._link(
+t))?.control,plug:this._link(t)?.plug??""},this.requestUpdate()}_link(t){let[e,s]=Object.entries(this._pref?.belongs??{}).find(([a,r])=>r?.to===t&&this._hass.states[a])??[];return e?{plug:e,power:this._measured().find(a=>a.switch===e)?.power,switch:s.control?e:void 0,control:s.control}:null}_isLinked(t){let e=this._pref?.belongs?.[t]?.to;return!!e&&!!this._hass.states[e]}_linkText(t){let e=this._w(this._link(t)?.power);return e>=1?`, ${O(e,0)} W`:""}_targets(t){let e=this.areaName(t);return $(this.
+_full?.rooms).flatMap(s=>[...$(s.auto?.appliances),...$(s.auto?.media)].map(a=>({id:a,room:s.name,name:this._roomName(s,a),full:!!s.auto.info[a]}))).filter(s=>s.id!==t&&!this._isLinked(s.id)).sort((s,a)=>(a.room===e)-(s.room===e)||`${s.room} ${s.name}`.localeCompare(`${a.room} ${a.name}`,V()))}linkFields(t){let e=this._measured(),s=e.some(c=>c.switch===t.e&&t.e.startsWith("switch.")),a=c=>this._override={...this._override,...c},r=this._targets(t.e),n=$(this._full?.rooms).some(c=>[...$(c.auto?.appliances),
+...$(c.auto?.media)].includes(t.e)),o=e.filter(c=>c.switch?.startsWith("switch.")&&c.switch!==t.e&&(c.switch===t.plug||!this._isLinked(c.switch))),h=(c,p,u,m,v)=>l`<label class="fe"
         ><span>${c}</span
         ><select @change=${g=>v(g.target.value)}>
           <option value="" ?selected=${!p}>${m}</option>
           ${u.map(([g,S])=>l`<option value=${g} ?selected=${g===p}>${S}</option>`)}
         </select></label
-      >`,d=t.to?r.find(c=>c.id===t.to)?.full:this._full?.rooms.some(c=>c.auto?.info[t.e]);return l`${s&&r.length?h(i("Measures the power of"),t.to,r.map(c=>[c.id,`${c.name}, ${c.room}`]),i("Only itself"),c=>a({to:c})):!s&&o&&n.length?h(i("Power is measured by"),t.plug,n.map(c=>[c.switch,[c.name??this.name(c.switch),this.areaName(c.switch)].filter(Boolean).join(", ")]),i("Nothing"),c=>a({plug:c})):f}${(t.to||t.plug)&&d?l`<div class="fe sw">
+      >`,d=t.to?r.find(c=>c.id===t.to)?.full:this._full?.rooms.some(c=>c.auto?.info[t.e]);return l`${s&&r.length?h(i("Measures the power of"),t.to,r.map(c=>[c.id,`${c.name}, ${c.room}`]),i("Only itself"),c=>a({to:c})):!s&&n&&o.length?h(i("Power is measured by"),t.plug,o.map(c=>[c.switch,[c.name??this.name(c.switch),this.areaName(c.switch)].filter(Boolean).join(", ")]),i("Nothing"),c=>a({plug:c})):f}${(t.to||t.plug)&&d?l`<div class="fe sw">
             <span>${i("Show the switch of the plug")}</span
             ><button
               class="tog"
@@ -5437,8 +5469,8 @@ includes(t.e)),n=e.filter(c=>c.switch?.startsWith("switch.")&&c.switch!==t.e&&(c
             >
               ${Q}
             </button>
-          </div>`:f}`}_saveOverride(t){let{e,name:s,room:a,icon:r}=this._override,{[e]:o,...n}=this._pref?.overrides??{},h=t?{}:{...s.trim()?{name:s.trim()}:{},...a?{room:a}:{},...r?.trim()?{icon:r.trim()}:{}},d=this._pref?.belongs??{},{to:c,control:p,plug:u}=this._override,m=this._link(e)?.plug,v={...d};(c||d[e])&&(v[e]=c?{to:c,control:p}:null),m&&m!==u&&(v[m]=null),u&&(v[u]={to:e,control:p}),this._override=null,this._setPref({overrides:Object.keys(h).length?{...n,[e]:h}:n,...!t&&JSON.stringify(
-v)!==JSON.stringify(d)?{belongs:v}:{}}),this._toast(t?i("Using name and room from Home Assistant"):i("Saved"))}overrideDialog(){let t=this._override;if(!t)return f;let e=this._hass,s=()=>{this._override=null,this.requestUpdate()},a=this.st(t.e)?.attributes.friendly_name??t.e,r=e.entities?.[t.e],o=r?.area_id,n=e.devices?.[r?.device_id];for(let c=0;!o&&n&&c<5;c++)o=n.area_id,n=e.devices[n.parent_device_id];let h=c=>String(c).toLowerCase(),d=Object.values(e.areas??{}).filter(c=>!$(this._c.exclude_areas).
+          </div>`:f}`}_saveOverride(t){let{e,name:s,room:a,icon:r}=this._override,{[e]:n,...o}=this._pref?.overrides??{},h=t?{}:{...s.trim()?{name:s.trim()}:{},...a?{room:a}:{},...r?.trim()?{icon:r.trim()}:{}},d=this._pref?.belongs??{},{to:c,control:p,plug:u}=this._override,m=this._link(e)?.plug,v={...d};(c||d[e])&&(v[e]=c?{to:c,control:p}:null),m&&m!==u&&(v[m]=null),u&&(v[u]={to:e,control:p}),this._override=null,this._setPref({overrides:Object.keys(h).length?{...o,[e]:h}:o,...!t&&JSON.stringify(
+v)!==JSON.stringify(d)?{belongs:v}:{}}),this._toast(t?i("Using name and room from Home Assistant"):i("Saved"))}overrideDialog(){let t=this._override;if(!t)return f;let e=this._hass,s=()=>{this._override=null,this.requestUpdate()},a=this.st(t.e)?.attributes.friendly_name??t.e,r=e.entities?.[t.e],n=r?.area_id,o=e.devices?.[r?.device_id];for(let c=0;!n&&o&&c<5;c++)n=o.area_id,o=e.devices[o.parent_device_id];let h=c=>String(c).toLowerCase(),d=Object.values(e.areas??{}).filter(c=>!$(this._c.exclude_areas).
 some(p=>h(p)===h(c.name))).sort((c,p)=>c.name.localeCompare(p.name,V()));return l`<div class="scrim top" @click=${s} @keydown=${c=>c.key==="Escape"&&s()}>
       <section class="sheet appv" role="dialog" aria-modal="true" aria-label="${i("Name, icon and room")}" @click=${c=>c.stopPropagation()}>
         <header>
@@ -5462,9 +5494,9 @@ some(p=>h(p)===h(c.name))).sort((c,p)=>c.name.localeCompare(p.name,V()));return 
             ><span>${i("Room here")}</span
             ><select @change=${c=>this._override={...this._override,room:c.target.value}}>
               <option value="" ?selected=${!t.room}>
-                ${o&&e.areas[o]?i("{0}, from Home Assistant",e.areas[o].name):i("Same as Home Assistant")}
+                ${n&&e.areas[n]?i("{0}, from Home Assistant",e.areas[n].name):i("Same as Home Assistant")}
               </option>
-              ${d.filter(c=>c.area_id!==o).map(c=>l`<option value=${c.area_id} ?selected=${t.room===c.area_id}>${c.name}</option>`)}
+              ${d.filter(c=>c.area_id!==n).map(c=>l`<option value=${c.area_id} ?selected=${t.room===c.area_id}>${c.name}</option>`)}
             </select></label
           >
           ${$(this._c.locks).includes(t.e)||this._isGuard(t.e)||$(this._c.garage_door).includes(t.e)||this.doors().includes(t.e)||t.e.startsWith("vacuum.")?l`<div class="fe sw">
@@ -5537,61 +5569,61 @@ some(p=>h(p)===h(c.name))).sort((c,p)=>c.name.localeCompare(p.name,V()));return 
           </button>
         </section>
       </section>
-    </div>`}sorter(t,e,s,a){let r=this._dnd?.key===t?this._dnd:null,o=!!s&&e.length>1,n=e.map(u=>u.id),h=(u,m)=>{let v=[...n];v.splice(m,0,v.splice(u,1)[0]),s(v)},d=(u,m)=>{u.preventDefault();let v=u.currentTarget,g=[...v.closest(".sorter").children].map(D=>D.getBoundingClientRect()),S=u.clientY+window.scrollY,x=g[m].height,y=g.map(D=>D.top+D.height/2),b=m;v.setPointerCapture(u.pointerId),this._dnd={key:t,i:m,t:m,dy:0,H:x};let k=u.clientY,A=k,C=0,z=()=>{let D=A+window.scrollY-S,E=y[m]+D;b=y.filter(
-(w,H)=>H!==m&&w<E).length,this._dnd={key:t,i:m,t:b,dy:D,H:x}},I=()=>{let D=A<110&&A<k-4?-8:A>window.innerHeight-110&&A>k+4?8:0;D&&(window.scrollBy(0,D),z()),C=requestAnimationFrame(I)};C=requestAnimationFrame(I);let U=D=>{A=D.clientY,z()},K=D=>{cancelAnimationFrame(C),v.removeEventListener("pointermove",U),v.removeEventListener("pointerup",K),v.removeEventListener("pointercancel",K),this._dnd=null,D.type==="pointerup"&&b!==m&&h(m,b)};v.addEventListener("pointermove",U),v.addEventListener("pointe\
-rup",K),v.addEventListener("pointercancel",K)},c=u=>r?u===r.i?r.dy:u>r.i&&u<=r.t?-r.H:u<r.i&&u>=r.t?r.H:0:0,p=u=>{let m=typeof a=="function"?a(u.id):null;return m&&m!==f?m:this._hass.states[u.id]?this.eye(u.name,()=>this._hide(u.id)):f};return l`<div class="card list sorter ${r?"drag":""}">
+    </div>`}sorter(t,e,s,a){let r=this._dnd?.key===t?this._dnd:null,n=!!s&&e.length>1,o=e.map(u=>u.id),h=(u,m)=>{let v=[...o];v.splice(m,0,v.splice(u,1)[0]),s(v)},d=(u,m)=>{u.preventDefault();let v=u.currentTarget,g=[...v.closest(".sorter").children].map(D=>D.getBoundingClientRect()),S=u.clientY+window.scrollY,k=g[m].height,y=g.map(D=>D.top+D.height/2),b=m;v.setPointerCapture(u.pointerId),this._dnd={key:t,i:m,t:m,dy:0,H:k};let x=u.clientY,A=x,C=0,z=()=>{let D=A+window.scrollY-S,T=y[m]+D;b=y.filter(
+(w,H)=>H!==m&&w<T).length,this._dnd={key:t,i:m,t:b,dy:D,H:k}},I=()=>{let D=A<110&&A<x-4?-8:A>window.innerHeight-110&&A>x+4?8:0;D&&(window.scrollBy(0,D),z()),C=requestAnimationFrame(I)};C=requestAnimationFrame(I);let U=D=>{A=D.clientY,z()},G=D=>{cancelAnimationFrame(C),v.removeEventListener("pointermove",U),v.removeEventListener("pointerup",G),v.removeEventListener("pointercancel",G),this._dnd=null,D.type==="pointerup"&&b!==m&&h(m,b)};v.addEventListener("pointermove",U),v.addEventListener("pointe\
+rup",G),v.addEventListener("pointercancel",G)},c=u=>r?u===r.i?r.dy:u>r.i&&u<=r.t?-r.H:u<r.i&&u>=r.t?r.H:0:0,p=u=>{let m=typeof a=="function"?a(u.id):null;return m&&m!==f?m:this._hass.states[u.id]?this.eye(u.name,()=>this._hide(u.id)):f};return l`<div class="card list sorter ${r?"drag":""}">
       ${it(e,u=>u.id,(u,m)=>l`<div class="row ${r?.i===m?"held":""}" style="transform:translateY(${c(m)}px)">
-            ${o?l`<span class="grip" aria-hidden="true" @pointerdown=${v=>d(v,m)}>${this.ic("mdi:drag-horizontal-variant")}</span>`:f}${this._hass.states[u.id]?l`<button class="grow" aria-label="${i("Change name or room, {0}",u.name)}" @click=${()=>this._editEntity(u.id)}><b>${u.name}${this.ic("mdi:pencil-outline")}</b>${u.sub?l`<span>${u.sub}</span>`:f}</button>`:u.edit?l`<button class="grow" aria-label="${i("Change {0}",u.name)}" @click=${u.edit}><b>${u.name}${this.ic("mdi:pencil-outline")}</b>${u.
+            ${n?l`<span class="grip" aria-hidden="true" @pointerdown=${v=>d(v,m)}>${this.ic("mdi:drag-horizontal-variant")}</span>`:f}${this._hass.states[u.id]?l`<button class="grow" aria-label="${i("Change name or room, {0}",u.name)}" @click=${()=>this._editEntity(u.id)}><b>${u.name}${this.ic("mdi:pencil-outline")}</b>${u.sub?l`<span>${u.sub}</span>`:f}</button>`:u.edit?l`<button class="grow" aria-label="${i("Change {0}",u.name)}" @click=${u.edit}><b>${u.name}${this.ic("mdi:pencil-outline")}</b>${u.
 sub?l`<span>${u.sub}</span>`:f}</button>`:l`<div class="grow"><b>${u.name}</b>${u.sub?l`<span>${u.sub}</span>`:f}</div>`}
-            ${o?l`<div class="seg"><button aria-label="${i("Move {0} up",u.name)}" ?disabled=${m===0} @click=${()=>h(m,m-1)}>${this.ic("mdi:chevron-up")}</button><button aria-label="${i("Move {0} down",u.name)}" ?disabled=${m===e.length-1} @click=${()=>h(m,m+1)}>${this.ic("mdi:chevron-down")}</button></div>`:f}${p(u)}
+            ${n?l`<div class="seg"><button aria-label="${i("Move {0} up",u.name)}" ?disabled=${m===0} @click=${()=>h(m,m-1)}>${this.ic("mdi:chevron-up")}</button><button aria-label="${i("Move {0} down",u.name)}" ?disabled=${m===e.length-1} @click=${()=>h(m,m+1)}>${this.ic("mdi:chevron-down")}</button></div>`:f}${p(u)}
           </div>`)}
     </div>`}sortEnt(t,e,s=r=>this.name(r),a){return this.sorter(t,this._ord(t,e).map(r=>({id:r,name:s(r),sub:this.areaName(r)})),r=>this._saveList(t,r),a)}corner(t=!0){return this._edit&&t?l`<button class="tb fin" aria-pressed="true" @click=${()=>this._edit=!1}>${this.ic("mdi:check")}${i("Done")}</button>`:l`<div class="crn">
           ${t&&this._canEdit?l`<button class="rnd" aria-label="${i("Edit page")}" @click=${()=>this._startEdit()}>${this.ic("mdi:pencil-outline")}</button>`:f}
           ${this.avatar()}
-        </div>`}_startEdit(){this._edit=!0,window.scrollTo(0,0)}areaName(t){let e=this._hass,s=e.entities?.[t],a=this._pref?.overrides?.[t]?.room;if(a&&e.areas?.[a])return e.areas[a].name;let r=s?.area_id,o=e.devices?.[s?.device_id];for(let n=0;!r&&o&&n<5;n++)r=o.area_id,o=e.devices[o.parent_device_id];return r?e.areas?.[r]?.name:void 0}placed(t,e){let s=this.areaName(t),a=this.name(t);if(!s||this._c.names?.[t])return a;let r=a.replace(e,"").replace(new RegExp(s.replace(/[^\p{L}\p{N} ]/gu,"."),"\
-i"),"").trim();return[s,r].filter(Boolean).join(", ")}async _label(t,e,s){let a=r=>this._hass.callWS(r);try{s&&!(await a({type:"config/label_registry/list"})).some(o=>o.label_id===e)&&await a({type:"config/label_registry/create",name:e,icon:"mdi:view-dashboard-outline"});let r=$((await a({type:"config/entity_registry/get",entity_id:t})).labels);await a({type:"config/entity_registry/update",entity_id:t,labels:s?[...new Set([...r,e])]:r.filter(o=>o!==e)}),this._toast(s?e===this._lb("hide")?i("{0} \
+        </div>`}_startEdit(){this._edit=!0,window.scrollTo(0,0)}areaName(t){let e=this._hass,s=e.entities?.[t],a=this._pref?.overrides?.[t]?.room;if(a&&e.areas?.[a])return e.areas[a].name;let r=s?.area_id,n=e.devices?.[s?.device_id];for(let o=0;!r&&n&&o<5;o++)r=n.area_id,n=e.devices[n.parent_device_id];return r?e.areas?.[r]?.name:void 0}placed(t,e){let s=this.areaName(t),a=this.name(t);if(!s||this._c.names?.[t])return a;let r=a.replace(e,"").replace(new RegExp(s.replace(/[^\p{L}\p{N} ]/gu,"."),"\
+i"),"").trim();return[s,r].filter(Boolean).join(", ")}async _label(t,e,s){let a=r=>this._hass.callWS(r);try{s&&!(await a({type:"config/label_registry/list"})).some(n=>n.label_id===e)&&await a({type:"config/label_registry/create",name:e,icon:"mdi:view-dashboard-outline"});let r=$((await a({type:"config/entity_registry/get",entity_id:t})).labels);await a({type:"config/entity_registry/update",entity_id:t,labels:s?[...new Set([...r,e])]:r.filter(n=>n!==e)}),this._toast(s?e===this._lb("hide")?i("{0} \
 is hidden",this.name(t)):i("{0} was added",this.name(t)):e===this._lb("hide")?i("{0} is shown again",this.name(t)):i("{0} was removed",this.name(t)))}catch(r){this._toast(i("Could not change the label in Home Assistant"),r)}}_lb(t){return this._base?.labels?.[t]??`husly_${t}`}_tagged(t){let e=this._hass;return Object.keys(e.entities??{}).filter(s=>$(e.entities[s].labels).includes(t)&&e.states[s]&&(t===this._lb("hide")||!this._isHidden(s)))}_sorted(t,e){let s=$(this._pref?.roomPrefs?.[t.name]?.order),
-a=r=>{let o=s.indexOf(r);return o<0?s.length:o};return $(e).map((r,o)=>[r,o]).sort((r,o)=>a(r[0])-a(o[0])||r[1]-o[1]).map(r=>r[0])}_saveIn(t,e){this._roomPref(t,{order:[...$(this._pref?.roomPrefs?.[t.name]?.order).filter(s=>!e.includes(s)),...e]})}_roomPref(t,e){let s=this._pref?.roomPrefs??{};this._setPref({roomPrefs:{...s,[t.name]:{...s[t.name],...e}}})}_move(t,e,s){let a=[...t];return[a[e],a[e+s]]=[a[e+s],a[e]],a}_resolve(t){let e=this._base&&this._visible(this._withSources(this._base)),s=Object.
-keys(t.states).length,a=this._reg;if(!e||!e.auto_rooms&&!e.rooms.some(N=>N.areas||N.label)||!t.areas||!t.entities||a&&a.a===t.areas&&a.e===t.entities&&a.d===t.devices&&a.f===t.floors&&a.n===s)return;this._reg={a:t.areas,e:t.entities,d:t.devices,f:t.floors,n:s};let r=N=>String(N).trim().toLowerCase(),o=Object.values(t.areas),n=N=>o.find(M=>r(M.name)===r(N)||M.area_id===N),h=new Set(e.rooms.flatMap(N=>["lights","blinds","climate"].flatMap(M=>$(N[M]))));[...h].forEach(N=>$(t.states[N]?.attributes.entity_id).
-forEach(M=>h.add(M)));let d=this._pref?.overrides??{},c=Object.fromEntries(Object.entries(d).filter(([,N])=>N.name).map(([N,M])=>[N,M.name])),p=new Map;Object.keys(c).length&&(e={...e,names:{...e.names,...c},devices:$(e.devices).map(N=>c[N.switch]?{...N,name:c[N.switch]}:N)});let u=N=>{let M=[],j=t.devices?.[t.entities[N]?.device_id];for(;j&&!M.includes(j);)M.push(j),j=t.devices[j.parent_device_id];return M},m=N=>u(N).at(-1)?.id,v=N=>[...$(t.entities[N]?.labels),...u(N).flatMap(M=>$(M.labels)),...this.
-_isHidden(N)?[this._lb("hide")]:[]],g=N=>(t.areas[d[N]?.room]?d[N].room:null)??p.get(m(N))??t.entities[N]?.area_id??u(N).find(M=>M.area_id)?.area_id??null;for(let[N,M]of Object.entries(d))M.room&&t.areas[M.room]&&/^(binary_)?sensor\./.test(N)&&m(N)&&p.set(m(N),M.room);let S=N=>!!this._pref?.shown?.[N],x=(N,M,j)=>{let B=T=>m(T)??T,st=new Set(Object.keys(t.states).filter(T=>T.startsWith(N)&&Z(T,M)).map(B));return Object.keys(t.states).filter(T=>{let F=t.entities[T],R=g(T);return T.startsWith(N)&&!F?.
-hidden&&!F?.entity_category&&!st.has(B(T))&&!Z(T,e.hide)&&!v(T).includes(this._lb("hide"))&&!$(e.exclude_areas).some(q=>r(q)===r(t.areas[R]?.name))&&j(T,B(T))})},y=(N,M)=>Object.keys(t.states).filter(j=>j.startsWith(N)&&!t.entities[j]?.hidden&&!Z(j,e.hide)&&!v(j).includes(this._lb("hide"))&&M(t.states[j].attributes,j)),b=(N,M)=>y(N,M)[0],k={alarm:e.alarm??y("alarm_control_panel.",()=>!0),locks:e.locks??y("lock.",(N,M)=>!t.entities[M]?.entity_category),main_climate:e.main_climate??b("climate.",N=>$(
-N.hvac_modes).includes("cool")),garage_door:e.garage_door??y("cover.",N=>Vt.includes(N.device_class)),electricity_price:e.electricity_price??b("sensor.",N=>Array.isArray(N.raw_today)),...this._house(t,e),mail:e.mail??b("sensor.",(N,M)=>/posten.*_next_relative$/.test(M))};e={...e,...Object.fromEntries(Object.entries(k).filter(([,N])=>N!=null))};let A=N=>Object.keys(t.states).filter(M=>m(M)===N),C=[],z=(N,M)=>{if(!ut.includes(t.states[N].attributes.device_class))return!1;if(S(N))return!0;let j=t.entities[N]?.
-device_id?A(M).some(B=>/^(climate|fan)\./.test(B)||$(t.states[B].attributes.options).includes("finished")||/oven|stekeovn|fridge|freezer|kjol|frys/.test(B))?"appliance":null:"device";return j&&C.push([N,j]),!j};e={...e,doors:[...$(e.doors),...x("binary_sensor.",e.doors,z)]},this._omittedDoors=C,e={...e,cameras:[...$(e.cameras),...x("camera.",e.cameras,()=>!0)]};let I=e.rooms.map(N=>N.label).filter(Boolean),U=new Map,K=new Map,D=(N,M,j)=>(N.get(M)??N.set(M,[]).get(M)).push(j);for(let N of Object.
-keys(t.states)){if(!/^(light|cover|climate|sensor)\./.test(N)||Z(N,e.hide)||t.entities[N]?.hidden||t.entities[N]?.entity_category||h.has(N))continue;let M=v(N);if(M.includes(this._lb("hide")))continue;let j=I.find(B=>M.includes(B));j?D(K,j,N):D(U,g(N),N)}let E=new Map;for(let N of Object.keys(t.entities))t.states[N]&&$(t.entities[N].labels).includes(this._lb("show"))&&!$(t.entities[N].labels).includes(this._lb("hide"))&&D(E,g(N),N);for(let N of Object.keys(this._pref?.shown??{}))S(N)&&t.states[N]&&
-!v(N).includes(this._lb("hide"))&&D(E,g(N),N);let w=N=>N==null?N:$(N).filter(M=>!v(M).includes(this._lb("hide"))),H=N=>{let M=R=>t.states[R].attributes.device_class,j={};j.lights=N.filter(R=>R.startsWith("light.")),j.blinds=N.filter(R=>R.startsWith("cover.")&&!Vt.includes(M(R))),j.climate=N.filter(R=>R.startsWith("climate.")&&R!==e.main_climate);let B=new Map;N.filter(R=>R.startsWith("sensor.")).forEach(R=>D(B,m(R)??R,R));let st=(R,q)=>R.find($t=>M($t)===q),T=R=>Object.keys(t.states).filter(q=>m(
-q)===R),F=[...B].filter(([,R])=>st(R,"temperature")&&st(R,"humidity")).sort((R,q)=>!!st(T(q[0]),"battery")-!!st(T(R[0]),"battery"))[0]?.[1];if(!F){let R=N.find(q=>M(q)==="temperature"&&N.some($t=>M($t)==="humidity"&&$t.replace(/_[^_]+$/,"")===q.replace(/_[^_]+$/,"")));R&&(j.temperature=R,j.humidity=N.find(q=>M(q)==="humidity"&&q.replace(/_[^_]+$/,"")===R.replace(/_[^_]+$/,"")))}return F&&(j.temperature=st(F,"temperature"),j.humidity=st(F,"humidity")),j},L=(N,M)=>{let j=[...M.flatMap(X=>U.get(X.area_id)??
-[]),...N.label?K.get(N.label)??[]:[]],B=H(j),st=X=>X&&t.states[X]&&!Zt.includes(t.states[X].state),T=M.find(X=>st(X.temperature_entity_id));T&&(B.temperature=T.temperature_entity_id);let F=M.find(X=>st(X.humidity_entity_id));F&&(B.humidity=F.humidity_entity_id);let R=t.floors?.[M.find(X=>X.floor_id)?.floor_id],q={...B,floor:R?.name,level:R?.level,...N,icon:this._pref?.roomIcons?.[N.name]??N.icon??M.find(X=>X.icon)?.icon??rs.find(([X])=>X.test(N.name))?.[1]??"mdi:door"},$t=M.flatMap(X=>E.get(X.area_id)??
-[]);return q.areaIds=M.map(X=>X.area_id),N.lights&&(M.length||N.label)&&(q.lights=[...new Set([...$(N.lights),...B.lights])]),["lights","blinds","climate"].forEach(X=>q[X]=w(q[X])),q.devices=[...new Set([...$(N.devices),...$t])].filter(X=>!["lights","blinds","climate"].some(ae=>$(q[ae]).includes(X))),q.auto=this._auto(t,e,q,m,v,g),q},G=new Set,J=e.rooms.map(N=>{let M=$(N.areas??(e.auto_rooms?N.name:[])).map(n).filter(Boolean);return M.forEach(j=>G.add(j.area_id)),L(N,M)});if(e.auto_rooms){let N=j=>t.
-floors?.[j.floor_id]?.level??0;o.filter(j=>!G.has(j.area_id)&&!$(e.exclude_areas).some(B=>r(B)===r(j.name))&&!$(j.labels).includes(this._lb("hide"))).sort((j,B)=>N(B)-N(j)||j.name.localeCompare(B.name,V())).forEach(j=>{let B=L({name:j.name},[j]);(B.lights.length||B.blinds.length||B.climate.length||B.temperature||B.devices.length||B.auto.count)&&J.push(B)});let M=H(U.get(null)??[]);(M.lights.length||M.blinds.length||M.climate.length)&&J.push({name:i("No area"),icon:"mdi:map-marker-question-outlin\
-e",lights:M.lights,blinds:M.blinds,climate:M.climate})}this._c=this._full={...e,rooms:this._order(this._season(J))};let tt=((N,M)=>Object.keys(t.states).filter(j=>j.startsWith(M)&&v(j).includes(N)))(this._lb("door"),"binary_sensor.").filter(N=>ut.includes(t.states[N].attributes.device_class));tt.length&&(this._c.doors=[...new Set([...$(e.doors),...tt])]);let dt=Object.keys(t.entities).filter(N=>v(N).includes(this._lb("hide")));dt.length&&(this._c.hide=[...$(e.hide),...dt]),a&&this._loadHist(),this.
-requestUpdate()}_auto(t,e,s,a,r,o){let n={security:[],appliances:[],sensors:[],media:[],cameras:[],name:{},info:{}},h=new Set(s.areaIds),d=new Map;if(h.size)for(let y of Object.keys(t.states)){let b=t.entities[y];if(!b||b.hidden||b.entity_category||Z(y,e.hide)||!h.has(o(y)))continue;let k=a(y)??y;(d.get(k)??d.set(k,[]).get(k)).push(y)}let c=y=>t.states[y].attributes.device_class,p=new Set(["lights","blinds","climate","devices"].flatMap(y=>$(s[y]))),u=y=>r(y).includes(this._lb("hide")),m=(y,b,k,A)=>{
-p.has(b)||u(b)||this._isLinked(b)||(n[y].push(b),k&&!e.names?.[b]&&(n.name[b]=k),A&&(n.info[b]={...A,icon:this._ownIcon(b)??A.icon}))},v=$(e.devices).filter(y=>!y.switch.startsWith("climate.")&&t.states[y.switch]&&h.has(o(y.switch))),g=new Set,S=y=>String(y??"").trim().toLowerCase();for(let[y,b]of d){let k=t.devices?.[y],A=k?.name_by_user||k?.name,C=E=>b.filter(w=>w.startsWith(E+".")),z=C("binary_sensor");C("lock").forEach(E=>m("security",E)),C("cover").filter(E=>Vt.includes(c(E))).forEach(E=>m(
-"security",E)),z.filter(E=>nt[c(E)]).forEach(E=>m("security",E,A));let I=C("sensor").find(E=>{let w=$(t.states[E].attributes.options);return w.includes("run")&&w.includes("finished")});if(I){let E=v.find(H=>S(H.name)===S(A));E&&g.add(E),E??=this._link(I)??void 0;let w=(H,L,G)=>H.find(J=>L.test(`${t.entities[J]?.translation_key??""} ${J}`)&&(!G||c(J)===G));m("appliances",I,A,{c:E,prog:I,icon:E?.icon??ee(A??"","mdi:washing-machine"),remaining:w(C("sensor"),/remaining|tid_igjen/,"duration"),progress:w(
-C("sensor"),/progress|fremdrift/),door:z.find(H=>c(H)==="door")});continue}z.filter(E=>ut.includes(c(E))&&(Z(E,e.doors)||r(E).includes(this._lb("door")))).forEach(E=>m("security",E)),C("media_player").forEach(E=>m("media",E,A&&S(A)!==S(s.name)?A:k?.model)),C("camera").filter(E=>Z(E,e.cameras)).forEach(E=>m("cameras",E));let U=["light","climate","camera","media_player","cover","lock"].some(E=>C(E).length),K=C("switch").filter(E=>!v.some(w=>w.switch===E));if(U||K.filter(E=>!/child_?lock|barnesikring|_led|indicat|do_not_disturb/.
-test(E)).forEach(E=>m("appliances",E,K.length===1?A:void 0,{c:((w,H)=>(w||H?.power)&&{switch:H?.switch??E,power:w??H.power})(C("sensor").find(w=>c(w)==="power"),this._link(E)),icon:t.states[E].attributes.icon??ee(A??E,"mdi:power-plug")})),["fan","humidifier","vacuum","water_heater","lawn_mower","valve"].forEach(E=>C(E).forEach(w=>m("appliances",w))),U||!k||C("switch").length||C("fan").length)continue;let D=[["temperature"],["humidity"],["illuminance"],Ft,["carbon_dioxide"],["pm25"],["volume"],["\
-enum"]].map(E=>b.find(w=>/^(binary_)?sensor\./.test(w)&&E.includes(c(w)))).filter(Boolean);b.includes(s.temperature)&&!D.some(E=>[...Ft,"illuminance","carbon_dioxide","pm25"].includes(c(E)))||D.length&&!u(D[0])&&m("sensors",D[0],A,{s:D.filter(E=>!u(E)),icon:D.some(E=>Ft.includes(c(E)))?"mdi:motion-sensor":ee(A??"",c(D[0])==="temperature"?"mdi:thermometer":"mdi:information-outline")})}v.filter(y=>!g.has(y)).reverse().forEach(y=>{m("appliances",y.switch,y.name,{c:y,icon:y.icon}),n.appliances.at(-1)===
-y.switch&&n.appliances.unshift(n.appliances.pop())});for(let y of $(this._pref?.lister?.["security-own"]))t.states[y]&&h.has(o(y))&&!Z(y,e.hide)&&!n.security.includes(y)&&m("security",y);let x=y=>y.startsWith("lock.")?$(e.locks).includes(y)?0:3:y.startsWith("cover.")?1:ut.includes(c(y))?2:4;return n.security.sort((y,b)=>x(y)-x(b)),n.count=["security","appliances","sensors","media","cameras"].reduce((y,b)=>y+n[b].length,0),n}getCardSize(){return 20}getGridOptions(){return{columns:"full"}}set hass(t){
+a=r=>{let n=s.indexOf(r);return n<0?s.length:n};return $(e).map((r,n)=>[r,n]).sort((r,n)=>a(r[0])-a(n[0])||r[1]-n[1]).map(r=>r[0])}_saveIn(t,e){this._roomPref(t,{order:[...$(this._pref?.roomPrefs?.[t.name]?.order).filter(s=>!e.includes(s)),...e]})}_roomPref(t,e){let s=this._pref?.roomPrefs??{};this._setPref({roomPrefs:{...s,[t.name]:{...s[t.name],...e}}})}_move(t,e,s){let a=[...t];return[a[e],a[e+s]]=[a[e+s],a[e]],a}_resolve(t){let e=this._base&&this._visible(this._withSources(this._base)),s=Object.
+keys(t.states).length,a=this._reg;if(!e||!e.auto_rooms&&!e.rooms.some(N=>N.areas||N.label)||!t.areas||!t.entities||a&&a.a===t.areas&&a.e===t.entities&&a.d===t.devices&&a.f===t.floors&&a.n===s)return;this._reg={a:t.areas,e:t.entities,d:t.devices,f:t.floors,n:s};let r=N=>String(N).trim().toLowerCase(),n=Object.values(t.areas),o=N=>n.find(M=>r(M.name)===r(N)||M.area_id===N),h=new Set(e.rooms.flatMap(N=>["lights","blinds","climate"].flatMap(M=>$(N[M]))));[...h].forEach(N=>$(t.states[N]?.attributes.entity_id).
+forEach(M=>h.add(M)));let d=this._pref?.overrides??{},c=Object.fromEntries(Object.entries(d).filter(([,N])=>N.name).map(([N,M])=>[N,M.name])),p=new Map;Object.keys(c).length&&(e={...e,names:{...e.names,...c},devices:$(e.devices).map(N=>c[N.switch]?{...N,name:c[N.switch]}:N)});let u=N=>{let M=[],P=t.devices?.[t.entities[N]?.device_id];for(;P&&!M.includes(P);)M.push(P),P=t.devices[P.parent_device_id];return M},m=N=>u(N).at(-1)?.id,v=N=>[...$(t.entities[N]?.labels),...u(N).flatMap(M=>$(M.labels)),...this.
+_isHidden(N)?[this._lb("hide")]:[]],g=N=>(t.areas[d[N]?.room]?d[N].room:null)??p.get(m(N))??t.entities[N]?.area_id??u(N).find(M=>M.area_id)?.area_id??null;for(let[N,M]of Object.entries(d))M.room&&t.areas[M.room]&&/^(binary_)?sensor\./.test(N)&&m(N)&&p.set(m(N),M.room);let S=N=>!!this._pref?.shown?.[N],k=(N,M,P)=>{let B=E=>m(E)??E,st=new Set(Object.keys(t.states).filter(E=>E.startsWith(N)&&Z(E,M)).map(B));return Object.keys(t.states).filter(E=>{let F=t.entities[E],R=g(E);return E.startsWith(N)&&!F?.
+hidden&&!F?.entity_category&&!st.has(B(E))&&!Z(E,e.hide)&&!v(E).includes(this._lb("hide"))&&!$(e.exclude_areas).some(q=>r(q)===r(t.areas[R]?.name))&&P(E,B(E))})},y=(N,M)=>Object.keys(t.states).filter(P=>P.startsWith(N)&&!t.entities[P]?.hidden&&!Z(P,e.hide)&&!v(P).includes(this._lb("hide"))&&M(t.states[P].attributes,P)),b=(N,M)=>y(N,M)[0],x={alarm:e.alarm??y("alarm_control_panel.",()=>!0),locks:e.locks??y("lock.",(N,M)=>!t.entities[M]?.entity_category),main_climate:e.main_climate??b("climate.",N=>$(
+N.hvac_modes).includes("cool")),garage_door:e.garage_door??y("cover.",N=>Vt.includes(N.device_class)),electricity_price:e.electricity_price??b("sensor.",N=>Array.isArray(N.raw_today)),...this._house(t,e),mail:e.mail??b("sensor.",(N,M)=>/posten.*_next_relative$/.test(M))};e={...e,...Object.fromEntries(Object.entries(x).filter(([,N])=>N!=null))};let A=N=>Object.keys(t.states).filter(M=>m(M)===N),C=[],z=(N,M)=>{if(!ut.includes(t.states[N].attributes.device_class))return!1;if(S(N))return!0;let P=t.entities[N]?.
+device_id?A(M).some(B=>/^(climate|fan)\./.test(B)||$(t.states[B].attributes.options).includes("finished")||/oven|stekeovn|fridge|freezer|kjol|frys/.test(B))?"appliance":null:"device";return P&&C.push([N,P]),!P};e={...e,doors:[...$(e.doors),...k("binary_sensor.",e.doors,z)]},this._omittedDoors=C,e={...e,cameras:[...$(e.cameras),...k("camera.",e.cameras,()=>!0)]};let I=e.rooms.map(N=>N.label).filter(Boolean),U=new Map,G=new Map,D=(N,M,P)=>(N.get(M)??N.set(M,[]).get(M)).push(P);for(let N of Object.
+keys(t.states)){if(!/^(light|cover|climate|sensor)\./.test(N)||Z(N,e.hide)||t.entities[N]?.hidden||t.entities[N]?.entity_category||h.has(N))continue;let M=v(N);if(M.includes(this._lb("hide")))continue;let P=I.find(B=>M.includes(B));P?D(G,P,N):D(U,g(N),N)}let T=new Map;for(let N of Object.keys(t.entities))t.states[N]&&$(t.entities[N].labels).includes(this._lb("show"))&&!$(t.entities[N].labels).includes(this._lb("hide"))&&D(T,g(N),N);for(let N of Object.keys(this._pref?.shown??{}))S(N)&&t.states[N]&&
+!v(N).includes(this._lb("hide"))&&D(T,g(N),N);let w=N=>N==null?N:$(N).filter(M=>!v(M).includes(this._lb("hide"))),H=N=>{let M=R=>t.states[R].attributes.device_class,P={};P.lights=N.filter(R=>R.startsWith("light.")),P.blinds=N.filter(R=>R.startsWith("cover.")&&!Vt.includes(M(R))),P.climate=N.filter(R=>R.startsWith("climate.")&&R!==e.main_climate);let B=new Map;N.filter(R=>R.startsWith("sensor.")).forEach(R=>D(B,m(R)??R,R));let st=(R,q)=>R.find($t=>M($t)===q),E=R=>Object.keys(t.states).filter(q=>m(
+q)===R),F=[...B].filter(([,R])=>st(R,"temperature")&&st(R,"humidity")).sort((R,q)=>!!st(E(q[0]),"battery")-!!st(E(R[0]),"battery"))[0]?.[1];if(!F){let R=N.find(q=>M(q)==="temperature"&&N.some($t=>M($t)==="humidity"&&$t.replace(/_[^_]+$/,"")===q.replace(/_[^_]+$/,"")));R&&(P.temperature=R,P.humidity=N.find(q=>M(q)==="humidity"&&q.replace(/_[^_]+$/,"")===R.replace(/_[^_]+$/,"")))}return F&&(P.temperature=st(F,"temperature"),P.humidity=st(F,"humidity")),P},L=(N,M)=>{let P=[...M.flatMap(X=>U.get(X.area_id)??
+[]),...N.label?G.get(N.label)??[]:[]],B=H(P),st=X=>X&&t.states[X]&&!te.includes(t.states[X].state),E=M.find(X=>st(X.temperature_entity_id));E&&(B.temperature=E.temperature_entity_id);let F=M.find(X=>st(X.humidity_entity_id));F&&(B.humidity=F.humidity_entity_id);let R=t.floors?.[M.find(X=>X.floor_id)?.floor_id],q={...B,floor:R?.name,level:R?.level,...N,icon:this._pref?.roomIcons?.[N.name]??N.icon??M.find(X=>X.icon)?.icon??rs.find(([X])=>X.test(N.name))?.[1]??"mdi:door"},$t=M.flatMap(X=>T.get(X.area_id)??
+[]);return q.areaIds=M.map(X=>X.area_id),N.lights&&(M.length||N.label)&&(q.lights=[...new Set([...$(N.lights),...B.lights])]),["lights","blinds","climate"].forEach(X=>q[X]=w(q[X])),q.devices=[...new Set([...$(N.devices),...$t])].filter(X=>!["lights","blinds","climate"].some(ne=>$(q[ne]).includes(X))),q.auto=this._auto(t,e,q,m,v,g),q},K=new Set,J=e.rooms.map(N=>{let M=$(N.areas??(e.auto_rooms?N.name:[])).map(o).filter(Boolean);return M.forEach(P=>K.add(P.area_id)),L(N,M)});if(e.auto_rooms){let N=P=>t.
+floors?.[P.floor_id]?.level??0;n.filter(P=>!K.has(P.area_id)&&!$(e.exclude_areas).some(B=>r(B)===r(P.name))&&!$(P.labels).includes(this._lb("hide"))).sort((P,B)=>N(B)-N(P)||P.name.localeCompare(B.name,V())).forEach(P=>{let B=L({name:P.name},[P]);(B.lights.length||B.blinds.length||B.climate.length||B.temperature||B.devices.length||B.auto.count)&&J.push(B)});let M=H(U.get(null)??[]);(M.lights.length||M.blinds.length||M.climate.length)&&J.push({name:i("No area"),icon:"mdi:map-marker-question-outlin\
+e",lights:M.lights,blinds:M.blinds,climate:M.climate})}this._c=this._full={...e,rooms:this._order(this._season(J))};let tt=((N,M)=>Object.keys(t.states).filter(P=>P.startsWith(M)&&v(P).includes(N)))(this._lb("door"),"binary_sensor.").filter(N=>ut.includes(t.states[N].attributes.device_class));tt.length&&(this._c.doors=[...new Set([...$(e.doors),...tt])]);let dt=Object.keys(t.entities).filter(N=>v(N).includes(this._lb("hide")));dt.length&&(this._c.hide=[...$(e.hide),...dt]),a&&this._loadHist(),this.
+requestUpdate()}_auto(t,e,s,a,r,n){let o={security:[],appliances:[],sensors:[],media:[],cameras:[],name:{},info:{}},h=new Set(s.areaIds),d=new Map;if(h.size)for(let y of Object.keys(t.states)){let b=t.entities[y];if(!b||b.hidden||b.entity_category||Z(y,e.hide)||!h.has(n(y)))continue;let x=a(y)??y;(d.get(x)??d.set(x,[]).get(x)).push(y)}let c=y=>t.states[y].attributes.device_class,p=new Set(["lights","blinds","climate","devices"].flatMap(y=>$(s[y]))),u=y=>r(y).includes(this._lb("hide")),m=(y,b,x,A)=>{
+p.has(b)||u(b)||this._isLinked(b)||(o[y].push(b),x&&!e.names?.[b]&&(o.name[b]=x),A&&(o.info[b]={...A,icon:this._ownIcon(b)??A.icon}))},v=$(e.devices).filter(y=>!y.switch.startsWith("climate.")&&t.states[y.switch]&&h.has(n(y.switch))),g=new Set,S=y=>String(y??"").trim().toLowerCase();for(let[y,b]of d){let x=t.devices?.[y],A=x?.name_by_user||x?.name,C=T=>b.filter(w=>w.startsWith(T+".")),z=C("binary_sensor");C("lock").forEach(T=>m("security",T)),C("cover").filter(T=>Vt.includes(c(T))).forEach(T=>m(
+"security",T)),z.filter(T=>ot[c(T)]).forEach(T=>m("security",T,A));let I=C("sensor").find(T=>{let w=$(t.states[T].attributes.options);return w.includes("run")&&w.includes("finished")});if(I){let T=v.find(H=>S(H.name)===S(A));T&&g.add(T),T??=this._link(I)??void 0;let w=(H,L,K)=>H.find(J=>L.test(`${t.entities[J]?.translation_key??""} ${J}`)&&(!K||c(J)===K));m("appliances",I,A,{c:T,prog:I,icon:T?.icon??se(A??"","mdi:washing-machine"),remaining:w(C("sensor"),/remaining|tid_igjen/,"duration"),progress:w(
+C("sensor"),/progress|fremdrift/),door:z.find(H=>c(H)==="door")});continue}z.filter(T=>ut.includes(c(T))&&(Z(T,e.doors)||r(T).includes(this._lb("door")))).forEach(T=>m("security",T)),C("media_player").forEach(T=>m("media",T,A&&S(A)!==S(s.name)?A:x?.model)),C("camera").filter(T=>Z(T,e.cameras)).forEach(T=>m("cameras",T));let U=["light","climate","camera","media_player","cover","lock"].some(T=>C(T).length),G=C("switch").filter(T=>!v.some(w=>w.switch===T));if(U||G.filter(T=>!/child_?lock|barnesikring|_led|indicat|do_not_disturb/.
+test(T)).forEach(T=>m("appliances",T,G.length===1?A:void 0,{c:((w,H)=>(w||H?.power)&&{switch:H?.switch??T,power:w??H.power})(C("sensor").find(w=>c(w)==="power"),this._link(T)),icon:t.states[T].attributes.icon??se(A??T,"mdi:power-plug")})),["fan","humidifier","vacuum","water_heater","lawn_mower","valve"].forEach(T=>C(T).forEach(w=>m("appliances",w))),U||!x||C("switch").length||C("fan").length)continue;let D=[["temperature"],["humidity"],["illuminance"],Ft,["carbon_dioxide"],["pm25"],["volume"],["\
+enum"]].map(T=>b.find(w=>/^(binary_)?sensor\./.test(w)&&T.includes(c(w)))).filter(Boolean);b.includes(s.temperature)&&!D.some(T=>[...Ft,"illuminance","carbon_dioxide","pm25"].includes(c(T)))||D.length&&!u(D[0])&&m("sensors",D[0],A,{s:D.filter(T=>!u(T)),icon:D.some(T=>Ft.includes(c(T)))?"mdi:motion-sensor":se(A??"",c(D[0])==="temperature"?"mdi:thermometer":"mdi:information-outline")})}v.filter(y=>!g.has(y)).reverse().forEach(y=>{m("appliances",y.switch,y.name,{c:y,icon:y.icon}),o.appliances.at(-1)===
+y.switch&&o.appliances.unshift(o.appliances.pop())});for(let y of $(this._pref?.lister?.["security-own"]))t.states[y]&&h.has(n(y))&&!Z(y,e.hide)&&!o.security.includes(y)&&m("security",y);let k=y=>y.startsWith("lock.")?$(e.locks).includes(y)?0:3:y.startsWith("cover.")?1:ut.includes(c(y))?2:4;return o.security.sort((y,b)=>k(y)-k(b)),o.count=["security","appliances","sensors","media","cameras"].reduce((y,b)=>y+o[b].length,0),o}getCardSize(){return 20}getGridOptions(){return{columns:"full"}}set hass(t){
 let e=this._hass;this._hass=t,es(t,this._base?.language)&&(ri(),this._reg=null,this.requestUpdate()),this._resolve(t),this._dark=this._c?.theme==="dark"||this._c?.theme!=="light"&&!!t.themes?.darkMode,(!e||Object.keys(e.states).length!==Object.keys(t.states).length||[...this._seen].some(s=>e.states[s]!==t.states[s]))&&this.requestUpdate(),e||(this._loadHist(),this._loadPref()),this._subWx(),this._subNt(),this._applyKiosk()}get hass(){return this._hass}_applyKiosk(t=this.isConnected){let e=this._base?.
-kiosk,s=typeof e=="string"&&e.includes("."),a=t&&!!e&&(!s||this._hass?.states[e]?.state==="on"),r=a&&e!=="sidebar",o=a&&e!=="header";if(r!==!!this._kioskStyle?.isConnected){if(this._kioskStyle?.remove(),this._kioskStyle=null,r){let n=this;for(;n&&n.localName!=="hui-root";)n=n.assignedSlot??n.parentNode??n.host;n?.shadowRoot&&(this._kioskStyle=document.createElement("style"),this._kioskStyle.textContent=Ms,n.shadowRoot.append(this._kioskStyle))}requestAnimationFrame(()=>this._measure())}o!==!!this.
-_kioskSidebar&&(this._kioskSidebar||!this._hass?.kioskMode)&&(this._kioskSidebar=o,window.dispatchEvent(new CustomEvent("hass-kiosk-mode",{detail:{enable:o}})))}_onView=()=>{let t=window.visualViewport;this.style.setProperty("--free",Math.round(t.height)+"px"),this.style.setProperty("--free-top",Math.max(0,Math.round(t.offsetTop))+"px")};_measure(){if(this._size==="s"||!this.isConnected)return;let t=Math.max(0,Math.round(this.getBoundingClientRect().top+window.scrollY));t!==this._topOffset&&t<200&&
+kiosk,s=typeof e=="string"&&e.includes("."),a=t&&!!e&&(!s||this._hass?.states[e]?.state==="on"),r=a&&e!=="sidebar",n=a&&e!=="header";if(r!==!!this._kioskStyle?.isConnected){if(this._kioskStyle?.remove(),this._kioskStyle=null,r){let o=this;for(;o&&o.localName!=="hui-root";)o=o.assignedSlot??o.parentNode??o.host;o?.shadowRoot&&(this._kioskStyle=document.createElement("style"),this._kioskStyle.textContent=Ms,o.shadowRoot.append(this._kioskStyle))}requestAnimationFrame(()=>this._measure())}n!==!!this.
+_kioskSidebar&&(this._kioskSidebar||!this._hass?.kioskMode)&&(this._kioskSidebar=n,window.dispatchEvent(new CustomEvent("hass-kiosk-mode",{detail:{enable:n}})))}_onView=()=>{let t=window.visualViewport;this.style.setProperty("--free",Math.round(t.height)+"px"),this.style.setProperty("--free-top",Math.max(0,Math.round(t.offsetTop))+"px")};_measure(){if(this._size==="s"||!this.isConnected)return;let t=Math.max(0,Math.round(this.getBoundingClientRect().top+window.scrollY));t!==this._topOffset&&t<200&&
 (this._topOffset=t,this.style.setProperty("--top",t+"px"))}updated(){this._measure()}connectedCallback(){super.connectedCallback(),this._resizeObserver=new ResizeObserver(([t])=>{let e=t.contentRect.width;this._size=e>=1080?"l":e>=680?"m":"s"}),this._resizeObserver.observe(this),this._clock=setInterval(()=>{this._subWx(),this.requestUpdate()},6e4),this._hTimer=setInterval(()=>this._loadHist(),6e5),window.visualViewport?.addEventListener("resize",this._onView),window.visualViewport?.addEventListener(
 "scroll",this._onView),window.addEventListener("popstate",this._onHash),window.addEventListener("hashchange",this._onHash),this._readHash(),[100,600,2e3].forEach(t=>setTimeout(()=>this._measure(),t)),this._applyKiosk(),window.addEventListener("resize",this._onSize??=()=>this._measure()),this._hass&&(this._loadHist(),this._loadPref(),this._subWx(),this._subNt())}disconnectedCallback(){super.disconnectedCallback(),this._applyKiosk(!1),window.removeEventListener("resize",this._onSize),this._unWx(),
 this._ntSub?.p?.then(t=>t?.()).catch(()=>{}),this._ntSub=null,this._prefSub?.forEach(t=>t.then(e=>e?.()).catch(()=>{})),this._prefSub=null,this._menu=!1,this._resizeObserver.disconnect(),clearInterval(this._clock),clearInterval(this._hTimer),window.visualViewport?.removeEventListener("resize",this._onView),window.visualViewport?.removeEventListener("scroll",this._onView),window.removeEventListener("popstate",this._onHash),window.removeEventListener("hashchange",this._onHash)}get wxE(){return this.
 _c.weather??Object.keys(this._hass.states).find(t=>t.startsWith("weather.")&&!this._hass.entities?.[t]?.hidden)}_outTemp(){let t=this._c.outdoor_temperature,e=s=>{let a=parseFloat(s&&this.ok(s)?.attributes.temperature);return Number.isNaN(a)?void 0:a};return(t?.startsWith("weather.")?e(t):this.val(t))??e(this.wxE)}_subWx(){let t=this._c&&this.isConnected&&this.wxE,e=t&&(this._hass.states[t]?.attributes.supported_features??0),s=this._hass?.connection;if(!e||!s?.subscribeMessage||this._wxS?.e===t)
-return;this._unWx();let a=this._wxS={e:t,un:[]};this._wx??={};for(let[r,o]of[[2,"hourly"],[1,"daily"]])e&r&&a.un.push(s.subscribeMessage(n=>{this._wx={...this._wx,[o]:$(n.forecast)},this.requestUpdate()},{type:"weather/subscribe_forecast",entity_id:t,forecast_type:o}).catch(n=>{console.warn("husly: could not load the weather forecast",n),this._wxS===a&&setTimeout(()=>{this._wxS===a&&(this._wxS=null)},6e4)}))}_unWx(){$(this._wxS?.un).forEach(t=>t.then(e=>e?.()).catch(()=>{})),this._wxS=null}_readHash(){
-let t=decodeURIComponent(location.hash.slice(1));if(t.startsWith("room-")){this._room=t.slice(5),this._sel=null,this._range="d";return}this._room=null,this._sel=null;let[e,s]=t.split("/");this._tab=["weather","robot"].includes(e)||$e.some(a=>a[0]===e)?e:"home",this._sub=s??null}_go(t){this._edit=!1,t!==decodeURIComponent(location.hash.slice(1))&&history.pushState(null,"","#"+encodeURIComponent(t)),this._readHash(),window.scrollTo({top:0})}st(t){if(t)return this._seen.add(t),this._hass.states[t]}ok(t){
-let e=this.st(t);return e&&!Zt.includes(e.state)?e:void 0}val(t){let e=this.ok(t),s=e?parseFloat(e.state):NaN;return Number.isNaN(s)?void 0:s}_ownIcon(t){return this._pref?.overrides?.[t]?.icon}name(t){return this._c.names?.[t]??this.st(t)?.attributes.friendly_name??t}short(t){let e=this.name(t),s=e.replace(ns,"").trim();return this._c.names?.[t]??(s&&s!==this.areaName(t)?s:e)}cableName(t){let e=this._pref?.overrides?.[t]?.name;if(e)return e;let s=this.heaterName(t).replace(/varmekab(el|ler)|gulvvarme|(under)?floor heating|heating cables?/gi,
+return;this._unWx();let a=this._wxS={e:t,un:[]};this._wx??={};for(let[r,n]of[[2,"hourly"],[1,"daily"]])e&r&&a.un.push(s.subscribeMessage(o=>{this._wx={...this._wx,[n]:$(o.forecast)},this.requestUpdate()},{type:"weather/subscribe_forecast",entity_id:t,forecast_type:n}).catch(o=>{console.warn("husly: could not load the weather forecast",o),this._wxS===a&&setTimeout(()=>{this._wxS===a&&(this._wxS=null)},6e4)}))}_unWx(){$(this._wxS?.un).forEach(t=>t.then(e=>e?.()).catch(()=>{})),this._wxS=null}_readHash(){
+let t=decodeURIComponent(location.hash.slice(1));if(t.startsWith("room-")){this._room=t.slice(5),this._sel=null,this._range="d";return}this._room=null,this._sel=null;let[e,s]=t.split("/");this._tab=["weather","robot"].includes(e)||ye.some(a=>a[0]===e)?e:"home",this._sub=s??null}_go(t){this._edit=!1,t!==decodeURIComponent(location.hash.slice(1))&&history.pushState(null,"","#"+encodeURIComponent(t)),this._readHash(),window.scrollTo({top:0})}st(t){if(t)return this._seen.add(t),this._hass.states[t]}ok(t){
+let e=this.st(t);return e&&!te.includes(e.state)?e:void 0}val(t){let e=this.ok(t),s=e?parseFloat(e.state):NaN;return Number.isNaN(s)?void 0:s}_ownIcon(t){return this._pref?.overrides?.[t]?.icon}name(t){return this._c.names?.[t]??this.st(t)?.attributes.friendly_name??t}short(t){let e=this.name(t),s=e.replace(os,"").trim();return this._c.names?.[t]??(s&&s!==this.areaName(t)?s:e)}cableName(t){let e=this._pref?.overrides?.[t]?.name;if(e)return e;let s=this.heaterName(t).replace(/varmekab(el|ler)|gulvvarme|(under)?floor heating|heating cables?/gi,
 "").trim();return s?s[0].toUpperCase()+s.slice(1):this.areaName(t)??this.name(t)}heaterName(t){return this._c.names?.[t]??this._c.rooms.find(e=>$(e.climate).includes(t))?.name??this.name(t)}byDomain(t,e=()=>!0,s){return Object.keys(this._hass.states).filter(a=>a.startsWith(t+".")&&!Z(a,this._c.hide)&&(!s||Z(a,s))&&!this._hass.entities?.[a]?.hidden&&this.ok(a)&&e(this.st(a)))}on(t){return $(t).filter(e=>this.ok(e)?.state==="on")}lights(){return[...new Set(this._c.rooms.flatMap(t=>$(t.lights)))]}_outdoor(t){
 let e=this._pref?.outdoor?.[t];return e??(this.st(t)?.attributes.device_class==="awning"||Z(t,this._c.outdoor_covers??["cover.*zipscreen*","cover.*markise*","cover.*awning*","cover.*pergola*"]))}covers(){return this._c.rooms.flatMap(t=>$(t.blinds))}batt(t){return t<=(this._c.battery_critical??5)?"crit":t<=this._c.battery_threshold?"warn":"good"}batteries(){return this.byDomain("sensor",t=>t.attributes.device_class==="battery"&&t.attributes.unit_of_measurement==="%",this._c.batteries)}lowBatteries(){
 return this.byDomain("sensor",t=>t.attributes.device_class==="battery"&&t.attributes.unit_of_measurement==="%"&&parseFloat(t.state)<=this._c.battery_threshold,this._c.batteries)}doors(){let t=this._c.doors,e=s=>ut.includes(this.st(s)?.attributes.device_class);return t?Object.keys(this._hass.states).filter(s=>s.startsWith("binary_sensor.")&&!Z(s,this._c.hide)&&($(t).includes(s)||Z(s,t)&&e(s))):this.byDomain("binary_sensor",s=>ut.includes(s.attributes.device_class))}dangers(){return Object.keys(this.
-_hass.states).filter(t=>t.startsWith("binary_sensor.")&&!Z(t,this._c.hide)&&nt[this.st(t)?.attributes.device_class])}openings(){return this.doors().filter(t=>this.ok(t)?.state==="on")}dead(){let t=this._c,e=new Set;return t.rooms.forEach(s=>["lights","blinds","climate","temperature","humidity","lux"].forEach(a=>$(s[a]).forEach(r=>e.add(r)))),$(t.devices).forEach(s=>{e.add(s.switch),s.power&&e.add(s.power)}),[t.electricity_price,t.power,...$(t.locks),...$(t.garage_door),...$(t.alarm),t.main_climate,
+_hass.states).filter(t=>t.startsWith("binary_sensor.")&&!Z(t,this._c.hide)&&ot[this.st(t)?.attributes.device_class])}openings(){return this.doors().filter(t=>this.ok(t)?.state==="on")}dead(){let t=this._c,e=new Set;return t.rooms.forEach(s=>["lights","blinds","climate","temperature","humidity","lux"].forEach(a=>$(s[a]).forEach(r=>e.add(r)))),$(t.devices).forEach(s=>{e.add(s.switch),s.power&&e.add(s.power)}),[t.electricity_price,t.power,...$(t.locks),...$(t.garage_door),...$(t.alarm),t.main_climate,
 ...$(t.maintenance)].forEach(s=>s&&e.add(s)),[...e].filter(s=>!this.ok(s)&&!(this.st(s)?.state==="unknown"&&s.startsWith("input_")))}async _loadHist(){if(!this._hass||!this._c||this._loading)return;let t=this._c.rooms.flatMap(r=>[r.temperature,r.humidity]).filter(r=>r&&this._hass.states[r]);if(!t.length)return;this._loading=!0;let e={},s=!1;try{let r=await this._hass.callWS({type:"history/history_during_period",start_time:new Date(Date.now()-864e5).toISOString(),entity_ids:t,minimal_response:!0,
-no_attributes:!0});for(let[o,n]of Object.entries(r))e[o]=n.map(h=>[(h.lu??h.lc)*1e3,parseFloat(h.s)]).filter(h=>!Number.isNaN(h[1]))}catch(r){s=!0,console.warn("husly: could not load history",r)}let a=t.filter(r=>(e[r]?.length??0)<2);if(a.length)try{for(let[r,o]of Object.entries(await this._stats(a,1)))o.length>(e[r]?.length??0)&&(e[r]=o)}catch(r){console.warn("husly: could not load statistics",r)}t.forEach(r=>e[r]??=[]),this._hist=e,this._histErr=s,this._loading=!1}async _stats(t,e){let s=await this.
-_hass.callWS({type:"recorder/statistics_during_period",start_time:new Date(Date.now()-e*864e5).toISOString(),statistic_ids:t,period:"hour",types:["mean"]});return Object.fromEntries(Object.entries(s).map(([a,r])=>[a,r.filter(o=>o.mean!=null).map(o=>[typeof o.start=="number"?o.start:Date.parse(o.start),o.mean])]))}async _setRange(t,e){this._range=t,this._sel=null;let s=e.filter(r=>r&&!this._week[r]);if(t!=="u"||!s.length)return;let a={};try{a=await this._stats(s,7)}catch(r){console.warn("husly: c\
-ould not load statistics",r)}this._week={...this._week,...Object.fromEntries(s.map(r=>[r,a[r]??[]]))}}climate(t){let e=this._range==="u",s=(e?7:1)*864e5,a=Date.now(),r=a-s,o="climate-"+t.name,n=4,h=[[t.temperature,i("Temperature"),"°","tmp"],[t.humidity,i("Humidity"),rt(),"hum"]].filter(([b])=>this.val(b)!=null).map(([b,k,A,C])=>{let z=e?this._week[b]:this._hist[b],I=this.val(b),U=(z??[]).map(([L,G])=>[Math.max(L,r),G]);if(U.length&&U.push([a,I]),U.length<2)return{e:b,title:k,unit:A,cls:C,cur:I,
-d:U,load:!z&&!this._histErr};let K=U.map(L=>L[1]),D=Math.min(...K),E=Math.max(...K),w=[.1,.2,.5,1,2,5,10,20,25].find(L=>Math.floor(D/L+1e-9)*L+n*L>=E-1e-9)??50,H=Math.floor(D/w+1e-9)*w;return{e:b,title:k,unit:A,cls:C,cur:I,d:U,lo:D,hi:E,ch:K.at(-1)-K[0],step:w,a:H,Y:L=>100-(L-H)/(n*w)*100}});if(!h.length)return f;let d=h.filter(b=>b.Y),c=b=>(b-r)/s*100,p=this._sel?.k===o?this._sel.t:null,u=b=>b.reduce((k,A)=>Math.abs(A[0]-p)<Math.abs(k[0]-p)?A:k),m=b=>new Date(b).toLocaleString(V(),e?{weekday:"s\
-hort",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"}),v=b=>{let k=b.currentTarget.getBoundingClientRect();this._sel={k:o,t:r+Math.min(1,Math.max(0,(b.clientX-k.left)/k.width))*s}},g=b=>{let k={ArrowRight:1,ArrowLeft:-1}[b.key];k&&(b.preventDefault(),this._sel={k:o,t:Math.min(a,Math.max(r,(p??a)+k*s/24))})},S=[],x=new Date(r);x.setMinutes(0,0,0),e&&x.setHours(0);for(let b=x;b.getTime()<=a;e?b.setDate(b.getDate()+1):b.setHours(b.getHours()+1))b.getTime()>=r&&(e||b.getHours()%6===
+no_attributes:!0});for(let[n,o]of Object.entries(r))e[n]=o.map(h=>[(h.lu??h.lc)*1e3,parseFloat(h.s)]).filter(h=>!Number.isNaN(h[1]))}catch(r){s=!0,console.warn("husly: could not load history",r)}let a=t.filter(r=>(e[r]?.length??0)<2);if(a.length)try{for(let[r,n]of Object.entries(await this._stats(a,1)))n.length>(e[r]?.length??0)&&(e[r]=n)}catch(r){console.warn("husly: could not load statistics",r)}t.forEach(r=>e[r]??=[]),this._hist=e,this._histErr=s,this._loading=!1}async _stats(t,e){let s=await this.
+_hass.callWS({type:"recorder/statistics_during_period",start_time:new Date(Date.now()-e*864e5).toISOString(),statistic_ids:t,period:"hour",types:["mean"]});return Object.fromEntries(Object.entries(s).map(([a,r])=>[a,r.filter(n=>n.mean!=null).map(n=>[typeof n.start=="number"?n.start:Date.parse(n.start),n.mean])]))}async _setRange(t,e){this._range=t,this._sel=null;let s=e.filter(r=>r&&!this._week[r]);if(t!=="u"||!s.length)return;let a={};try{a=await this._stats(s,7)}catch(r){console.warn("husly: c\
+ould not load statistics",r)}this._week={...this._week,...Object.fromEntries(s.map(r=>[r,a[r]??[]]))}}climate(t){let e=this._range==="u",s=(e?7:1)*864e5,a=Date.now(),r=a-s,n="climate-"+t.name,o=4,h=[[t.temperature,i("Temperature"),"°","tmp"],[t.humidity,i("Humidity"),rt(),"hum"]].filter(([b])=>this.val(b)!=null).map(([b,x,A,C])=>{let z=e?this._week[b]:this._hist[b],I=this.val(b),U=(z??[]).map(([L,K])=>[Math.max(L,r),K]);if(U.length&&U.push([a,I]),U.length<2)return{e:b,title:x,unit:A,cls:C,cur:I,
+d:U,load:!z&&!this._histErr};let G=U.map(L=>L[1]),D=Math.min(...G),T=Math.max(...G),w=[.1,.2,.5,1,2,5,10,20,25].find(L=>Math.floor(D/L+1e-9)*L+o*L>=T-1e-9)??50,H=Math.floor(D/w+1e-9)*w;return{e:b,title:x,unit:A,cls:C,cur:I,d:U,lo:D,hi:T,ch:G.at(-1)-G[0],step:w,a:H,Y:L=>100-(L-H)/(o*w)*100}});if(!h.length)return f;let d=h.filter(b=>b.Y),c=b=>(b-r)/s*100,p=this._sel?.k===n?this._sel.t:null,u=b=>b.reduce((x,A)=>Math.abs(A[0]-p)<Math.abs(x[0]-p)?A:x),m=b=>new Date(b).toLocaleString(V(),e?{weekday:"s\
+hort",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"}),v=b=>{let x=b.currentTarget.getBoundingClientRect();this._sel={k:n,t:r+Math.min(1,Math.max(0,(b.clientX-x.left)/x.width))*s}},g=b=>{let x={ArrowRight:1,ArrowLeft:-1}[b.key];x&&(b.preventDefault(),this._sel={k:n,t:Math.min(a,Math.max(r,(p??a)+x*s/24))})},S=[],k=new Date(r);k.setMinutes(0,0,0),e&&k.setHours(0);for(let b=k;b.getTime()<=a;e?b.setDate(b.getDate()+1):b.setHours(b.getHours()+1))b.getTime()>=r&&(e||b.getHours()%6===
 0)&&S.push([b.getTime(),e?b.toLocaleDateString(V(),{weekday:"short"}).replace(".",""):Dt(b.getHours())]);let y=b=>p!=null&&b.Y?u(b.d)[1]:b.cur;return l`<section class="card chart">
       <div class="leg">
         ${h.map(b=>l`<button class=${b.cls} @click=${()=>this.info(b.e)}>
@@ -5600,7 +5632,7 @@ hort",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"}),v=b=>{
       </div>
       ${d.length?l` <div class="plot ${d.length>1?"two":""}">
                 <div class="grid">
-                  ${Array.from({length:n+1},(b,k)=>l`<span style="bottom:${k/n*100}%">${d.map((A,C)=>l`<em class="${A.cls} ${C?"right":""}">${O(A.a+k*A.step,A.step<1?1:0)}</em>`)}</span>`)}
+                  ${Array.from({length:o+1},(b,x)=>l`<span style="bottom:${x/o*100}%">${d.map((A,C)=>l`<em class="${A.cls} ${C?"right":""}">${O(A.a+x*A.step,A.step<1?1:0)}</em>`)}</span>`)}
                 </div>
                 <div
                   class="line"
@@ -5616,12 +5648,12 @@ hort",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"}),v=b=>{
                   @pointermove=${b=>(b.buttons||b.pointerType==="mouse")&&v(b)}
                 >
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    ${d.map(b=>{let k=Math.ceil(b.d.length/200);return Be`<polyline class=${b.cls} points=${b.d.filter((A,C)=>C%k===0||C===b.d.length-1).map(([A,C])=>`${c(A).toFixed(2)},${b.Y(C).toFixed(2)}`).join(" ")} />`})}
+                    ${d.map(b=>{let x=Math.ceil(b.d.length/200);return Be`<polyline class=${b.cls} points=${b.d.filter((A,C)=>C%x===0||C===b.d.length-1).map(([A,C])=>`${c(A).toFixed(2)},${b.Y(C).toFixed(2)}`).join(" ")} />`})}
                   </svg>
-                  ${p==null?f:l`<i class="cur" style="left:${c(p)}%"></i>${d.map(b=>{let k=u(b.d);return l`<i class="pt ${b.cls}" style="left:${c(k[0])}%;top:${b.Y(k[1])}%"></i>`})}`}
+                  ${p==null?f:l`<i class="cur" style="left:${c(p)}%"></i>${d.map(b=>{let x=u(b.d);return l`<i class="pt ${b.cls}" style="left:${c(x[0])}%;top:${b.Y(x[1])}%"></i>`})}`}
                 </div>
               </div>
-              <div class="marks ${d.length>1?"two":""}">${S.map(([b,k])=>l`<span style="left:${c(b)}%">${k}</span>`)}</div>
+              <div class="marks ${d.length>1?"two":""}">${S.map(([b,x])=>l`<span style="left:${c(b)}%">${x}</span>`)}</div>
               <table>
                 <thead>
                   <tr>
@@ -5640,16 +5672,16 @@ hort",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"}),v=b=>{
                       </tr>`)}
                 </tbody>
               </table>`:l`<p class="wait">${h.some(b=>b.load)?i("Loading history"):i("No history stored for this period.")}</p>`}
-    </section>`}call(t,e,s,a){return window.dispatchEvent(new CustomEvent("haptic",{detail:"light"})),this._hass.callService(t,e,s,a?{entity_id:a}:void 0)}info(t){this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0}))}ask(t,e,s){this._ask={text:t,label:e,run:s}}toggleLights(t){let e=t.filter(s=>this.ok(s));e.length&&this.call("light",this.on(e).length?"turn_off":"turn_on",{},e)}setTemp(t,e){let s=this.ok(t),a=s.attributes,r=a.target_temp_step||.5,o=Math.
-min(a.max_temp??30,Math.max(a.min_temp??7,(this._temp[t]??a.temperature??20)+e*r));this._temp={...this._temp,[t]:o},clearTimeout(this._timers[t]),this._timers[t]=setTimeout(async()=>{try{await this.call("climate","set_temperature",{temperature:o},t)}finally{setTimeout(()=>{let{[t]:n,...h}=this._temp;this._temp=h},1500)}},700)}_setNum(t,e){let s=new Intl.NumberFormat(V()).formatToParts(12345).find(o=>o.type==="group")?.value,a=e.value.replace(/\s/g,""),r=parseFloat((s===","&&/,\d{3}(\D|$)/.test(a)?
+    </section>`}call(t,e,s,a){return window.dispatchEvent(new CustomEvent("haptic",{detail:"light"})),this._hass.callService(t,e,s,a?{entity_id:a}:void 0)}info(t){this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0}))}ask(t,e,s){this._ask={text:t,label:e,run:s}}toggleLights(t){let e=t.filter(s=>this.ok(s));e.length&&this.call("light",this.on(e).length?"turn_off":"turn_on",{},e)}setTemp(t,e){let s=this.ok(t),a=s.attributes,r=a.target_temp_step||.5,n=Math.
+min(a.max_temp??30,Math.max(a.min_temp??7,(this._temp[t]??a.temperature??20)+e*r));this._temp={...this._temp,[t]:n},clearTimeout(this._timers[t]),this._timers[t]=setTimeout(async()=>{try{await this.call("climate","set_temperature",{temperature:n},t)}finally{setTimeout(()=>{let{[t]:o,...h}=this._temp;this._temp=h},1500)}},700)}_setNum(t,e){let s=new Intl.NumberFormat(V()).formatToParts(12345).find(n=>n.type==="group")?.value,a=e.value.replace(/\s/g,""),r=parseFloat((s===","&&/,\d{3}(\D|$)/.test(a)?
 a.replaceAll(",",""):s==="."&&a.includes(",")?a.replaceAll(".",""):a).replace(",","."));Number.isNaN(r)?e.value=Number(this.st(t).state).toLocaleString(V(),{maximumFractionDigits:2}):this._putNum(t,r)}_putNum(t,e){let s=this.st(t).attributes;this.call(t.split(".")[0],"set_value",{value:Math.min(s.max??1/0,Math.max(s.min??-1/0,e))},t)}_asField(t){let e=this._pref?.numbers?.[t];return e?e==="field":Z(t,this._c.number_fields)||this.st(t)?.attributes.mode==="box"}_down(t,e){!t.target.closest(".ico")&&
-this._dimmable(this.st(e))&&this._pull(t,e,xe(this.st(e)),s=>this._bright(e,s))}_downRoom(t,e,s,a){t.target.closest(".tog")||this._pull(t,e,a,r=>{let o=this.on(s),n=(o.length?o:s).filter(h=>this._dimmable(this.st(h)));n.length&&(r<1?this.call("light","turn_off",{},s):this.call("light","turn_on",{brightness_pct:r},n))})}_pull(t,e,s,a){let r=t.currentTarget,o=t.clientX,n=r.offsetWidth,h=!1,d=s,c=u=>{!h&&Math.abs(u.clientX-o)<8||(h||(h=!0,r.setPointerCapture(t.pointerId),this._noClick=Date.now()),d=
-Math.round(Math.min(100,Math.max(0,s+(u.clientX-o)/n*100))),this._dragLight={e,v:d})},p=u=>{r.removeEventListener("pointermove",c),r.removeEventListener("pointerup",p),r.removeEventListener("pointercancel",p),h&&u.type==="pointerup"?(a(d),this._noClick=Date.now(),setTimeout(()=>this._dragLight=null,900)):this._dragLight=null};r.addEventListener("pointermove",c),r.addEventListener("pointerup",p),r.addEventListener("pointercancel",p)}_bright(t,e){e<1?this.call("light","turn_off",{},t):this.call("l\
-ight","turn_on",{brightness_pct:e},t)}_dimmable(t){return!!t&&(t.attributes.supported_color_modes??["brightness"]).some(e=>e!=="onoff")}ic(t){return l`<ha-icon .icon=${t}></ha-icon>`}head(t,e,s=ti[t]){let a=ss(t),r=this._pref?.headings?.[a],o=r?.name||t,n=r?.icon||s,h=this._edit&&!zs.includes(a)&&!this._c.rooms.some(d=>d.name===t);return l`<div class="head">
+this._dimmable(this.st(e))&&this._pull(t,e,xe(this.st(e)),s=>this._bright(e,s))}_downRoom(t,e,s,a){t.target.closest(".tog")||this._pull(t,e,a,r=>{let n=this.on(s),o=(n.length?n:s).filter(h=>this._dimmable(this.st(h)));o.length&&(r<1?this.call("light","turn_off",{},s):this.call("light","turn_on",{brightness_pct:r},o))})}_pull(t,e,s,a){let r=t.currentTarget,n=t.clientX,o=r.offsetWidth,h=!1,d=s,c=u=>{!h&&Math.abs(u.clientX-n)<8||(h||(h=!0,r.setPointerCapture(t.pointerId),this._noClick=Date.now()),d=
+Math.round(Math.min(100,Math.max(0,s+(u.clientX-n)/o*100))),this._dragLight={e,v:d})},p=u=>{r.removeEventListener("pointermove",c),r.removeEventListener("pointerup",p),r.removeEventListener("pointercancel",p),h&&u.type==="pointerup"?(a(d),this._noClick=Date.now(),setTimeout(()=>this._dragLight=null,900)):this._dragLight=null};r.addEventListener("pointermove",c),r.addEventListener("pointerup",p),r.addEventListener("pointercancel",p)}_bright(t,e){e<1?this.call("light","turn_off",{},t):this.call("l\
+ight","turn_on",{brightness_pct:e},t)}_dimmable(t){return!!t&&(t.attributes.supported_color_modes??["brightness"]).some(e=>e!=="onoff")}ic(t){return l`<ha-icon .icon=${t}></ha-icon>`}head(t,e,s=ti[t]){let a=ss(t),r=this._pref?.headings?.[a],n=r?.name||t,o=r?.icon||s,h=this._edit&&!zs.includes(a)&&!this._c.rooms.some(d=>d.name===t);return l`<div class="head">
       <h2>
-        ${n?this.ic(n):f}${o}${h?l`<button
+        ${o?this.ic(o):f}${n}${h?l`<button
                 class="rnd pen"
-                aria-label="${i("Change {0}",o)}"
+                aria-label="${i("Change {0}",n)}"
                 @click=${()=>this._look={heading:a,name:r?.name??"",icon:r?.icon??"",orig:t,from:s}}
               >
                 ${this.ic("mdi:pencil-outline")}
@@ -5657,7 +5689,7 @@ ight","turn_on",{brightness_pct:e},t)}_dimmable(t){return!!t&&(t.attributes.supp
       </h2>
       ${e??f}
     </div>`}_page(){return this._room?"room-"+this._room:["home","lights"].includes(this._tab)?this._tab:`${this._tab}/${this._subNow??""}`}_ownSections(t){let e=Object.entries(this._pref?.sections??{}).filter(([s,a])=>a&&s.startsWith(t+"|")).map(([s,a])=>({id:s,...a,items:$(a.items)}));return this._ord("own-"+t,e,s=>s.id)}_setSection(t,e){let s={...this._pref?.sections};s[t]=e?{name:"",items:[],...s[t],...e}:null,this._setPref({sections:s})}ownSection(t){let e=t.items.filter(r=>this.st(r)&&!this.
-_isHidden(r)),s=r=>r.startsWith("light.")?"light":r.startsWith("camera.")?"camera":"row",a=r=>e.filter(o=>s(o)===r);return l`<section class="u own">
+_isHidden(r)),s=r=>r.startsWith("light.")?"light":r.startsWith("camera.")?"camera":"row",a=r=>e.filter(n=>s(n)===r);return l`<section class="u own">
       ${this.head(t.name||i("Section"),void 0,t.icon||"mdi:shape-outline")}
       ${a("light").length?l`<div class="lights">
               ${it(a("light"),r=>r,r=>this.light(r,!0))}
@@ -5667,25 +5699,25 @@ _isHidden(r)),s=r=>r.startsWith("light.")?"light":r.startsWith("camera.")?"camer
               ${it(a("row"),r=>r,r=>this.anyRow(r))}
             </div>`:f}
       ${e.length?f:l`<p class="hint lead">${i("Nothing here yet. Choose Edit page to add devices.")}</p>`}
-    </section>`}anyRow(t){let e=t.split(".")[0],s=this.ok(t),a=this.st(t)?.attributes.device_class;return s?e==="cover"?Vt.includes(a)?this.safetyRow({},t):this.cover(t,void 0,!0):e==="climate"?this.heater(t,!1,this.name(t)):e==="lock"||e==="binary_sensor"&&(ut.includes(a)||nt[a])?this.safetyRow({},t):e==="media_player"?this.player({},t):e==="vacuum"?this.robotRow(t,this._page()):e==="input_datetime"&&s.attributes.has_date?this.taskRow(t):e==="select"||e==="input_select"?this.choice(t):this.item(
+    </section>`}anyRow(t){let e=t.split(".")[0],s=this.ok(t),a=this.st(t)?.attributes.device_class;return s?e==="cover"?Vt.includes(a)?this.safetyRow({},t):this.cover(t,void 0,!0):e==="climate"?this.heater(t,!1,this.name(t)):e==="lock"||e==="binary_sensor"&&(ut.includes(a)||ot[a])?this.safetyRow({},t):e==="media_player"?this.player({},t):e==="vacuum"?this.robotRow(t,this._page()):e==="input_datetime"&&s.attributes.has_date?this.taskRow(t):e==="select"||e==="input_select"?this.choice(t):this.item(
 t):l`<div class="row">
         <span class="ri">${this.ic("mdi:help-circle-outline")}</span
         ><button class="grow" @click=${()=>this.info(t)}><b>${this.name(t)}</b><span>${i("Unavailable")}</span></button>
-      </div>`}choice(t){let e=this.ok(t),s=$(e?.attributes.options);if(!e||s.length<2||s.length>4)return this.item(t);let a=n=>this._hass.formatEntityState?.(e,n)??n,r=this.areaName(t),o=Math.max(...s.map(n=>a(n).length))*s.length>28;return l`<div class="chc ${this._isOpen(t)?"isopen":""}">
+      </div>`}choice(t){let e=this.ok(t),s=$(e?.attributes.options);if(!e||s.length<2||s.length>4)return this.item(t);let a=o=>this._hass.formatEntityState?.(e,o)??o,r=this.areaName(t),n=Math.max(...s.map(o=>a(o).length))*s.length>28;return l`<div class="chc ${this._isOpen(t)?"isopen":""}">
       <div class="row">
         <button class="ri" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
           ${this.ic(this._ownIcon(t)??e.attributes.icon??"mdi:form-select")}</button
         ><button class="grow" @click=${()=>this.info(t)}><b>${this.name(t)}</b>${r?l`<span>${r}</span>`:f}</button>
       </div>
-      <div class="opts ${o?"":"one"}" style="--n:${s.length}" role="group" aria-label=${this.name(t)}>
-        ${s.map(n=>l`<button aria-pressed=${n===e.state} @click=${()=>n!==e.state&&this.call(t.split(".")[0],"select_option",{option:n},t)}>${a(n)}</button>`)}
+      <div class="opts ${n?"":"one"}" style="--n:${s.length}" role="group" aria-label=${this.name(t)}>
+        ${s.map(o=>l`<button aria-pressed=${o===e.state} @click=${()=>o!==e.state&&this.call(t.split(".")[0],"select_option",{option:o},t)}>${a(o)}</button>`)}
       </div>
     </div>`}_guards(){let t=this._c;return $(this._pref?.lister?.["security-own"]).filter(e=>this._hass.states[e]&&!$(t.locks).includes(e)&&!Z(e,t.hide))}_isGuard(t){return $(this._pref?.lister?.["security-own"]).includes(t)}_isOpen(t){let e=this.ok(t);return!!e&&(t.startsWith("lock.")?e.state!=="locked":$(this._pref?.counts?.[t]).includes(e.state))}_statesOf(t){let e=this.st(t);return t.startsWith("lock.")?[]:Array.isArray(e?.attributes.options)?e.attributes.options.map(s=>[s,this._hass.formatEntityState?.(
 e,s)??s]):t.startsWith("cover.")?[["open",i("Open")],["closed",i("Closed")]]:[["on",i("On")],["off",i("Off")]]}_addGuard(){let t=()=>new Set([...$(this._c.locks),...$(this._pref?.lister?.["security-own"])]);this._pick={title:i("Add to Locks"),hint:i("Anything that locks or closes something. Search to find all devices."),ids:e=>Object.keys(this._hass.states).filter(s=>!t().has(s)&&(e||/^(lock|select|input_select)\./.test(s))&&!this._hass.entities?.[s]?.entity_category),run:e=>{let s=this._pref?.hidden??
-{};this._setPref({lister:{...this._pref?.lister,"security-own":[...$(this._pref?.lister?.["security-own"]),e]},...s[e]?{hidden:{...s,[e]:!1}}:{}})}}}_isGrouped(t){return t.startsWith("room-")||["security/status","climate/shades"].includes(t)}withOwn(t,e){let s=this._ownSections(t),a=this._isGrouped(t);return this._edit?l`${a?e:this._ownOrder(t,s).map((r,o,n)=>r.id==="main"?e:this.ownBlock(r,this.arrows(r.name||i("Section"),o,n.length,h=>this._saveList("own-"+t,this._move(n.map(d=>d.id),o,h)))))}${this.
+{};this._setPref({lister:{...this._pref?.lister,"security-own":[...$(this._pref?.lister?.["security-own"]),e]},...s[e]?{hidden:{...s,[e]:!1}}:{}})}}}_isGrouped(t){return t.startsWith("room-")||["security/status","climate/shades"].includes(t)}withOwn(t,e){let s=this._ownSections(t),a=this._isGrouped(t);return this._edit?l`${a?e:this._ownOrder(t,s).map((r,n,o)=>r.id==="main"?e:this.ownBlock(r,this.arrows(r.name||i("Section"),n,o.length,h=>this._saveList("own-"+t,this._move(o.map(d=>d.id),n,h)))))}${this.
 addSection(t)}`:!s.length||a?e:l`<div class="ownwrap">
       ${it(this._ownOrder(t,s),r=>r.id,r=>r.id==="main"?l`<div>${e}</div>`:l`<div>${this.ownSection(r)}</div>`)}
-    </div>`}_ownOrder(t,e){return this._ord("own-"+t,[{id:"main"},...e],s=>s.id)}_withOwnGroups(t,e,s){let a=this._ownOrder(e,this._ownSections(e)),r=a.findIndex(n=>n.id==="main"),o=n=>[n.id,n.name||i("Section"),n.icon||"mdi:shape-outline",[],n];return this._ord(t,[...a.slice(0,r).map(o),...s,...a.slice(r+1).map(o)],n=>n[0])}_ownAround(){let t=s=>s.findIndex(a=>!a[4]),e=s=>s.filter(a=>a[4]).map(a=>this.ownSection(a[4]));return[s=>e(t(s)<0?[]:s.slice(0,t(s))),s=>e(t(s)<0?s:s.slice(t(s)))]}addSection(t){
+    </div>`}_ownOrder(t,e){return this._ord("own-"+t,[{id:"main"},...e],s=>s.id)}_withOwnGroups(t,e,s){let a=this._ownOrder(e,this._ownSections(e)),r=a.findIndex(o=>o.id==="main"),n=o=>[o.id,o.name||i("Section"),o.icon||"mdi:shape-outline",[],o];return this._ord(t,[...a.slice(0,r).map(n),...s,...a.slice(r+1).map(n)],o=>o[0])}_ownAround(){let t=s=>s.findIndex(a=>!a[4]),e=s=>s.filter(a=>a[4]).map(a=>this.ownSection(a[4]));return[s=>e(t(s)<0?[]:s.slice(0,t(s))),s=>e(t(s)<0?s:s.slice(t(s)))]}addSection(t){
 return l`<button
       class="pill add wide sect"
       @click=${()=>this._look={section:`${t}|${Date.now().toString(36)}`,name:"",icon:"",fresh:!0}}
@@ -5714,9 +5746,9 @@ return l`<button
       <button class="pill add wide" @click=${()=>this._pick={section:t.id,title:i("Add to {0}",s)}}>
         ${this.ic("mdi:plus")}${i("Add device")}
       </button>
-    </div>`}lookDialog(){let t=this._look;if(!t)return f;let e=()=>this._look=null,s=o=>this._look={...this._look,...o},a=()=>{let{name:o,icon:n}=this._look,h={name:o.trim(),icon:(n??"").trim()};if(t.section){if(!h.name)return;this._setSection(t.section,h)}else t.room?this._setPref({roomIcons:{...this._pref?.roomIcons,[t.room]:h.icon}}):this._setPref({headings:{...this._pref?.headings,[t.heading]:h.name||h.icon?h:{}}});e(),t.fresh&&(this._pick={section:t.section,title:i("Add to {0}",h.name)})},r=t.
-fresh?i("New section"):t.room?t.room:t.section?i("Change section"):t.orig;return l`<div class="scrim top" @click=${e} @keydown=${o=>o.key==="Escape"&&e()}>
-      <section class="sheet appv" role="dialog" aria-modal="true" aria-label=${r} @click=${o=>o.stopPropagation()}>
+    </div>`}lookDialog(){let t=this._look;if(!t)return f;let e=()=>this._look=null,s=n=>this._look={...this._look,...n},a=()=>{let{name:n,icon:o}=this._look,h={name:n.trim(),icon:(o??"").trim()};if(t.section){if(!h.name)return;this._setSection(t.section,h)}else t.room?this._setPref({roomIcons:{...this._pref?.roomIcons,[t.room]:h.icon}}):this._setPref({headings:{...this._pref?.headings,[t.heading]:h.name||h.icon?h:{}}});e(),t.fresh&&(this._pick={section:t.section,title:i("Add to {0}",h.name)})},r=t.
+fresh?i("New section"):t.room?t.room:t.section?i("Change section"):t.orig;return l`<div class="scrim top" @click=${e} @keydown=${n=>n.key==="Escape"&&e()}>
+      <section class="sheet appv" role="dialog" aria-modal="true" aria-label=${r} @click=${n=>n.stopPropagation()}>
         <header>
           <span class="an"><b>${r}</b></span
           ><button class="rnd" aria-label="${i("Close")}" @click=${e}>${this.ic("mdi:close")}</button>
@@ -5730,15 +5762,15 @@ fresh?i("New section"):t.room?t.room:t.section?i("Change section"):t.orig;return
                     enterkeyhint="done"
                     placeholder=${t.orig??i("For example Garden or Pets")}
                     .value=${t.name}
-                    @input=${o=>s({name:o.target.value})}
-                    @keydown=${o=>o.key==="Enter"&&a()}
+                    @input=${n=>s({name:n.target.value})}
+                    @keydown=${n=>n.key==="Enter"&&a()}
                 /></label>`}
-          ${this.iconField(t.icon,t.from,o=>s({icon:o}))}
+          ${this.iconField(t.icon,t.from,n=>s({icon:n}))}
           ${t.room?l`<p class="ak">${i("The name of the room is the name of the area in Home Assistant.")}</p>`:f}
           <span class="kn2"
             >${t.section&&!t.fresh?l`<button
                     class="pill"
-                    @click=${()=>{let o=this._pref.sections[t.section];this._setSection(t.section,null),e(),this._toast(i("The section was removed"),void 0,()=>this._setSection(t.section,o))}}
+                    @click=${()=>{let n=this._pref.sections[t.section];this._setSection(t.section,null),e(),this._toast(i("The section was removed"),void 0,()=>this._setSection(t.section,n))}}
                   >
                     ${this.ic("mdi:delete-outline")}${i("Remove")}
                   </button>`:l`<button class="pill" @click=${e}>${i("Cancel")}</button>`}<button class="pill pri" ?disabled=${!!t.section&&!t.name.trim()} @click=${a}>${t.fresh?i("Next"):i("Save")}</button></span
@@ -5767,44 +5799,44 @@ fresh?i("New section"):t.room?t.room:t.section?i("Change section"):t.orig;return
         ${ls.map(r=>l`<button aria-pressed=${t===r} aria-label=${r.slice(4)} @click=${()=>s(t===r?"":r)}>${this.ic(r)}</button>`)}
       </div>
     </div>`}async _loadIconPicker(){if(!(this._iconLoad||customElements.get("ha-icon-picker"))){this._iconLoad=!0;try{if(await(await(await window.loadCardHelpers?.())?.createCardElement({type:"button",entity:Object.keys(this._hass.states)[0]}))?.constructor.getConfigElement?.(),!customElements.get("ha-icon-picker")&&customElements.get("ha-selector")){let s=document.createElement("ha-selector");s.hass=this._hass,s.selector={icon:{}},s.style.display="none",this.renderRoot.append(s),await Promise.race(
-[customElements.whenDefined("ha-icon-picker"),new Promise(a=>setTimeout(a,3e3))]),s.remove()}}catch(t){console.warn("husly: the icon picker of Home Assistant is not available",t)}this.requestUpdate()}}empty(t){return l`<p class="empty">${t}</p>`}light(t,e){let s=this.st(t),a=this._dragLight?.e===t?this._dragLight.v:xe(s),r=a>0,o=this._dimmable(s);return l`<div
+[customElements.whenDefined("ha-icon-picker"),new Promise(a=>setTimeout(a,3e3))]),s.remove()}}catch(t){console.warn("husly: the icon picker of Home Assistant is not available",t)}this.requestUpdate()}}empty(t){return l`<p class="empty">${t}</p>`}light(t,e){let s=this.st(t),a=this._dragLight?.e===t?this._dragLight.v:xe(s),r=a>0,n=this._dimmable(s);return l`<div
       class="light ${r?"on":""} ${this._dragLight?.e===t?"drag":""}"
       style="--v:${a}%"
-      @pointerdown=${n=>this._down(n,t)}
-      role=${o?"slider":f}
-      tabindex=${o?0:f}
+      @pointerdown=${o=>this._down(o,t)}
+      role=${n?"slider":f}
+      tabindex=${n?0:f}
       aria-label=${this.name(t)}
-      aria-valuenow=${o?a:f}
-      aria-valuemin=${o?0:f}
-      aria-valuemax=${o?100:f}
-      @keydown=${n=>{if(n.target!==n.currentTarget||!o)return;let h={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[n.key];h&&(n.preventDefault(),this._bright(t,Math.min(100,Math.max(0,a+h))))}}
+      aria-valuenow=${n?a:f}
+      aria-valuemin=${n?0:f}
+      aria-valuemax=${n?100:f}
+      @keydown=${o=>{if(o.target!==o.currentTarget||!n)return;let h={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[o.key];h&&(o.preventDefault(),this._bright(t,Math.min(100,Math.max(0,a+h))))}}
     >
       <button class="ico" aria-label="${i("Turn {0} {1}",r?i("off"):i("on"),this.name(t))}" @click=${()=>this.call("light","toggle",{},t)}>
         ${this.ic(this._ownIcon(t)??s.attributes.icon??(r?"mdi:lightbulb-on":"mdi:lightbulb-off-outline"))}
       </button>
       <button class="txt" @click=${()=>Date.now()-(this._noClick??0)>300&&this.info(t)}>
-        <b>${this.name(t)}</b><span>${r?o?a+rt():i("On"):i("Off")}${e&&this.areaName(t)?", "+this.areaName(t):""}</span>
+        <b>${this.name(t)}</b><span>${r?n?a+rt():i("On"):i("Off")}${e&&this.areaName(t)?", "+this.areaName(t):""}</span>
       </button>
-    </div>`}_openAll(t){let e=Date.now(),s=this._c.blind_partial??75;this._taps=e-(this._tapT??0)<900?this._taps+1:1,this._tapT=e;let a=this._taps===1?s:this._taps===3?100:null;if(a==null)return;a===100&&(this._taps=0);let r=t.filter(n=>(this.st(n).attributes.supported_features??0)&4),o=t.filter(n=>!r.includes(n));r.length&&this.call("cover","set_cover_position",{position:a},r),o.length&&this.call("cover","open_cover",{},o),this._toast(a===100?i("Opening the blinds fully"):i("Opening the blinds \
-to {0}%",a))}cover(t,e,s){let a=this.st(t),r=a.attributes.current_position,o=this._size!=="l"&&!!((a.attributes.supported_features??0)&4),n="g"+t;return l`<div class="row">
+    </div>`}_openAll(t){let e=Date.now(),s=this._c.blind_partial??75;this._taps=e-(this._tapT??0)<900?this._taps+1:1,this._tapT=e;let a=this._taps===1?s:this._taps===3?100:null;if(a==null)return;a===100&&(this._taps=0);let r=t.filter(o=>(this.st(o).attributes.supported_features??0)&4),n=t.filter(o=>!r.includes(o));r.length&&this.call("cover","set_cover_position",{position:a},r),n.length&&this.call("cover","open_cover",{},n),this._toast(a===100?i("Opening the blinds fully"):i("Opening the blinds \
+to {0}%",a))}cover(t,e,s){let a=this.st(t),r=a.attributes.current_position,n=this._size!=="l"&&!!((a.attributes.supported_features??0)&4),o="g"+t;return l`<div class="row">
         <button class="ri ${a.state==="open"?"act":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
           ${this.ic(this._ownIcon(t)??(a.state==="closed"?"mdi:roller-shade-closed":"mdi:roller-shade"))}</button
-        ><button class="grow" aria-expanded=${o?this._expanded===n:f} @click=${()=>o?this._toggleExpanded(n):this.info(t)}>
+        ><button class="grow" aria-expanded=${n?this._expanded===o:f} @click=${()=>n?this._toggleExpanded(o):this.info(t)}>
           <b>${e??this.name(t)}</b
           ><span
-            >${s&&this.areaName(t)?`${this.areaName(t)}, `:""}${(h=>s&&this.areaName(t)?h.toLowerCase():h)(a.state==="open"&&r!=null&&r<100?i("{0}% open",r):zt[a.state]??a.state)}${o?this._chevron(n):f}</span
+            >${s&&this.areaName(t)?`${this.areaName(t)}, `:""}${(h=>s&&this.areaName(t)?h.toLowerCase():h)(a.state==="open"&&r!=null&&r<100?i("{0}% open",r):zt[a.state]??a.state)}${n?this._chevron(o):f}</span
           >
         </button>
         <div class="seg">
           ${[["open_cover","mdi:chevron-up",i("Open|verb")],["stop_cover","mdi:stop",i("Stop")],["close_cover","mdi:chevron-down",i("Close")]].map(([h,d,c])=>l`<button aria-label="${c} ${this.name(t)}" @click=${()=>this.call("cover",h,{},t)}>${this.ic(d)}</button>`)}
         </div>
       </div>
-      ${o&&this._expanded===n?l`<div class="expanded">
+      ${n&&this._expanded===o?l`<div class="expanded">
               ${this._blindWindow(t,e??this.name(t))}
               <p class="src">${i("Drag the blind to set its height.")}</p>
               <button class="link" @click=${()=>this.info(t)}>${i("More settings")} ${this.ic("mdi:chevron-right")}</button>
-            </div>`:f}`}_dragCover(t,e,s,a){if(t.button)return;let r=t.currentTarget,o=r.getBoundingClientRect().height,n=t.clientY,h=!1,d=s;r.setPointerCapture(t.pointerId);let c=u=>{let m=u.clientY-n;!a||!h&&Math.abs(m)<5||(h=!0,d=Math.max(0,Math.min(100,Math.round((s-m/o*100)/5)*5)),this._coverDrag={e,p:d})},p=u=>{if(["pointermove","pointerup","pointercancel"].forEach((m,v)=>r.removeEventListener(m,v?p:c)),!h){u.type==="pointerup"&&this.info(e);return}u.type==="pointerup"&&d!==s?(this.call("c\
-over","set_cover_position",{position:d},e),setTimeout(()=>this._coverDrag=null,1200)):this._coverDrag=null};r.addEventListener("pointermove",c),r.addEventListener("pointerup",p),r.addEventListener("pointercancel",p)}_blindWindow(t,e){let s=this.st(t),a=s.attributes.current_position??(s.state==="closed"?0:100),r=this._coverDrag?.e===t?this._coverDrag.p:a,o=!!((s.attributes.supported_features??0)&4);return l`<div
+            </div>`:f}`}_dragCover(t,e,s,a){if(t.button)return;let r=t.currentTarget,n=r.getBoundingClientRect().height,o=t.clientY,h=!1,d=s;r.setPointerCapture(t.pointerId);let c=u=>{let m=u.clientY-o;!a||!h&&Math.abs(m)<5||(h=!0,d=Math.max(0,Math.min(100,Math.round((s-m/n*100)/5)*5)),this._coverDrag={e,p:d})},p=u=>{if(["pointermove","pointerup","pointercancel"].forEach((m,v)=>r.removeEventListener(m,v?p:c)),!h){u.type==="pointerup"&&this.info(e);return}u.type==="pointerup"&&d!==s?(this.call("c\
+over","set_cover_position",{position:d},e),setTimeout(()=>this._coverDrag=null,1200)):this._coverDrag=null};r.addEventListener("pointermove",c),r.addEventListener("pointerup",p),r.addEventListener("pointercancel",p)}_blindWindow(t,e){let s=this.st(t),a=s.attributes.current_position??(s.state==="closed"?0:100),r=this._coverDrag?.e===t?this._coverDrag.p:a,n=!!((s.attributes.supported_features??0)&4);return l`<div
       class="vin ${this._coverDrag?.e===t?"drag":""}"
       role="slider"
       tabindex="0"
@@ -5813,24 +5845,24 @@ over","set_cover_position",{position:d},e),setTimeout(()=>this._coverDrag=null,1
       aria-valuemax="100"
       aria-valuenow=${r}
       aria-valuetext="${i("{0} percent open",r)}"
-      @pointerdown=${n=>this._dragCover(n,t,a,o)}
-      @keydown=${n=>{let h={ArrowUp:10,ArrowDown:-10}[n.key];n.key==="Enter"?this.info(t):h&&o&&(n.preventDefault(),this.call("cover","set_cover_position",{position:Math.max(0,Math.min(100,a+h))},t))}}
+      @pointerdown=${o=>this._dragCover(o,t,a,n)}
+      @keydown=${o=>{let h={ArrowUp:10,ArrowDown:-10}[o.key];o.key==="Enter"?this.info(t):h&&n&&(o.preventDefault(),this.call("cover","set_cover_position",{position:Math.max(0,Math.min(100,a+h))},t))}}
     >
-      <i style="height:${100-r}%">${o?l`<u>${this.ic("mdi:unfold-more-horizontal")}</u>`:f}</i>
+      <i style="height:${100-r}%">${n?l`<u>${this.ic("mdi:unfold-more-horizontal")}</u>`:f}</i>
     </div>`}blindTile(t,e){let s=this.st(t),a=s.attributes.current_position??(s.state==="closed"?0:100),r=this._coverDrag?.e===t?this._coverDrag.p:a;return l`<div class="card gf">
       ${this._blindWindow(t,e)}
       <div class="gn">
         <b>${e}</b><span>${r!==a?i("To {0}%",r):s.state==="open"&&a<100?i("{0}% open",a):zt[s.state]??s.state}</span>
       </div>
       <div class="seg">
-        ${[["open_cover","mdi:chevron-up",i("Open|verb")],["stop_cover","mdi:stop",i("Stop")],["close_cover","mdi:chevron-down",i("Close")]].map(([o,n,h])=>l`<button aria-label="${h} ${e}" @click=${()=>this.call("cover",o,{},t)}>${this.ic(n)}</button>`)}
+        ${[["open_cover","mdi:chevron-up",i("Open|verb")],["stop_cover","mdi:stop",i("Stop")],["close_cover","mdi:chevron-down",i("Close")]].map(([n,o,h])=>l`<button aria-label="${h} ${e}" @click=${()=>this.call("cover",n,{},t)}>${this.ic(o)}</button>`)}
       </div>
-    </div>`}blinds(t,e,s,a){let r=this._c,o=r.blind_partial??75;return l`<div class="gx">
+    </div>`}blinds(t,e,s,a){let r=this._c,n=r.blind_partial??75;return l`<div class="gx">
       ${e.length?l`<section style="flex:${e.length} 1 ${Math.min(e.length,4)*212}px">
               ${this.head(i("Blinds"),l`<div class="tools">
                   <button
                     class="pill"
-                    aria-label="${i("Open all blinds to {0} percent. Tap three times to open fully.",o)}"
+                    aria-label="${i("Open all blinds to {0} percent. Tap three times to open fully.",n)}"
                     @click=${()=>this._openAll(e)}
                   >
                     ${this.ic("mdi:chevron-double-up")}${i("Open all")}</button
@@ -5842,21 +5874,21 @@ over","set_cover_position",{position:d},e),setTimeout(()=>this._coverDrag=null,1
                     ${this.ic("mdi:chevron-double-down")}${i("Close all")}
                   </button>
                 </div>`)}
-              <div class="gg">${e.map(n=>this.blindTile(n,s(n)))}</div>
-              <p class="src">${i("Drag a blind to set its height. “Open all” opens to {0}% with one tap, and fully with three.",o)}</p>
+              <div class="gg">${e.map(o=>this.blindTile(o,s(o)))}</div>
+              <p class="src">${i("Drag a blind to set its height. “Open all” opens to {0}% with one tap, and fully with three.",n)}</p>
             </section>`:f}${t.length?l`<section
               style="order:${a?-1:0};flex:${t.length} 1 ${Math.min(t.length,4)*212}px;max-width:${t.length*360}px"
             >
               ${this.head(i("Outdoor shades"),void 0,"mdi:weather-sunny")}
-              <div class="gg">${t.map(n=>this.blindTile(n,this.name(n)))}</div>
+              <div class="gg">${t.map(o=>this.blindTile(o,this.name(o)))}</div>
             </section>`:f}
-    </div>`}_heatKey(t){return this._heatDay?`${t}|${this._heatDay}`:t}async _loadHeat(t){let e=this._heatDay??0,s=p=>e?`${p}|${e}`:p,a=Date.now()-e*864e5;if(this._heatLoadedAt??={},t=t.filter(p=>Date.now()-(this._heatLoadedAt[s(p)]??0)>3e5),this._heatLoading||!t.length)return;this._heatLoading=!0,t.forEach(p=>this._heatLoadedAt[s(p)]=Date.now()),await null;let r=t.map(p=>this._watt(p)).filter(Boolean),o=a-864e5,n={},h=p=>typeof p=="number"?p<1e11?p*1e3:p:+new Date(p),[d,c]=await Promise.all([this.
-_hass.callWS({type:"history/history_during_period",start_time:new Date(o).toISOString(),end_time:new Date(a).toISOString(),entity_ids:t,minimal_response:!1,no_attributes:!1,significant_changes_only:!1}).catch(p=>(console.warn("husly: could not load climate history",p),{})),r.length?this._hass.callWS({type:"recorder/statistics_during_period",start_time:new Date(o).toISOString(),end_time:new Date(a).toISOString(),statistic_ids:r,period:"hour",types:["mean"]}).catch(()=>({})):{}]);for(let p of t){let u=$(
-d?.[p]).map(S=>({t:Math.max(o,h(S.lu??S.lc??S.last_updated)),a:S.a??S.attributes??{}})),m=new Map,v=[];u.forEach(S=>{let x=Number(S.a.current_temperature);if(S.a.current_temperature==null||Number.isNaN(x))return;let y=Math.floor((S.t-o)/6e5),b=m.get(y)??[0,0];m.set(y,[b[0]+x,b[1]+1])}),u.forEach((S,x)=>{let y=S.a.hvac_action;if(!["heating","cooling","preheating"].includes(y))return;let b=u[x+1]?.t??a,k=v.at(-1);k&&k.g===y&&S.t-k.b<1e3?k.b=b:v.push({a:S.t,b,g:y})});let g=$(c?.[this._watt(p)]).filter(
-S=>S.mean!=null).map(S=>[h(S.start),S.mean]);n[s(p)]={start:o,end:a,temp:[...m].sort((S,x)=>S[0]-x[0]).map(([S,[x,y]])=>[o+(S+.5)*6e5,x/y]),target:u.filter(S=>S.a.temperature!=null).map(S=>[S.t,Number(S.a.temperature)]).filter((S,x,y)=>!x||y[x-1][1]!==S[1]),active:v,watt:g,kwh:g.length?g.reduce((S,x)=>S+x[1],0)/1e3:null}}this._heatHistory={...this._heatHistory,...n},this._heatLoading=!1,this.requestUpdate()}_watt(t){return $(this._c.devices).find(e=>e.switch===t)?.power}heatChart(t,e){if(!e)return l`<div class="wait">${i(
-"Loading history.")}</div>`;if(e.temp.length<2)return l`<div class="wait">${i("No history stored for this day.")}</div>`;let s=[...e.temp.map(y=>y[1]),...e.target.map(y=>y[1])],a=Math.floor(Math.min(...s)),r=Math.ceil(Math.max(...s));r-a<2&&(r++,a=r-a<2?a-1:a);let o=y=>(y-e.start)/(e.end-e.start)*100,n=y=>100-(y-a)/(r-a)*100,h=Math.max(...e.watt.map(y=>y[1]),1),d=[];for(let y=0;y<e.target.length;y++){let[b,k]=e.target[y];d.push(`${o(b).toFixed(2)},${n(k).toFixed(1)}`,`${o(e.target[y+1]?.[0]??e.end).
-toFixed(2)},${n(k).toFixed(1)}`)}let c=[],p=new Date(e.start);p.setMinutes(0,0,0);for(let y=0;y<26;y++)p.setHours(p.getHours()+1),p.getHours()%6===0&&+p<e.end&&c.push([o(+p),Dt(p.getHours())]);let u=this._heatCursor,m=u==null?null:(()=>{let y=e.start+u*(e.end-e.start),b=e.temp.reduce((z,I)=>Math.abs(I[0]-y)<Math.abs(z[0]-y)?I:z),k=e.target.filter(z=>z[0]<=y).at(-1),A=e.watt.find(z=>y>=z[0]&&y<z[0]+36e5),C=new Date(y);return{n:Math.abs(b[0]-y)<36e5?b:null,m:k,w:A,running:!e.watt.length&&e.active.
-some(z=>y>=z.a&&y<=z.b),kl:`${Et(C.getHours(),C.getMinutes())}`}})(),v=y=>{let b=y.currentTarget.getBoundingClientRect();this._heatCursor=Math.min(1,Math.max(0,(y.clientX-b.left)/b.width)),this.requestUpdate()},g=()=>{this._heatCursor=null,this.requestUpdate()},S=y=>{let b={ArrowRight:1,ArrowLeft:-1}[y.key];b?(y.preventDefault(),this._heatCursor=Math.min(1,Math.max(0,(this._heatCursor??1)+b/96)),this.requestUpdate()):y.key==="Escape"&&g()},x=m&&[i("{0}",m.kl),m.n&&`${O(m.n[1])}°`,m.m&&i("target\
+    </div>`}_heatKey(t){return this._heatDay?`${t}|${this._heatDay}`:t}async _loadHeat(t){let e=this._heatDay??0,s=p=>e?`${p}|${e}`:p,a=Date.now()-e*864e5;if(this._heatLoadedAt??={},t=t.filter(p=>Date.now()-(this._heatLoadedAt[s(p)]??0)>3e5),this._heatLoading||!t.length)return;this._heatLoading=!0,t.forEach(p=>this._heatLoadedAt[s(p)]=Date.now()),await null;let r=t.map(p=>this._watt(p)).filter(Boolean),n=a-864e5,o={},h=p=>typeof p=="number"?p<1e11?p*1e3:p:+new Date(p),[d,c]=await Promise.all([this.
+_hass.callWS({type:"history/history_during_period",start_time:new Date(n).toISOString(),end_time:new Date(a).toISOString(),entity_ids:t,minimal_response:!1,no_attributes:!1,significant_changes_only:!1}).catch(p=>(console.warn("husly: could not load climate history",p),{})),r.length?this._hass.callWS({type:"recorder/statistics_during_period",start_time:new Date(n).toISOString(),end_time:new Date(a).toISOString(),statistic_ids:r,period:"hour",types:["mean"]}).catch(()=>({})):{}]);for(let p of t){let u=$(
+d?.[p]).map(S=>({t:Math.max(n,h(S.lu??S.lc??S.last_updated)),a:S.a??S.attributes??{}})),m=new Map,v=[];u.forEach(S=>{let k=Number(S.a.current_temperature);if(S.a.current_temperature==null||Number.isNaN(k))return;let y=Math.floor((S.t-n)/6e5),b=m.get(y)??[0,0];m.set(y,[b[0]+k,b[1]+1])}),u.forEach((S,k)=>{let y=S.a.hvac_action;if(!["heating","cooling","preheating"].includes(y))return;let b=u[k+1]?.t??a,x=v.at(-1);x&&x.g===y&&S.t-x.b<1e3?x.b=b:v.push({a:S.t,b,g:y})});let g=$(c?.[this._watt(p)]).filter(
+S=>S.mean!=null).map(S=>[h(S.start),S.mean]);o[s(p)]={start:n,end:a,temp:[...m].sort((S,k)=>S[0]-k[0]).map(([S,[k,y]])=>[n+(S+.5)*6e5,k/y]),target:u.filter(S=>S.a.temperature!=null).map(S=>[S.t,Number(S.a.temperature)]).filter((S,k,y)=>!k||y[k-1][1]!==S[1]),active:v,watt:g,kwh:g.length?g.reduce((S,k)=>S+k[1],0)/1e3:null}}this._heatHistory={...this._heatHistory,...o},this._heatLoading=!1,this.requestUpdate()}_watt(t){return $(this._c.devices).find(e=>e.switch===t)?.power}heatChart(t,e){if(!e)return l`<div class="wait">${i(
+"Loading history.")}</div>`;if(e.temp.length<2)return l`<div class="wait">${i("No history stored for this day.")}</div>`;let s=[...e.temp.map(y=>y[1]),...e.target.map(y=>y[1])],a=Math.floor(Math.min(...s)),r=Math.ceil(Math.max(...s));r-a<2&&(r++,a=r-a<2?a-1:a);let n=y=>(y-e.start)/(e.end-e.start)*100,o=y=>100-(y-a)/(r-a)*100,h=Math.max(...e.watt.map(y=>y[1]),1),d=[];for(let y=0;y<e.target.length;y++){let[b,x]=e.target[y];d.push(`${n(b).toFixed(2)},${o(x).toFixed(1)}`,`${n(e.target[y+1]?.[0]??e.end).
+toFixed(2)},${o(x).toFixed(1)}`)}let c=[],p=new Date(e.start);p.setMinutes(0,0,0);for(let y=0;y<26;y++)p.setHours(p.getHours()+1),p.getHours()%6===0&&+p<e.end&&c.push([n(+p),Dt(p.getHours())]);let u=this._heatCursor,m=u==null?null:(()=>{let y=e.start+u*(e.end-e.start),b=e.temp.reduce((z,I)=>Math.abs(I[0]-y)<Math.abs(z[0]-y)?I:z),x=e.target.filter(z=>z[0]<=y).at(-1),A=e.watt.find(z=>y>=z[0]&&y<z[0]+36e5),C=new Date(y);return{n:Math.abs(b[0]-y)<36e5?b:null,m:x,w:A,running:!e.watt.length&&e.active.
+some(z=>y>=z.a&&y<=z.b),kl:`${Tt(C.getHours(),C.getMinutes())}`}})(),v=y=>{let b=y.currentTarget.getBoundingClientRect();this._heatCursor=Math.min(1,Math.max(0,(y.clientX-b.left)/b.width)),this.requestUpdate()},g=()=>{this._heatCursor=null,this.requestUpdate()},S=y=>{let b={ArrowRight:1,ArrowLeft:-1}[y.key];b?(y.preventDefault(),this._heatCursor=Math.min(1,Math.max(0,(this._heatCursor??1)+b/96)),this.requestUpdate()):y.key==="Escape"&&g()},k=m&&[i("{0}",m.kl),m.n&&`${O(m.n[1])}°`,m.m&&i("target\
  {0}°",O(m.m[1],m.m[1]%1?1:0)),m.w&&`${O(m.w[1],0)} W`,m.running&&i("running")].filter(Boolean);return l`<div class="kg">
       <div class="ky"><em>${r}°</em><em>${a}°</em></div>
       <div
@@ -5867,7 +5899,7 @@ some(z=>y>=z.a&&y<=z.b),kl:`${Et(C.getHours(),C.getMinutes())}`}})(),v=y=>{let b
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow=${Math.round((u??1)*100)}
-        aria-valuetext=${x?x.join(", "):i("Use the arrow keys to read values")}
+        aria-valuetext=${k?k.join(", "):i("Use the arrow keys to read values")}
         @pointerdown=${v}
         @pointermove=${v}
         @pointerleave=${y=>y.pointerType==="mouse"&&g()}
@@ -5875,23 +5907,23 @@ some(z=>y>=z.a&&y<=z.b),kl:`${Et(C.getHours(),C.getMinutes())}`}})(),v=y=>{let b
         @blur=${g}
         @keydown=${S}
       >
-        ${e.watt.length?e.watt.map(([y,b])=>l`<i style="left:${Math.max(0,o(y))}%;width:${Math.max(.5,36e5/864e5*100-.6)}%;height:${b/h*45}%"></i>`):e.active.map(y=>l`<s class=${y.g} style="left:${o(y.a)}%;width:${Math.max(.3,o(y.b)-o(y.a))}%"></s>`)}<svg
+        ${e.watt.length?e.watt.map(([y,b])=>l`<i style="left:${Math.max(0,n(y))}%;width:${Math.max(.5,36e5/864e5*100-.6)}%;height:${b/h*45}%"></i>`):e.active.map(y=>l`<s class=${y.g} style="left:${n(y.a)}%;width:${Math.max(.3,n(y.b)-n(y.a))}%"></s>`)}<svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
           <polygon
             class="ar"
-            points="${o(e.temp[0][0]).toFixed(2)},100 ${e.temp.map(y=>`${o(y[0]).toFixed(2)},${n(y[1]).toFixed(1)}`).join(" ")} ${o(e.temp.at(-1)[0]).toFixed(2)},100"
+            points="${n(e.temp[0][0]).toFixed(2)},100 ${e.temp.map(y=>`${n(y[0]).toFixed(2)},${o(y[1]).toFixed(1)}`).join(" ")} ${n(e.temp.at(-1)[0]).toFixed(2)},100"
           />
           <polyline class="ml" points=${d.join(" ")} />
-          <polyline class="tp" points=${e.temp.map(y=>`${o(y[0]).toFixed(2)},${n(y[1]).toFixed(1)}`).join(" ")} /></svg
-        >${m?l`<b class="kv1" style="left:${u*100}%"></b>${m.n?l`<b class="kpt" style="left:${u*100}%;top:${n(m.n[1])}%"></b>`:f}`:f}
+          <polyline class="tp" points=${e.temp.map(y=>`${n(y[0]).toFixed(2)},${o(y[1]).toFixed(1)}`).join(" ")} /></svg
+        >${m?l`<b class="kv1" style="left:${u*100}%"></b>${m.n?l`<b class="kpt" style="left:${u*100}%;top:${o(m.n[1])}%"></b>`:f}`:f}
       </div>
       <div class="kx">
-        ${m?l`<p style="left:${u*100}%;transform:translateX(${-u*100}%)">${x.map((y,b)=>l`<span class=${b===1&&m.n?"t":""}>${y}</span>`)}</p>`:c.map(([y,b])=>l`<span style="left:${y}%">${b}</span>`)}
+        ${m?l`<p style="left:${u*100}%;transform:translateX(${-u*100}%)">${k.map((y,b)=>l`<span class=${b===1&&m.n?"t":""}>${y}</span>`)}</p>`:c.map(([y,b])=>l`<span style="left:${y}%">${b}</span>`)}
       </div>
-    </div>`}heatLegend(){let t=this._heatDay??0,e=r=>()=>{this._heatDay=Math.min(9,Math.max(0,t+r)),this._heatCursor=null,this.requestUpdate()},s=new Date(Date.now()-t*864e5),a=t?i("24 hours to {0} {1}",s.toLocaleDateString(V(),{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"").replace(/^(\S+) (\d+)/,"$1 $2."),ot(s.getHours())):i("Last 24 hours");return l`<div class="kl">
+    </div>`}heatLegend(){let t=this._heatDay??0,e=r=>()=>{this._heatDay=Math.min(9,Math.max(0,t+r)),this._heatCursor=null,this.requestUpdate()},s=new Date(Date.now()-t*864e5),a=t?i("24 hours to {0} {1}",s.toLocaleDateString(V(),{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"").replace(/^(\S+) (\d+)/,"$1 $2."),nt(s.getHours())):i("Last 24 hours");return l`<div class="kl">
       <span class="tp"><i></i>${i("Temperature")}</span><span class="ml"><i></i>${i("Target")}</span
       ><span class="wt2"><i></i>${i("Power or running")}</span>
       <div class="kd">
@@ -5899,19 +5931,19 @@ some(z=>y>=z.a&&y<=z.b),kl:`${Et(C.getHours(),C.getMinutes())}`}})(),v=y=>{let b
         ><em aria-live="polite">${a}</em
         ><button aria-label="${i("Next 24 hours")}" ?disabled=${!t} @click=${e(-1)}>${this.ic("mdi:chevron-right")}</button>
       </div>
-    </div>`}_heatFacts(t){let e=this._heatHistory?.[this._heatKey(t)],s=t===this._c.main_climate,a=s?this._outTemp():null,r=this.val(this._c.electricity_price)!=null?this.priceNow()?.v:null,o=this._heatDay?i("This day"):i("Last 24 h"),n=e&&!e.watt.length?e.active.reduce((d,c)=>d+c.b-c.a,0)/6e4:0,h=s||this._size!=="l"?$(e?.temp).map(d=>d[1]):[];return[a!=null&&[i("Outside"),`${O(a,0)}°`],h.length>1&&[i("Low and high"),`${O(Math.min(...h))}° / ${O(Math.max(...h))}°`],n>=1&&[i("Runtime"),n>=60?i(
-"{0} hours",O(n/60,1)):i("{0} min",O(n,0))],e?.kwh!=null&&[o,`${O(e.kwh,1)} kWh`],e?.kwh!=null&&r!=null&&!this._heatDay&&[i("Approx."),i("{0} {cur}",O(e.kwh*r,e.kwh*r<10?2:0))]].filter(Boolean)}_heatNumbers(t,e){let s=this.st(t)?.attributes.current_temperature;return l`<div class="kn"><strong>${s==null?"–":O(s)+"°"}</strong>${e.map(([a,r])=>l`<div><b>${r}</b><span>${a}</span></div>`)}</div>`}_toggleExpanded(t){this._expanded=this._expanded===t?null:t,this._heatCursor=null,this.requestUpdate()}_heatExpanded(t){
+    </div>`}_heatFacts(t){let e=this._heatHistory?.[this._heatKey(t)],s=t===this._c.main_climate,a=s?this._outTemp():null,r=this.val(this._c.electricity_price)!=null?this.priceNow()?.v:null,n=this._heatDay?i("This day"):i("Last 24 h"),o=e&&!e.watt.length?e.active.reduce((d,c)=>d+c.b-c.a,0)/6e4:0,h=s||this._size!=="l"?$(e?.temp).map(d=>d[1]):[];return[a!=null&&[i("Outside"),`${O(a,0)}°`],h.length>1&&[i("Low and high"),`${O(Math.min(...h))}° / ${O(Math.max(...h))}°`],o>=1&&[i("Runtime"),o>=60?i(
+"{0} hours",O(o/60,1)):i("{0} min",O(o,0))],e?.kwh!=null&&[n,`${O(e.kwh,1)} kWh`],e?.kwh!=null&&r!=null&&!this._heatDay&&[i("Approx."),i("{0} {cur}",O(e.kwh*r,e.kwh*r<10?2:0))]].filter(Boolean)}_heatNumbers(t,e){let s=this.st(t)?.attributes.current_temperature;return l`<div class="kn"><strong>${s==null?"–":O(s)+"°"}</strong>${e.map(([a,r])=>l`<div><b>${r}</b><span>${a}</span></div>`)}</div>`}_toggleExpanded(t){this._expanded=this._expanded===t?null:t,this._heatCursor=null,this.requestUpdate()}_heatExpanded(t){
 return this._size==="l"||this._expanded!=="v"+t?f:(this._loadHeat([t]),l`<div class="expanded">
       <div class="kn">${this._heatFacts(t).map(([e,s])=>l`<div><b>${s}</b><span>${e}</span></div>`)}</div>
       ${this.heatChart(t,this._heatHistory?.[this._heatKey(t)])}${this.heatLegend()}<button class="link" @click=${()=>this.info(t)}>
         ${i("More settings")} ${this.ic("mdi:chevron-right")}
       </button>
-    </div>`)}_chevron(t){return this._size==="l"?f:this._turn(this._expanded===t)}_turn(t){return l`<svg class="pil ${t?"flipped":""}" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>`}heatCard(t,e,s){let a=this.ok(t);if(!a)return f;let r=a.attributes,o=a.state==="off",n=t===this._c.main_climate,h={heating:i("Heating|action"),preheating:i("Heating|action"),cooling:i("Cooling"),defrosting:i("Defrosting")}[r.hvac_action],d=this._heatHistory?.[this._heatKey(t)],c=this.val(this.
-_watt(t)),p=this._temp[t]??r.temperature,u=this._heatFacts(t),m={Auto:i("Auto"),Low:i("Low"),LowMid:i("Medium low"),Mid:i("Medium"),HighMid:i("Medium high"),High:i("High"),none:i("Normal"),quiet:i("Quiet"),powerful:i("Powerful"),heat_8_15:i("Frost protection"),eco:i("Eco"),boost:i("Powerful"),away:i("Away"),auto:i("Auto"),low:i("Low"),medium:i("Medium"),high:i("High")},v=(S,x,y,b,k,A)=>x.length>1&&y!=null?l`<label title=${S}
-              >${this.ic(A)}<select aria-label="${S}, ${e}" @change=${C=>this.call("climate",b,{[k]:C.target.value},t)}>
-                ${x.map(C=>l`<option value=${C} ?selected=${C===y}>${m[C]??C}</option>`)}
+    </div>`)}_chevron(t){return this._size==="l"?f:this._turn(this._expanded===t)}_turn(t){return l`<svg class="pil ${t?"flipped":""}" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>`}heatCard(t,e,s){let a=this.ok(t);if(!a)return f;let r=a.attributes,n=a.state==="off",o=t===this._c.main_climate,h={heating:i("Heating|action"),preheating:i("Heating|action"),cooling:i("Cooling"),defrosting:i("Defrosting")}[r.hvac_action],d=this._heatHistory?.[this._heatKey(t)],c=this.val(this.
+_watt(t)),p=this._temp[t]??r.temperature,u=this._heatFacts(t),m={Auto:i("Auto"),Low:i("Low"),LowMid:i("Medium low"),Mid:i("Medium"),HighMid:i("Medium high"),High:i("High"),none:i("Normal"),quiet:i("Quiet"),powerful:i("Powerful"),heat_8_15:i("Frost protection"),eco:i("Eco"),boost:i("Powerful"),away:i("Away"),auto:i("Auto"),low:i("Low"),medium:i("Medium"),high:i("High")},v=(S,k,y,b,x,A)=>k.length>1&&y!=null?l`<label title=${S}
+              >${this.ic(A)}<select aria-label="${S}, ${e}" @change=${C=>this.call("climate",b,{[x]:C.target.value},t)}>
+                ${k.map(C=>l`<option value=${C} ?selected=${C===y}>${m[C]??C}</option>`)}
               </select></label
-            >`:f,g=n?[...$(this._c.heat_pump_modes??["off","heat_cool","auto","heat","cool"]),a.state].filter((S,x,y)=>pt[S]&&y.indexOf(S)===x&&($(r.hvac_modes).includes(S)||S===a.state)):[];return l`<section class="card vkk ${n?"main":""}">
+            >`:f,g=o?[...$(this._c.heat_pump_modes??["off","heat_cool","auto","heat","cool"]),a.state].filter((S,k,y)=>pt[S]&&y.indexOf(S)===k&&($(r.hvac_modes).includes(S)||S===a.state)):[];return l`<section class="card vkk ${o?"main":""}">
       <div class="vs">
         <div class="row">
           <button
@@ -5919,16 +5951,16 @@ _watt(t)),p=this._temp[t]??r.temperature,u=this._heatFacts(t),m={Auto:i("Auto"),
             aria-label="${i("{0} in Home Assistant",this.name(t))}"
             @click=${()=>this.info(t)}
           >
-            ${this.ic(h===i("Heating|action")?"mdi:fire":h===i("Cooling")?"mdi:snowflake":n?"mdi:heat-pump-outline":/varmekab|gulvvarme|floor heating|heating cable/i.test(`${s} ${e}`)?"mdi:heating-coil":"mdi:radiator")}</button
+            ${this.ic(h===i("Heating|action")?"mdi:fire":h===i("Cooling")?"mdi:snowflake":o?"mdi:heat-pump-outline":/varmekab|gulvvarme|floor heating|heating cable/i.test(`${s} ${e}`)?"mdi:heating-coil":"mdi:radiator")}</button
           ><button class="grow" @click=${()=>this.info(t)}>
             <b>${e}</b
             ><span class=${h===i("Heating|action")?"hot":""}
-              >${o?i("Off"):h??i("Idle|heating")}${c>=1?`, ${O(c,0)} W`:""}</span
+              >${n?i("Off"):h??i("Idle|heating")}${c>=1?`, ${O(c,0)} W`:""}</span
             >
           </button>
-          ${o||p==null?l`<button class="pill" @click=${()=>this.call("climate","turn_on",{},t)}>${this.ic("mdi:power")}${i("Turn on")}</button>`:l`<div class="step"><button aria-label="${i("Lower temperature, {0}",e)}" @click=${()=>this.setTemp(t,-1)}>${this.ic("mdi:minus")}</button><b>${O(p,p%1?1:0)}°</b><button aria-label="${i("Raise temperature, {0}",e)}" @click=${()=>this.setTemp(t,1)}>${this.ic("mdi:plus")}</button></div>`}
+          ${n||p==null?l`<button class="pill" @click=${()=>this.call("climate","turn_on",{},t)}>${this.ic("mdi:power")}${i("Turn on")}</button>`:l`<div class="step"><button aria-label="${i("Lower temperature, {0}",e)}" @click=${()=>this.setTemp(t,-1)}>${this.ic("mdi:minus")}</button><b>${O(p,p%1?1:0)}°</b><button aria-label="${i("Raise temperature, {0}",e)}" @click=${()=>this.setTemp(t,1)}>${this.ic("mdi:plus")}</button></div>`}
         </div>
-        ${n?l`<div class="kv">
+        ${o?l`<div class="kv">
                 <div class="km" role="group" aria-label="${i("Operating mode")}">
                   ${g.map(S=>l`<button aria-pressed=${a.state===S} aria-label=${pt[S][0]} title=${pt[S][0]} @click=${()=>this.call("climate","set_hvac_mode",{hvac_mode:S},t)}>${this.ic(pt[S][1])}<span>${pt[S][0]}</span></button>`)}
                 </div>
@@ -5937,33 +5969,33 @@ _watt(t)),p=this._temp[t]??r.temperature,u=this._heatFacts(t),m={Auto:i("Auto"),
         ${this._heatNumbers(t,u)}
       </div>
       <div class="vg">${this.heatChart(t,d)}</div>
-    </section>`}heater(t,e,s){let a=this.st(t),r=a.attributes,o=a.state==="off",n=r.hvac_action==="heating";return l`<div class="row">
-        <button class="ri ${n?"hot":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
-          ${this.ic(this._ownIcon(t)??(n?"mdi:fire":e?"mdi:heating-coil":o?"mdi:radiator-off":"mdi:radiator"))}</button
+    </section>`}heater(t,e,s){let a=this.st(t),r=a.attributes,n=a.state==="off",o=r.hvac_action==="heating";return l`<div class="row">
+        <button class="ri ${o?"hot":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
+          ${this.ic(this._ownIcon(t)??(o?"mdi:fire":e?"mdi:heating-coil":n?"mdi:radiator-off":"mdi:radiator"))}</button
         ><button
           class="grow"
           aria-expanded=${this._size==="l"?f:this._expanded==="v"+t}
           @click=${()=>this._size==="l"?this.info(t):this._toggleExpanded("v"+t)}
         >
           <b>${s??(e?this.cableName(t):this.heaterName(t))}</b
-          ><span class=${n?"hot":""}
-            >${o?i("Off"):n?i("Heating|action"):pt[a.state]?.[0]??a.state}${r.current_temperature!=null?i(", now {0}°",O(r.current_temperature)):""}${this._chevron("v"+t)}</span
+          ><span class=${o?"hot":""}
+            >${n?i("Off"):o?i("Heating|action"):pt[a.state]?.[0]??a.state}${r.current_temperature!=null?i(", now {0}°",O(r.current_temperature)):""}${this._chevron("v"+t)}</span
           >
         </button>
-        ${o||r.temperature==null?l`<button class="pill" @click=${()=>this.call("climate","turn_on",{},t)}>${this.ic("mdi:power")}${i("Turn on")}</button>`:l`<div class="step"><button aria-label="${i("Lower temperature")}" @click=${()=>this.setTemp(t,-1)}>${this.ic("mdi:minus")}</button><b>${O(this._temp[t]??r.temperature,(this._temp[t]??r.temperature)%1?1:0)}°</b><button aria-label="${i("Raise temperature")}" @click=${()=>this.setTemp(t,1)}>${this.ic("mdi:plus")}</button></div>`}
+        ${n||r.temperature==null?l`<button class="pill" @click=${()=>this.call("climate","turn_on",{},t)}>${this.ic("mdi:power")}${i("Turn on")}</button>`:l`<div class="step"><button aria-label="${i("Lower temperature")}" @click=${()=>this.setTemp(t,-1)}>${this.ic("mdi:minus")}</button><b>${O(this._temp[t]??r.temperature,(this._temp[t]??r.temperature)%1?1:0)}°</b><button aria-label="${i("Raise temperature")}" @click=${()=>this.setTemp(t,1)}>${this.ic("mdi:plus")}</button></div>`}
       </div>
-      ${this._heatExpanded(t)}`}dial(t){let e=this.ok(t);if(!e)return f;let s=e.attributes,a=e.state==="off",r=this._temp[t]??s.temperature,o={heating:i("Heating|action"),preheating:i("Heating|action"),cooling:i("Cooling"),defrosting:i("Defrosting")}[s.hvac_action],n=o===i("Heating|action"),h=o===i("Cooling"),d=[...$(this._c.heat_pump_modes??["off","heat_cool","auto","heat","cool"]),e.state].filter((c,p,u)=>pt[c]&&u.indexOf(c)===p&&($(s.hvac_modes).includes(c)||c===e.state));return l`<section class="card hp">
+      ${this._heatExpanded(t)}`}dial(t){let e=this.ok(t);if(!e)return f;let s=e.attributes,a=e.state==="off",r=this._temp[t]??s.temperature,n={heating:i("Heating|action"),preheating:i("Heating|action"),cooling:i("Cooling"),defrosting:i("Defrosting")}[s.hvac_action],o=n===i("Heating|action"),h=n===i("Cooling"),d=[...$(this._c.heat_pump_modes??["off","heat_cool","auto","heat","cool"]),e.state].filter((c,p,u)=>pt[c]&&u.indexOf(c)===p&&($(s.hvac_modes).includes(c)||c===e.state));return l`<section class="card hp">
       <div class="row">
-        <button class="ri ${n?"hot":h?"cold":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
-          ${this.ic(this._ownIcon(t)??(n?"mdi:fire":h?"mdi:snowflake":"mdi:heat-pump-outline"))}</button
+        <button class="ri ${o?"hot":h?"cold":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
+          ${this.ic(this._ownIcon(t)??(o?"mdi:fire":h?"mdi:snowflake":"mdi:heat-pump-outline"))}</button
         ><button
           class="grow"
           aria-expanded=${this._size==="l"?f:this._expanded==="v"+t}
           @click=${()=>this._size==="l"?this.info(t):this._toggleExpanded("v"+t)}
         >
           <b>${this.name(t)}</b
-          ><span class=${n?"hot":""}
-            >${a?i("Off"):o??i("Idle|heating")}${s.current_temperature!=null?i(", now {0}°",O(s.current_temperature)):""}${this._chevron("v"+t)}</span
+          ><span class=${o?"hot":""}
+            >${a?i("Off"):n??i("Idle|heating")}${s.current_temperature!=null?i(", now {0}°",O(s.current_temperature)):""}${this._chevron("v"+t)}</span
           >
         </button>
         ${a||r==null?f:l`<div class="step"><button aria-label="${i("Lower temperature")}" @click=${()=>this.setTemp(t,-1)}>${this.ic("mdi:minus")}</button><b>${O(r,r%1?1:0)}°</b><button aria-label="${i("Raise temperature")}" @click=${()=>this.setTemp(t,1)}>${this.ic("mdi:plus")}</button></div>`}
@@ -5972,13 +6004,13 @@ _watt(t)),p=this._temp[t]??r.temperature,u=this._heatFacts(t),m={Auto:i("Auto"),
         ${d.map(c=>l`<button aria-pressed=${e.state===c} @click=${()=>this.call("climate","set_hvac_mode",{hvac_mode:c},t)}>${this.ic(pt[c][1])}${pt[c][0]}</button>`)}
       </div>
       ${this._heatExpanded(t)}
-    </section>`}spark(t,e=""){let s=this._hist[t];if(!s||s.length<3)return f;let a=Date.now()-864e5,r=s.map(p=>p[1]),o=Math.min(...r),n=Math.max(...r),h=Math.max(n-o,1),d=Math.ceil(s.length/60),c=s.filter((p,u)=>u%d===0||u===s.length-1).map(([p,u])=>`${Math.max(0,(p-a)/864e5*100).toFixed(1)},${(26-(u-o)/h*22).toFixed(1)}`);return l`<svg class="spark ${e}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points=${c.join(" ")} /></svg>`}spark2(t){let e=(s,a)=>{let r=this.
-_hist[s];if(!r||r.length<3)return f;let o=Date.now()-864e5,n=r.map(p=>p[1]),h=Math.min(...n),d=Math.max(Math.max(...n)-h,1),c=Math.ceil(r.length/60);return Be`<polyline class=${a} points=${r.filter((p,u)=>u%c===0||u===r.length-1).map(([p,u])=>`${Math.max(0,(p-o)/864e5*100).toFixed(1)},${(32-(u-h)/d*28).toFixed(1)}`).join(" ")} />`};return l`<svg class="spark duo2" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+    </section>`}spark(t,e=""){let s=this._hist[t];if(!s||s.length<3)return f;let a=Date.now()-864e5,r=s.map(p=>p[1]),n=Math.min(...r),o=Math.max(...r),h=Math.max(o-n,1),d=Math.ceil(s.length/60),c=s.filter((p,u)=>u%d===0||u===s.length-1).map(([p,u])=>`${Math.max(0,(p-a)/864e5*100).toFixed(1)},${(26-(u-n)/h*22).toFixed(1)}`);return l`<svg class="spark ${e}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points=${c.join(" ")} /></svg>`}spark2(t){let e=(s,a)=>{let r=this.
+_hist[s];if(!r||r.length<3)return f;let n=Date.now()-864e5,o=r.map(p=>p[1]),h=Math.min(...o),d=Math.max(Math.max(...o)-h,1),c=Math.ceil(r.length/60);return Be`<polyline class=${a} points=${r.filter((p,u)=>u%c===0||u===r.length-1).map(([p,u])=>`${Math.max(0,(p-n)/864e5*100).toFixed(1)},${(32-(u-h)/d*28).toFixed(1)}`).join(" ")} />`};return l`<svg class="spark duo2" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
       ${e(t.humidity,"hum")}${e(t.temperature,"tmp")}
-    </svg>`}hours(t){let e=this.ok(this._c.electricity_price)?.attributes[t];if(!Array.isArray(e))return[];let s=new Map;return e.forEach(a=>{if(typeof a.value!="number")return;let r=new Date(a.start).getHours();s.set(r,[...s.get(r)??[],a.value])}),[...s].sort((a,r)=>a[0]-r[0]).map(([a,r])=>({h:a,v:r.reduce((o,n)=>o+n,0)/r.length}))}cheapest(t,e=3){let s;for(let a=0;a+e<=t.length;a++){let r=t.slice(a,a+e);if(r[e-1].h-r[0].h!==e-1)continue;let o=r.reduce((n,h)=>n+h.v,0)/e;(!s||o<s.s)&&(s={s:o,a:r[0].
-h,b:r[e-1].h+1})}return s}bars(t,e,s){let a=Math.max(...t.map(b=>b.v)),r=Math.max(...t.map(b=>b.v+(b.g??0))),o=a-Math.min(...t.map(b=>b.v))<.005,n=Math.min(...t.map(b=>b.v)),h=[.1,.2,.25,.5,1,2,5,10].find(b=>Math.max(r,.05)/b<=4)??20,d=Math.max(h,Math.ceil(r/h-1e-9)*h),c=new Date().getHours(),p=o?null:this.cheapest(e?t.filter(b=>b.h>=c):t),u=e?"t":"m",m=t.find(b=>b.v===a),v=t.find(b=>b.v===n),g=t.find(b=>this._sel?.k===u&&b.h===this._sel.h)??(e?t.find(b=>b.h===c):m)??t[0],S=b=>{let k=b.currentTarget.
-getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-k.left)/k.width*t.length)));this._sel={k:u,h:t[A].h}},x=b=>{let k={ArrowRight:1,ArrowLeft:-1}[b.key],A=t.indexOf(g)+(k??0);k&&t[A]&&(b.preventDefault(),this._sel={k:u,h:t[A].h})},y=Array.from({length:Math.round(d/h)+1},(b,k)=>k*h);if(s){let b=this._sel?.k===u,k=r>a+.005?this.scheme()==="norgespris"?i("Norgespris"):i("electricity support"):null,A=t.find(z=>z.h===c)??g,C=b?[[i("{0} to {1}",ot(g.h),ot(g.h+1)),i("{0} {cur\
-}",O(g.v,2))],[i("Spot price"),i("{0} {cur}",O(g.spot,2))]]:o?[[i("Spot price now"),i("{0} {cur}",O(A.spot,2))],k&&[i("{0} covers",k),i("{0} {cur}",O(A.g,2))]]:[[i("Lowest, {0}",ot(v.h)),i("{0} {cur}",O(n,2))],[i("Highest, {0}",ot(m.h)),i("{0} {cur}",O(a,2))]];return l`<div class="mt">
+    </svg>`}hours(t){let e=this.ok(this._c.electricity_price)?.attributes[t];if(!Array.isArray(e))return[];let s=new Map;return e.forEach(a=>{if(typeof a.value!="number")return;let r=new Date(a.start).getHours();s.set(r,[...s.get(r)??[],a.value])}),[...s].sort((a,r)=>a[0]-r[0]).map(([a,r])=>({h:a,v:r.reduce((n,o)=>n+o,0)/r.length}))}cheapest(t,e=3){let s;for(let a=0;a+e<=t.length;a++){let r=t.slice(a,a+e);if(r[e-1].h-r[0].h!==e-1)continue;let n=r.reduce((o,h)=>o+h.v,0)/e;(!s||n<s.s)&&(s={s:n,a:r[0].
+h,b:r[e-1].h+1})}return s}bars(t,e,s){let a=Math.max(...t.map(b=>b.v)),r=Math.max(...t.map(b=>b.v+(b.g??0))),n=a-Math.min(...t.map(b=>b.v))<.005,o=Math.min(...t.map(b=>b.v)),h=[.1,.2,.25,.5,1,2,5,10].find(b=>Math.max(r,.05)/b<=4)??20,d=Math.max(h,Math.ceil(r/h-1e-9)*h),c=new Date().getHours(),p=n?null:this.cheapest(e?t.filter(b=>b.h>=c):t),u=e?"t":"m",m=t.find(b=>b.v===a),v=t.find(b=>b.v===o),g=t.find(b=>this._sel?.k===u&&b.h===this._sel.h)??(e?t.find(b=>b.h===c):m)??t[0],S=b=>{let x=b.currentTarget.
+getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-x.left)/x.width*t.length)));this._sel={k:u,h:t[A].h}},k=b=>{let x={ArrowRight:1,ArrowLeft:-1}[b.key],A=t.indexOf(g)+(x??0);x&&t[A]&&(b.preventDefault(),this._sel={k:u,h:t[A].h})},y=Array.from({length:Math.round(d/h)+1},(b,x)=>x*h);if(s){let b=this._sel?.k===u,x=r>a+.005?this.scheme()==="norgespris"?i("Norgespris"):i("electricity support"):null,A=t.find(z=>z.h===c)??g,C=b?[[i("{0} to {1}",nt(g.h),nt(g.h+1)),i("{0} {cur\
+}",O(g.v,2))],[i("Spot price"),i("{0} {cur}",O(g.spot,2))]]:n?[[i("Spot price now"),i("{0} {cur}",O(A.spot,2))],x&&[i("{0} covers",x),i("{0} {cur}",O(A.g,2))]]:[[i("Lowest, {0}",nt(v.h)),i("{0} {cur}",O(o,2))],[i("Highest, {0}",nt(m.h)),i("{0} {cur}",O(a,2))]];return l`<div class="mt">
           ${s}
           <div class="mf" aria-live="polite">${C.filter(Boolean).map(([z,I])=>l`<div><span>${z}</span><b>${I}</b></div>`)}</div>
         </div>
@@ -5991,8 +6023,8 @@ getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-k
             aria-valuemin=${t[0].h}
             aria-valuemax=${t.at(-1).h}
             aria-valuenow=${g.h}
-            aria-valuetext="${i("{0}: {1} {cur}",ot(g.h),O(g.v,2))}"
-            @keydown=${x}
+            aria-valuetext="${i("{0}: {1} {cur}",nt(g.h),O(g.v,2))}"
+            @keydown=${k}
             @pointerdown=${S}
             @pointermove=${z=>(z.buttons||z.pointerType==="mouse")&&S(z)}
             @pointerleave=${z=>{z.pointerType==="mouse"&&(this._sel=null)}}
@@ -6002,9 +6034,9 @@ getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-k
           <div class="axis">${t.map(z=>l`<span>${z.h%6===0?Dt(z.h):""}</span>`)}</div>
         </div>
         <div class="mn">
-          ${p?l`<p><i class="dot"></i>${i("Cheapest {0} to {1}, {2} {cur}",ot(p.a),ot(p.b),O(p.s,2))}</p>`:o?l`<p>${i("Same price all day")}</p>`:f}${k?l`<p><i class="dot gh"></i>${i("Covered by")} ${k}</p>`:f}
+          ${p?l`<p><i class="dot"></i>${i("Cheapest {0} to {1}, {2} {cur}",nt(p.a),nt(p.b),O(p.s,2))}</p>`:n?l`<p>${i("Same price all day")}</p>`:f}${x?l`<p><i class="dot gh"></i>${i("Covered by")} ${x}</p>`:f}
         </div>`}return l`<div class="read" aria-live="polite">
-        <span>${e&&g.h===c?i("Now, "):""}${i("from {0} to",ot(g.h))} ${ot(g.h+1)}</span
+        <span>${e&&g.h===c?i("Now, "):""}${i("from {0} to",nt(g.h))} ${nt(g.h+1)}</span
         ><b>${g.g?l`<em>${i("spot")} ${O(g.spot,2)}</em>`:f}${_t(O(g.v,2))}</b>
       </div>
       <div class="plot">
@@ -6019,8 +6051,8 @@ getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-k
           aria-valuemin=${t[0].h}
           aria-valuemax=${t.at(-1).h}
           aria-valuenow=${g.h}
-          aria-valuetext="${i("{0}: {1} {cur}",ot(g.h),O(g.v,2))}"
-          @keydown=${x}
+          aria-valuetext="${i("{0}: {1} {cur}",nt(g.h),O(g.v,2))}"
+          @keydown=${k}
           @pointerdown=${S}
           @pointermove=${b=>(b.buttons||b.pointerType==="mouse")&&S(b)}
         >
@@ -6028,39 +6060,39 @@ getBoundingClientRect(),A=Math.min(t.length-1,Math.max(0,Math.floor((b.clientX-k
         </div>
       </div>
       <div class="axis">${t.map(b=>l`<span>${b.h%6===0?Dt(b.h):""}</span>`)}</div>
-      ${o?f:l`<div class="facts">
-              <div><span>${i("Lowest")}</span><b>${_t(O(n,2))}</b><em>${i("at")} ${ot(v.h)}</em></div>
-              <div><span>${i("Highest")}</span><b>${_t(O(a,2))}</b><em>${i("at")} ${ot(m.h)}</em></div>
-              <div><span>${i("Average")}</span><b>${_t(O(t.reduce((b,k)=>b+k.v,0)/t.length,2))}</b></div>
+      ${n?f:l`<div class="facts">
+              <div><span>${i("Lowest")}</span><b>${_t(O(o,2))}</b><em>${i("at")} ${nt(v.h)}</em></div>
+              <div><span>${i("Highest")}</span><b>${_t(O(a,2))}</b><em>${i("at")} ${nt(m.h)}</em></div>
+              <div><span>${i("Average")}</span><b>${_t(O(t.reduce((b,x)=>b+x.v,0)/t.length,2))}</b></div>
             </div>`}
-      ${p?l`<p class="note"><i class="dot"></i>${i("Cheapest{0} {1} to {2}, {3} {cur} on average",e?i(" ahead"):"",ot(p.a),ot(p.b),O(p.s,2))}</p>`:o?l`<p class="note">${i("Same price all day with Norgespris.")}</p>`:f}${r>a+.005?l`<p class="note"><i class="dot gh"></i>${i("Covered by")} ${this.scheme()==="norgespris"?i("Norgespris"):i("electricity support")}</p>`:f}`}power(t){let e=this.priceNow(),s=this._w(this._c.power),a=this.mine("raw_today"),r=this.scheme();if(!e&&s==null)return f;let o=e&&
-[[i("Spot price"),e.spot],[r==="norgespris"?i("Norgespris, adjustment"):i("Electricity support"),e.adj],[i("Grid tariff"),e.gridCost],[i("Markup"),e.markup]].filter(([,c])=>Math.abs(c)>=5e-4),n=t?l`<button class="link" @click=${()=>this._go("energy")}>${i("Details")} ${this.ic("mdi:chevron-right")}</button>`:f,h=this._size==="l",d=l`<div class="nums">
+      ${p?l`<p class="note"><i class="dot"></i>${i("Cheapest{0} {1} to {2}, {3} {cur} on average",e?i(" ahead"):"",nt(p.a),nt(p.b),O(p.s,2))}</p>`:n?l`<p class="note">${i("Same price all day with Norgespris.")}</p>`:f}${r>a+.005?l`<p class="note"><i class="dot gh"></i>${i("Covered by")} ${this.scheme()==="norgespris"?i("Norgespris"):i("electricity support")}</p>`:f}`}power(t){let e=this.priceNow(),s=this._w(this._c.power),a=this.mine("raw_today"),r=this.scheme();if(!e&&s==null)return f;let n=e&&
+[[i("Spot price"),e.spot],[r==="norgespris"?i("Norgespris, adjustment"):i("Electricity support"),e.adj],[i("Grid tariff"),e.gridCost],[i("Markup"),e.markup]].filter(([,c])=>Math.abs(c)>=5e-4),o=t?l`<button class="link" @click=${()=>this._go("energy")}>${i("Details")} ${this.ic("mdi:chevron-right")}</button>`:f,h=this._size==="l",d=l`<div class="nums">
       ${s==null?f:l`<button @click=${()=>this.info(this._c.power)}><strong>${O(s,0)}</strong><span>W</span></button>`}${e?l`<button @click=${()=>this.info(this._c.electricity_price)}><strong>${O(e.v,2)}</strong><span>${vt()}/kWh</span></button>`:f}
-    </div>`;return t?l`${h?this.head(i("Power now"),n,"mdi:lightning-bolt"):f}
+    </div>`;return t?l`${h?this.head(i("Power now"),o,"mdi:lightning-bolt"):f}
         <section class="hero mini">
-          ${h?f:l`<div class="heroTop"><span>${i("Power now")}</span>${n}</div>`}${a.length?this.bars(a,!0,d):d}
-        </section>`:l`${h?this.head(i("Power now"),n,"mdi:lightning-bolt"):f}
+          ${h?f:l`<div class="heroTop"><span>${i("Power now")}</span>${o}</div>`}${a.length?this.bars(a,!0,d):d}
+        </section>`:l`${h?this.head(i("Power now"),o,"mdi:lightning-bolt"):f}
       <section class="hero">
-        ${h?f:l`<div class="heroTop"><span>${i("Power now")}</span>${n}</div>`}
+        ${h?f:l`<div class="heroTop"><span>${i("Power now")}</span>${o}</div>`}
         <div class="nums">
           ${s==null?f:l`<button @click=${()=>this.info(this._c.power)}><strong>${O(s,0)}</strong><span>W</span></button>`}${e?l`<button @click=${()=>this.info(this._c.electricity_price)}><strong>${O(e.v,2)}</strong><span>${vt()}/kWh</span></button>`:f}
         </div>
-        ${e&&!t?l`<div class="brk">${o.map(([c,p])=>l`<div><span>${c}</span><b class=${p<0?"minus":""}>${p<0?"−":""}${_t(O(Math.abs(p),2))}</b></div>`)}</div>`:f}
+        ${e&&!t?l`<div class="brk">${n.map(([c,p])=>l`<div><span>${c}</span><b class=${p<0?"minus":""}>${p<0?"−":""}${_t(O(Math.abs(p),2))}</b></div>`)}</div>`:f}
         ${a.length?this.bars(a,!0):f}
       </section>`}get _norway(){return this._hass?.config?.country==="NO"}contracts(){let t=this._pref?.energy??{};return(Array.isArray(t.contracts)?t.contracts:[{from:"",scheme:t.scheme,markup:t.markup,fixed:t.fixed}]).map(s=>({...s,from:s.from??"",scheme:s.scheme??"support"})).sort((s,a)=>s.from<a.from?1:-1)}contractAt(t=W(new Date)){return this.contracts().find(e=>t>=e.from)}rate(t){let e=this.rates();return e.find(s=>t>=s.from)??e.at(-1)}rates(){let t=this._pref?.energy?.rates;return $(t).length?
-(this._ratesOf!==t&&(this._ratesOf=t,this._ratesL=[...t.map(e=>({...ye.find(s=>e.from>=s.from),...e,own:!0})),...ye.filter(e=>!t.some(s=>s.from===e.from))].sort((e,s)=>e.from<s.from?1:-1)),this._ratesL):ye}scheme(t=W(new Date)){if(!this._norway)return"none";let e=this.contractAt(t)?.scheme??"support",s=this.rate(t);return e==="none"||e==="norgespris"&&s.norgespris?e:s.threshold?"support":"none"}_setEnergy(t){this._setPref({energy:{...this._pref?.energy,...t}})}tariffs(){let t=$(this._pref?.energy?.
-grid_tariffs);return[...t,...$(this._c.grid_tariffs).filter(e=>!t.some(s=>s.from===e.from))].map(e=>({...e,from:e.from??"",energy:e.energy??0,tiers:$(e.tiers)})).sort((e,s)=>e.from<s.from?1:-1)}grid(t){return this.tariffs().find(e=>t>=e.from)}_until(t,e){let s=t[t.findIndex(a=>a.from===e.from)-1];return s?W(new Date(+s.from.slice(0,4),+s.from.slice(5,7)-1,+s.from.slice(8)-1)):null}_period(t,e){let s=n=>n.split("-").reverse().join("."),a=W(new Date),r=this._until(t,e),o=e.from>a;return e.from?o&&
-!r?i("From {0}",s(e.from)):i("{0} to {1}|dates",s(e.from),r?s(r):i("now")):r?i("Until {0}",s(r)):i("Current")}_withTax(t,e){if(!this._norway)return"";let s=W(new Date),a=this._until(t,e),r=s>=e.from&&(!a||s<=a),o=r?[s]:[e.from||a,...this.rates().map(c=>c.from).filter(c=>c>e.from&&a&&c<=a)],n=o.map(c=>this.kwh(0,c).gridCost*100),h=O(Math.min(...n),2),d=O(Math.max(...n),2);return h===d?i("{0} {sub} with taxes",h):i("{0} to {1} {sub} with taxes",h,d)}_taxRows(t,e){let s=W(new Date),a=t.from||s,r=e.
-filter(m=>m.from>a&&m.from!==t.was).at(-1)?.from,o=r??(a>s?a:s),n=[this.rate(a),...this.rates().filter(m=>m.from>a&&(r?m.from<o:m.from<=o))],h=n.map(m=>m.tax*100),d=n.map(m=>(m.fee??Qt)*100),c=this._num2(t.energy),p=m=>{let v=O(Math.min(...m),2),g=O(Math.max(...m),2);return v===g?v:`${v}–${g}`},u=(m,v,g)=>l`<div class="row">
+(this._ratesOf!==t&&(this._ratesOf=t,this._ratesL=[...t.map(e=>({...ke.find(s=>e.from>=s.from),...e,own:!0})),...ke.filter(e=>!t.some(s=>s.from===e.from))].sort((e,s)=>e.from<s.from?1:-1)),this._ratesL):ke}scheme(t=W(new Date)){if(!this._norway)return"none";let e=this.contractAt(t)?.scheme??"support",s=this.rate(t);return e==="none"||e==="norgespris"&&s.norgespris?e:s.threshold?"support":"none"}_setEnergy(t){this._setPref({energy:{...this._pref?.energy,...t}})}tariffs(){let t=$(this._pref?.energy?.
+grid_tariffs);return[...t,...$(this._c.grid_tariffs).filter(e=>!t.some(s=>s.from===e.from))].map(e=>({...e,from:e.from??"",energy:e.energy??0,tiers:$(e.tiers)})).sort((e,s)=>e.from<s.from?1:-1)}grid(t){return this.tariffs().find(e=>t>=e.from)}_until(t,e){let s=t[t.findIndex(a=>a.from===e.from)-1];return s?W(new Date(+s.from.slice(0,4),+s.from.slice(5,7)-1,+s.from.slice(8)-1)):null}_period(t,e){let s=o=>o.split("-").reverse().join("."),a=W(new Date),r=this._until(t,e),n=e.from>a;return e.from?n&&
+!r?i("From {0}",s(e.from)):i("{0} to {1}|dates",s(e.from),r?s(r):i("now")):r?i("Until {0}",s(r)):i("Current")}_withTax(t,e){if(!this._norway)return"";let s=W(new Date),a=this._until(t,e),r=s>=e.from&&(!a||s<=a),n=r?[s]:[e.from||a,...this.rates().map(c=>c.from).filter(c=>c>e.from&&a&&c<=a)],o=n.map(c=>this.kwh(0,c).gridCost*100),h=O(Math.min(...o),2),d=O(Math.max(...o),2);return h===d?i("{0} {sub} with taxes",h):i("{0} to {1} {sub} with taxes",h,d)}_taxRows(t,e){let s=W(new Date),a=t.from||s,r=e.
+filter(m=>m.from>a&&m.from!==t.was).at(-1)?.from,n=r??(a>s?a:s),o=[this.rate(a),...this.rates().filter(m=>m.from>a&&(r?m.from<n:m.from<=n))],h=o.map(m=>m.tax*100),d=o.map(m=>(m.fee??ee)*100),c=this._num2(t.energy),p=m=>{let v=O(Math.min(...m),2),g=O(Math.max(...m),2);return v===g?v:`${v}–${g}`},u=(m,v,g)=>l`<div class="row">
           <span class="grow"><b>${m}</b>${g?l`<span>${g}</span>`:f}</span
           ><span class="inn"><output aria-label=${m}>${v}</output><em>${i("{sub}/kWh")}</em></span>
-        </div>`;return l`${u(i("Electricity tax"),p(h),new Set(h).size>1?i("Changed during the period"):"")}${u(i("Energy fund (Enova)"),p(d))}${c==null||Number.isNaN(c)?f:u(i("Sum with taxes"),p(h.map((m,v)=>m+d[v]+c)))}`}_newTariff(t){let e=t??this.tariffs()[0]??{energy:0,tiers:this._norway?[5,10,15,20,25].map(a=>[a,0]):[]},s=a=>we("nb")?a.toFixed(2).replace(".",","):a.toFixed(2);this._tariffDraft={from:t?.from??"",was:t?.from,name:e.name,energy:s(e.energy*100),tiers:e.tiers.slice(0,5).map(([a,
-r])=>[a,s(r)])},this.requestUpdate()}_saveTariff(){let t=this._tariffDraft,e=this.tariffs().find(o=>o.from===t.was)??this.tariffs()[0]??{name:i("Grid tariff"),tiers:[]},s=o=>{let n=String(o).replace(/\s/g,"").replace(",",".");return n!==""&&+n>=0?+n:NaN},a=s(t.energy),r=t.tiers.map(([o,n])=>[o,s(n)]);if(!/^\d{4}-\d\d-\d\d$/.test(t.from))return this._toast(i("Choose the date the price is valid from"));if([a,...r.map(o=>o[1])].some(Number.isNaN))return this._toast(i("All prices must be numbers"));
-this._setEnergy({grid_tariffs:[...$(this._pref?.energy?.grid_tariffs).filter(o=>o.from!==t.from&&o.from!==t.was),{from:t.from,name:e.name,energy:a/100,tiers:[...r,...e.tiers.slice(5)]}]}),this._tariffDraft=null,this._toast(i("Grid tariff saved"))}_num2(t){let e=String(t??"").replace(/\s/g,"").replace(",",".");return e===""?null:+e>=0?+e:NaN}_editContract(t){let e=a=>a==null?"":String(a).replace(".",we("nb")?",":"."),s=t??this.contracts()[0];this._contractDraft={was:t?.from,from:t?.from??"",scheme:s.
+        </div>`;return l`${u(i("Electricity tax"),p(h),new Set(h).size>1?i("Changed during the period"):"")}${u(i("Energy fund (Enova)"),p(d))}${c==null||Number.isNaN(c)?f:u(i("Sum with taxes"),p(h.map((m,v)=>m+d[v]+c)))}`}_newTariff(t){let e=t??this.tariffs()[0]??{energy:0,tiers:this._norway?[5,10,15,20,25].map(a=>[a,0]):[]},s=a=>Qt("nb")?a.toFixed(2).replace(".",","):a.toFixed(2);this._tariffDraft={from:t?.from??"",was:t?.from,name:e.name,energy:s(e.energy*100),tiers:e.tiers.slice(0,5).map(([a,
+r])=>[a,s(r)])},this.requestUpdate()}_saveTariff(){let t=this._tariffDraft,e=this.tariffs().find(n=>n.from===t.was)??this.tariffs()[0]??{name:i("Grid tariff"),tiers:[]},s=n=>{let o=String(n).replace(/\s/g,"").replace(",",".");return o!==""&&+o>=0?+o:NaN},a=s(t.energy),r=t.tiers.map(([n,o])=>[n,s(o)]);if(!/^\d{4}-\d\d-\d\d$/.test(t.from))return this._toast(i("Choose the date the price is valid from"));if([a,...r.map(n=>n[1])].some(Number.isNaN))return this._toast(i("All prices must be numbers"));
+this._setEnergy({grid_tariffs:[...$(this._pref?.energy?.grid_tariffs).filter(n=>n.from!==t.from&&n.from!==t.was),{from:t.from,name:e.name,energy:a/100,tiers:[...r,...e.tiers.slice(5)]}]}),this._tariffDraft=null,this._toast(i("Grid tariff saved"))}_num2(t){let e=String(t??"").replace(/\s/g,"").replace(",",".");return e===""?null:+e>=0?+e:NaN}_editContract(t){let e=a=>a==null?"":String(a).replace(".",Qt("nb")?",":"."),s=t??this.contracts()[0];this._contractDraft={was:t?.from,from:t?.from??"",scheme:s.
 scheme,supplier:t?.supplier??"",markup:e(s.markup),fixed:e(s.fixed)}}_saveContract(){let t=this._contractDraft,e=this._num2(t.markup),s=this._num2(t.fixed);if(!t.from&&t.was!=="")return this._toast(i("Choose the date the contract is valid from"));if(Number.isNaN(e)||Number.isNaN(s))return this._toast(i("All prices must be numbers"));this._setEnergy({contracts:[...this.contracts().filter(a=>a.from!==t.from&&a.from!==t.was),{from:t.from,scheme:t.scheme,...t.supplier.trim()&&{supplier:t.supplier.trim()},
-markup:e,fixed:s}]}),this._contractDraft=null,this._toast(i("Contract saved"))}_editRate(t){let e=t??this.rates()[0],s=a=>a?(a*100).toFixed(2).replace(".",we("nb")?",":"."):"";this._rateDraft={from:t?.from??"",orig:t?.from,was:t?.own?t.from:void 0,tax:s(e.tax),fee:s(e.fee??Qt),threshold:s(e.threshold),norgespris:s(e.norgespris)}}_saveRate(){let t=this._rateDraft,e=Object.fromEntries(["tax","fee","threshold","norgespris"].map(a=>[a,this._num2(t[a])]));if(!/^\d{4}-\d\d-\d\d$/.test(t.from))return this.
+markup:e,fixed:s}]}),this._contractDraft=null,this._toast(i("Contract saved"))}_editRate(t){let e=t??this.rates()[0],s=a=>a?(a*100).toFixed(2).replace(".",Qt("nb")?",":"."):"";this._rateDraft={from:t?.from??"",orig:t?.from,was:t?.own?t.from:void 0,tax:s(e.tax),fee:s(e.fee??ee),threshold:s(e.threshold),norgespris:s(e.norgespris)}}_saveRate(){let t=this._rateDraft,e=Object.fromEntries(["tax","fee","threshold","norgespris"].map(a=>[a,this._num2(t[a])]));if(!/^\d{4}-\d\d-\d\d$/.test(t.from))return this.
 _toast(i("Choose the date the rates are valid from"));if(Object.values(e).some(Number.isNaN)||e.tax==null||e.fee==null)return this._toast(i("All prices must be numbers"));let s=a=>a==null?null:Math.round(a*100)/1e4;this._setEnergy({rates:[...$(this._pref?.energy?.rates).filter(a=>a.from!==t.from&&a.from!==t.was),{from:t.from,tax:s(e.tax),fee:s(e.fee),threshold:s(e.threshold),norgespris:s(e.norgespris)}]}),this._rateDraft=null,this._toast(i("Rates saved"))}ratesView(){let t=W(new Date),e=this.rates(),
-s=this._rateDraft,a=this.rate(t),r=e.filter(p=>(this._allRates||p.own||p.from>=a.from)&&(!s?.orig||p.from!==s.orig)),o=p=>p.split("-").reverse().join("."),n=p=>O(p*100,2),h=a.from.slice(0,4)<t.slice(0,4)&&!e.some(p=>p.from>t),d=p=>this._rateDraft={...this._rateDraft,...p},c=(p,u,m)=>l`<label class="row"
+s=this._rateDraft,a=this.rate(t),r=e.filter(p=>(this._allRates||p.own||p.from>=a.from)&&(!s?.orig||p.from!==s.orig)),n=p=>p.split("-").reverse().join("."),o=p=>O(p*100,2),h=a.from.slice(0,4)<t.slice(0,4)&&!e.some(p=>p.from>t),d=p=>this._rateDraft={...this._rateDraft,...p},c=(p,u,m)=>l`<label class="row"
           ><span class="grow"><b>${u}</b>${m?l`<span>${m}</span>`:f}</span
           ><span class="inn"
             ><input type="text" inputmode="decimal" .value=${s[p]} aria-label=${u} @input=${v=>d({[p]:v.target.value})} /><em
@@ -6073,14 +6105,14 @@ s=this._rateDraft,a=this.rate(t),r=e.filter(p=>(this._allRates||p.own||p.from>=a
         <div class="list">
           ${r.map(p=>l`<div class="row">
                 <span class="grow"
-                  ><b>${this._period(e,p)}</b><span>${i("Electricity tax {0}, Enova {1}",n(p.tax),n(p.fee??Qt))}</span
+                  ><b>${this._period(e,p)}</b><span>${i("Electricity tax {0}, Enova {1}",o(p.tax),o(p.fee??ee))}</span
                   ><span
-                    >${[p.threshold&&i("Support above {0}",n(p.threshold)),p.norgespris&&i("Norgespris {0}",n(p.norgespris))].filter(Boolean).join(", ").replace(/ (?=\d)/g," ")}</span
+                    >${[p.threshold&&i("Support above {0}",o(p.threshold)),p.norgespris&&i("Norgespris {0}",o(p.norgespris))].filter(Boolean).join(", ").replace(/ (?=\d)/g," ")}</span
                   >${p.own?l`<span>${i("Entered by you")}</span>`:f}</span
-                >${this.admin&&!s?l`<button class="rnd" aria-label="${i("Change rates from {0}",o(p.from))}" @click=${()=>this._editRate(p)}>${this.ic("mdi:pencil-outline")}</button>`:f}${this.admin&&!s&&p.own?l`<button
+                >${this.admin&&!s?l`<button class="rnd" aria-label="${i("Change rates from {0}",n(p.from))}" @click=${()=>this._editRate(p)}>${this.ic("mdi:pencil-outline")}</button>`:f}${this.admin&&!s&&p.own?l`<button
                         class="rnd"
-                        aria-label="${i("Delete rates from {0}",o(p.from))}"
-                        @click=${()=>this.ask(i("Delete the rates valid from {0}?",o(p.from)),i("Delete"),()=>this._setEnergy({rates:$(this._pref?.energy?.rates).filter(u=>u.from!==p.from)}))}
+                        aria-label="${i("Delete rates from {0}",n(p.from))}"
+                        @click=${()=>this.ask(i("Delete the rates valid from {0}?",n(p.from)),i("Delete"),()=>this._setEnergy({rates:$(this._pref?.energy?.rates).filter(u=>u.from!==p.from)}))}
                       >
                         ${this.ic("mdi:trash-can-outline")}
                       </button>`:f}
@@ -6114,7 +6146,7 @@ s=this._rateDraft,a=this.rate(t),r=e.filter(p=>(this._allRates||p.own||p.from>=a
         <a class="lnk" href="https://www.regjeringen.no/no/tema/energi/strom/regjeringens-stromtiltak/id2900232/" target="_blank" rel="noopener"
           >regjeringen.no</a
         >
-      </p>`}gridTariffView(){let t=W(new Date),e=this.grid(t),s=this._tariffDraft,a=c=>c.split("-").reverse().join("."),r=$(this._pref?.energy?.grid_tariffs),o=(c,p)=>{this._tariffDraft={...this._tariffDraft,[c]:p},this.requestUpdate()},n=(c,p,u,m)=>l`<label class="row"
+      </p>`}gridTariffView(){let t=W(new Date),e=this.grid(t),s=this._tariffDraft,a=c=>c.split("-").reverse().join("."),r=$(this._pref?.energy?.grid_tariffs),n=(c,p)=>{this._tariffDraft={...this._tariffDraft,[c]:p},this.requestUpdate()},o=(c,p,u,m)=>l`<label class="row"
           ><span class="grow"><b>${c}</b></span
           ><span class="inn"
             ><input type="text" inputmode="decimal" .value=${p} aria-label="${c}, ${u}" @input=${v=>m(v.target.value)} /><em>${u}</em></span
@@ -6146,8 +6178,8 @@ f}
                         type="date"
                         .value=${s.from}
                         aria-label="${i("Valid from")}"
-                        @input=${c=>o("from",c.target.value)} /></span></label
-                  >${n(i("Energy charge"),s.energy,i("{sub}/kWh"),c=>o("energy",c))}${this._norway?this._taxRows(s,h):f}${s.tiers.map(([c,p],u)=>n(i("Tier {0} to {1} kW",u?s.tiers[u-1][0]:0,c),p,i("{cur}/month"),m=>o("tiers",this._tariffDraft.tiers.map((v,g)=>g===u?[c,m]:v))))}
+                        @input=${c=>n("from",c.target.value)} /></span></label
+                  >${o(i("Energy charge"),s.energy,i("{sub}/kWh"),c=>n("energy",c))}${this._norway?this._taxRows(s,h):f}${s.tiers.map(([c,p],u)=>o(i("Tier {0} to {1} kW",u?s.tiers[u-1][0]:0,c),p,i("{cur}/month"),m=>n("tiers",this._tariffDraft.tiers.map((v,g)=>g===u?[c,m]:v))))}
                 </div>
                 ${this._norway?l`<p class="hint">${i("Taxes include VAT and come from Public rates below.")}</p>`:f}
                 <div class="both">
@@ -6159,17 +6191,17 @@ f}
                   ><button class="pill pri" @click=${()=>this._saveTariff()}>${i("Save")}</button>
                 </div>
               </div>`:f}
-      </div>`}kwh(t,e=W(new Date),s=this.scheme(e),a=0,r=t){let o=this.rate(e),n=this.grid(e),h=a>=as,d=h||s==="none"||!o.threshold?0:s==="norgespris"&&o.norgespris?o.norgespris-t:-(o.support??.9)*Math.max(0,(o.monthly?r:t)-o.threshold),c=n?n.energy+(this._norway?o.tax+(o.fee??Qt):0):0,p=(this.contractAt(e)?.markup??0)/100;return{spot:t,adj:d,gridCost:c,markup:p,sum:t+d+c+p}}mine(t,e=0){let s=W(new Date,e),a=this._c.meter?this.val(`${this._c.meter}_monthuse`)??0:0;return this.hours(t).map(r=>{let o=this.
-kwh(r.v,s,void 0,a);return{...o,h:r.h,v:o.sum,g:Math.max(0,-o.adj)}})}priceNow(){let t=new Date().getHours(),e=this.mine("raw_today").find(a=>a.h===t),s=this.val(this._c.electricity_price);return e??(s==null?null:(()=>{let a=this.kwh(s);return{...a,v:a.sum,g:Math.max(0,-a.adj)}})())}_monthKey(t=0){let e=new Date;return W(new Date(e.getFullYear(),e.getMonth()-t,1)).slice(0,7)}_hourly2(t,e){return(this._isEnergy(t)?Math.max(0,e.change??0):e.mean??0)*(/^(W|Wh)$/.test(this.st(t)?.attributes.unit_of_measurement)?
-.001:1)}_isEnergy(t){return/Wh$/.test(this.st(t)?.attributes.unit_of_measurement??"")}get _usageStat(){return this._c.power??this._gridEnergy}async _loadMonth(t){let e=this._c.electricity_price,s=this._usageStat,a=this._months??=new Map,r=a.get(t),o=t===this._monthKey();if(!s||r?.busy||r&&(!o||Date.now()-r.at<6e5)&&r.W===s&&r.P===e)return;a.set(t,{...r,busy:!0,at:Date.now(),W:s,P:e});let[n,h]=t.split("-").map(Number),d=new Date(n,h-1,1),c=new Date(n,h,1),p=m=>typeof m=="number"?m:+new Date(m),u=null;
+      </div>`}kwh(t,e=W(new Date),s=this.scheme(e),a=0,r=t){let n=this.rate(e),o=this.grid(e),h=a>=as,d=h||s==="none"||!n.threshold?0:s==="norgespris"&&n.norgespris?n.norgespris-t:-(n.support??.9)*Math.max(0,(n.monthly?r:t)-n.threshold),c=o?o.energy+(this._norway?n.tax+(n.fee??ee):0):0,p=(this.contractAt(e)?.markup??0)/100;return{spot:t,adj:d,gridCost:c,markup:p,sum:t+d+c+p}}mine(t,e=0){let s=W(new Date,e),a=this._c.meter?this.val(`${this._c.meter}_monthuse`)??0:0;return this.hours(t).map(r=>{let n=this.
+kwh(r.v,s,void 0,a);return{...n,h:r.h,v:n.sum,g:Math.max(0,-n.adj)}})}priceNow(){let t=new Date().getHours(),e=this.mine("raw_today").find(a=>a.h===t),s=this.val(this._c.electricity_price);return e??(s==null?null:(()=>{let a=this.kwh(s);return{...a,v:a.sum,g:Math.max(0,-a.adj)}})())}_monthKey(t=0){let e=new Date;return W(new Date(e.getFullYear(),e.getMonth()-t,1)).slice(0,7)}_hourly2(t,e){return(this._isEnergy(t)?Math.max(0,e.change??0):e.mean??0)*(/^(W|Wh)$/.test(this.st(t)?.attributes.unit_of_measurement)?
+.001:1)}_isEnergy(t){return/Wh$/.test(this.st(t)?.attributes.unit_of_measurement??"")}get _usageStat(){return this._c.power??this._gridEnergy}async _loadMonth(t){let e=this._c.electricity_price,s=this._usageStat,a=this._months??=new Map,r=a.get(t),n=t===this._monthKey();if(!s||r?.busy||r&&(!n||Date.now()-r.at<6e5)&&r.W===s&&r.P===e)return;a.set(t,{...r,busy:!0,at:Date.now(),W:s,P:e});let[o,h]=t.split("-").map(Number),d=new Date(o,h-1,1),c=new Date(o,h,1),p=m=>typeof m=="number"?m:+new Date(m),u=null;
 try{let m=await this._hass.callWS({type:"recorder/statistics_during_period",start_time:d.toISOString(),end_time:c.toISOString(),statistic_ids:[e,s].filter(Boolean),period:"hour",types:["mean","state","change"]}),v=new Map($(m[e]).map(g=>[p(g.start),g.state??g.mean]));u=$(m[s]).filter(g=>p(g.start)>=+d&&p(g.start)<+c).map(g=>({d:new Date(p(g.start)),q:this._hourly2(s,g),p:v.get(p(g.start))??null}))}catch(m){console.warn("husly: could not load hourly usage",m)}a.set(t,{t:u,at:Date.now(),W:s,P:e,hours:Math.
-round((Math.min(+c,Date.now())-d)/36e5)}),this.requestUpdate()}async _loadYears(){let t=this._usageStat;if(!(!t||this._years?.W===t)){this._years={W:t,m:new Map};try{let e=new Date;e.setFullYear(e.getFullYear()-5);let s=await this._hass.callWS({type:"recorder/statistics_during_period",start_time:e.toISOString(),statistic_ids:[t],period:"day",types:["mean","change"]}),a=new Map;for(let r of $(s[t])){let o=W(new Date(typeof r.start=="number"?r.start:+new Date(r.start))).slice(0,7),n=a.get(o)??{q:0,
-n:0};n.q+=this._hourly2(t,r)*(this._isEnergy(t)?1:24),n.n++,a.set(o,n)}this._years={W:t,m:a}}catch(e){console.warn("husly: could not load monthly usage",e)}this.requestUpdate()}}bill(t,e,s=this._monthKey()){let a=this._months?.get(s)?.t,r=s===this._monthKey(),o=r&&this.priceNow();if(!a||!a.some(v=>v.p!=null)&&!o)return null;let n={kwh:0,spot:0,adj:0,grid:0,markup:0,by:{}},h=0,d=a.filter(v=>v.p!=null),c=d.length?d.reduce((v,g)=>v+g.p,0)/d.length:void 0,p=(v,g,S)=>{let x=t??this.scheme(S);n.by[x]=
-(n.by[x]??0)+v*g.adj,n.kwh+=v,n.spot+=v*g.spot,n.adj+=v*g.adj,n.grid+=v*g.gridCost,n.markup+=v*g.markup};for(let v of a){let g=W(v.d);v.p!=null&&(!e||g===e)&&p(v.q,this.kwh(v.p,g,t,h,c),g),h+=v.q}let u=W(new Date),m=Math.max(0,(this.val(`${this._c.meter}_dayuse`)??0)-a.filter(v=>W(v.d)===u).reduce((v,g)=>v+g.q,0));return o&&m<15&&(!e||e===u)&&p(m,this.kwh(o.spot,u,t,h),u),n.sum=n.spot+n.adj+n.grid+n.markup,n}_peaksOf(t){let e=new Map;for(let s of $(this._months?.get(t)?.t))e.set(W(s.d),Math.max(
-e.get(W(s.d))??0,s.q));return[...e].sort((s,a)=>a[1]-s[1]).slice(0,3)}columns(t,e,s,a,r){let o=Math.max(...t.map(m=>m.v??0),.1),n=[1,2,5,10,20,25,50,100,200,250,500,1e3,2e3,2500,5e3,1e4].find(m=>o/m<=4)??2e4,h=Math.ceil(o/n-1e-9)*n,d=t.findIndex(m=>m.k===e),c=m=>m?.v!=null&&m.k!==e&&s(m.k),p=m=>{let v=m.currentTarget.getBoundingClientRect();c(t[Math.min(t.length-1,Math.max(0,Math.floor((m.clientX-v.left)/v.width*t.length)))])},u=m=>{let v={ArrowRight:1,ArrowLeft:-1}[m.key];v&&(m.preventDefault(),
+round((Math.min(+c,Date.now())-d)/36e5)}),this.requestUpdate()}async _loadYears(){let t=this._usageStat;if(!(!t||this._years?.W===t)){this._years={W:t,m:new Map};try{let e=new Date;e.setFullYear(e.getFullYear()-5);let s=await this._hass.callWS({type:"recorder/statistics_during_period",start_time:e.toISOString(),statistic_ids:[t],period:"day",types:["mean","change"]}),a=new Map;for(let r of $(s[t])){let n=W(new Date(typeof r.start=="number"?r.start:+new Date(r.start))).slice(0,7),o=a.get(n)??{q:0,
+n:0};o.q+=this._hourly2(t,r)*(this._isEnergy(t)?1:24),o.n++,a.set(n,o)}this._years={W:t,m:a}}catch(e){console.warn("husly: could not load monthly usage",e)}this.requestUpdate()}}bill(t,e,s=this._monthKey()){let a=this._months?.get(s)?.t,r=s===this._monthKey(),n=r&&this.priceNow();if(!a||!a.some(v=>v.p!=null)&&!n)return null;let o={kwh:0,spot:0,adj:0,grid:0,markup:0,by:{}},h=0,d=a.filter(v=>v.p!=null),c=d.length?d.reduce((v,g)=>v+g.p,0)/d.length:void 0,p=(v,g,S)=>{let k=t??this.scheme(S);o.by[k]=
+(o.by[k]??0)+v*g.adj,o.kwh+=v,o.spot+=v*g.spot,o.adj+=v*g.adj,o.grid+=v*g.gridCost,o.markup+=v*g.markup};for(let v of a){let g=W(v.d);v.p!=null&&(!e||g===e)&&p(v.q,this.kwh(v.p,g,t,h,c),g),h+=v.q}let u=W(new Date),m=Math.max(0,(this.val(`${this._c.meter}_dayuse`)??0)-a.filter(v=>W(v.d)===u).reduce((v,g)=>v+g.q,0));return n&&m<15&&(!e||e===u)&&p(m,this.kwh(n.spot,u,t,h),u),o.sum=o.spot+o.adj+o.grid+o.markup,o}_peaksOf(t){let e=new Map;for(let s of $(this._months?.get(t)?.t))e.set(W(s.d),Math.max(
+e.get(W(s.d))??0,s.q));return[...e].sort((s,a)=>a[1]-s[1]).slice(0,3)}columns(t,e,s,a,r){let n=Math.max(...t.map(m=>m.v??0),.1),o=[1,2,5,10,20,25,50,100,200,250,500,1e3,2e3,2500,5e3,1e4].find(m=>n/m<=4)??2e4,h=Math.ceil(n/o-1e-9)*o,d=t.findIndex(m=>m.k===e),c=m=>m?.v!=null&&m.k!==e&&s(m.k),p=m=>{let v=m.currentTarget.getBoundingClientRect();c(t[Math.min(t.length-1,Math.max(0,Math.floor((m.clientX-v.left)/v.width*t.length)))])},u=m=>{let v={ArrowRight:1,ArrowLeft:-1}[m.key];v&&(m.preventDefault(),
 c(v>0?t.find((g,S)=>S>d&&g.v!=null):t.findLast((g,S)=>S<d&&g.v!=null)))};return l`<div class="plot">
         <div class="grid">
-          ${Array.from({length:Math.round(h/n)+1},(m,v)=>v*n).map(m=>l`<span style="bottom:${m/h*100}%"><em>${O(m,0)}</em></span>`)}
+          ${Array.from({length:Math.round(h/o)+1},(m,v)=>v*o).map(m=>l`<span style="bottom:${m/h*100}%"><em>${O(m,0)}</em></span>`)}
         </div>
         <div
           class="bars"
@@ -6187,7 +6219,7 @@ c(v>0?t.find((g,S)=>S>d&&g.v!=null):t.findLast((g,S)=>S<d&&g.v!=null)))};return 
           ${t.map(m=>l`<i class=${m.k===e?"sel":""}><u style="height:${m.v==null?0:Math.max(1.5,m.v/h*100)}%"></u></i>`)}
         </div>
       </div>
-      <div class="axis">${t.map(m=>l`<span>${m.l}</span>`)}</div>`}_tier(t,e){let s=this.grid(t),a=e.filter(n=>n>0),r=a.length?a.reduce((n,h)=>n+h,0)/a.length:null,o=r==null||!s?-1:s.tiers.findIndex(([n])=>r<n);return{n:s,average:r,ti:o,T:s?.tiers[o],N:s?.tiers[o+1]}}_monthSum(t){let e=this.bill(void 0,void 0,t),s=`${t}-${new Date(+t.slice(0,4),+t.slice(5),0).getDate()}`,{T:a}=this._tier(s,this._peaksOf(t).map(r=>r[1]));return e&&e.sum+(a?.[1]??0)+(this.contractAt(s)?.fixed??0)}_openMonth(t){this.
+      <div class="axis">${t.map(m=>l`<span>${m.l}</span>`)}</div>`}_tier(t,e){let s=this.grid(t),a=e.filter(o=>o>0),r=a.length?a.reduce((o,h)=>o+h,0)/a.length:null,n=r==null||!s?-1:s.tiers.findIndex(([o])=>r<o);return{n:s,average:r,ti:n,T:s?.tiers[n],N:s?.tiers[n+1]}}_monthSum(t){let e=this.bill(void 0,void 0,t),s=`${t}-${new Date(+t.slice(0,4),+t.slice(5),0).getDate()}`,{T:a}=this._tier(s,this._peaksOf(t).map(r=>r[1]));return e&&e.sum+(a?.[1]??0)+(this.contractAt(s)?.fixed??0)}_openMonth(t){this.
 _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(){if(!this._yearPick)return f;let t=()=>this._yearPick=null,e=this._years?.m??new Map,s=this._monthKey(),a=[...new Set([...e.keys(),s].map(r=>r.slice(0,4)))].sort();return l`<div class="scrim" @click=${t} @keydown=${r=>r.key==="Escape"&&t()}>
       <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${i("Choose month")}" @click=${r=>r.stopPropagation()}>
         <header>
@@ -6198,36 +6230,36 @@ _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(
           ${a.map(r=>l`<button aria-pressed=${r===this._yearPick} @click=${()=>this._yearPick=r}>${r}</button>`)}
         </div>
         <div class="months">
-          ${Array.from({length:12},(r,o)=>`${this._yearPick}-${String(o+1).padStart(2,"0")}`).map((r,o)=>l`<button
+          ${Array.from({length:12},(r,n)=>`${this._yearPick}-${String(n+1).padStart(2,"0")}`).map((r,n)=>l`<button
                 aria-pressed=${r===(this._month??s)}
                 ?disabled=${!e.has(r)&&r!==s}
                 @click=${()=>{this._openMonth(r),t()}}
               >
-                ${new Date(2026,o,1).toLocaleDateString(V(),{month:"long"}).replace(/^./,n=>n.toUpperCase())}
+                ${new Date(2026,n,1).toLocaleDateString(V(),{month:"long"}).replace(/^./,o=>o.toUpperCase())}
               </button>`)}
         </div>
       </div>
-    </div>`}contract(){let t=this._contractDraft,e=this.contracts(),s=o=>[o.supplier&&this._norway?Ut[o.scheme]:null,o.markup?i("markup {0} {sub}/kWh",O(o.markup,2)):null,o.fixed?i("fixed fee {0} {cur}/month",O(o.fixed,0)):null].filter(Boolean).join(", ").replace(/^./,n=>n.toUpperCase()),a=o=>this._contractDraft={...this._contractDraft,...o},r=(o,n,h)=>l`<label class="row"
-          ><span class="grow"><b>${n}</b></span
+    </div>`}contract(){let t=this._contractDraft,e=this.contracts(),s=n=>[n.supplier&&this._norway?Ut[n.scheme]:null,n.markup?i("markup {0} {sub}/kWh",O(n.markup,2)):null,n.fixed?i("fixed fee {0} {cur}/month",O(n.fixed,0)):null].filter(Boolean).join(", ").replace(/^./,o=>o.toUpperCase()),a=n=>this._contractDraft={...this._contractDraft,...n},r=(n,o,h)=>l`<label class="row"
+          ><span class="grow"><b>${o}</b></span
           ><span class="inn"
             ><input
               type="text"
               inputmode="decimal"
               placeholder="0"
-              .value=${t[o]}
-              aria-label="${n}, ${h}"
-              @input=${d=>a({[o]:d.target.value})}
+              .value=${t[n]}
+              aria-label="${o}, ${h}"
+              @input=${d=>a({[n]:d.target.value})}
             /><em>${h}</em></span
           ></label
         >`;return l`${this.head(i("Your electricity contract"),this.admin&&!t?l`<button class="pill" @click=${()=>this._editContract()}>${this.ic("mdi:plus")}${i("New contract")}</button>`:void 0,"mdi:file-document-outline")}
       <div class="card contract">
         <div class="list">
-          ${e.filter(o=>!t||o.from!==t.was).map(o=>{let n=o.supplier||(this._norway?Ut[o.scheme]:i("Contract")),h=o.from||i("the beginning");return l`<div class="row">
-              <span class="grow"><b>${n}</b><span>${this._period(e,o)}</span>${s(o)?l`<span>${s(o)}</span>`:f}</span
-              >${this.admin&&!t?l`<button class="rnd" aria-label="${i("Change contract from {0}",h)}" @click=${()=>this._editContract(o)}>${this.ic("mdi:pencil-outline")}</button>`:f}${this.admin&&!t&&e.length>1?l`<button
+          ${e.filter(n=>!t||n.from!==t.was).map(n=>{let o=n.supplier||(this._norway?Ut[n.scheme]:i("Contract")),h=n.from||i("the beginning");return l`<div class="row">
+              <span class="grow"><b>${o}</b><span>${this._period(e,n)}</span>${s(n)?l`<span>${s(n)}</span>`:f}</span
+              >${this.admin&&!t?l`<button class="rnd" aria-label="${i("Change contract from {0}",h)}" @click=${()=>this._editContract(n)}>${this.ic("mdi:pencil-outline")}</button>`:f}${this.admin&&!t&&e.length>1?l`<button
                       class="rnd"
                       aria-label="${i("Delete contract from {0}",h)}"
-                      @click=${()=>this.ask(i("Delete the contract {0}, valid from {1}?",n,h),i("Delete"),()=>this._setEnergy({contracts:e.filter(d=>d!==o)}))}
+                      @click=${()=>this.ask(i("Delete the contract {0}, valid from {1}?",o,h),i("Delete"),()=>this._setEnergy({contracts:e.filter(d=>d!==n)}))}
                     >
                       ${this.ic("mdi:trash-can-outline")}
                     </button>`:f}
@@ -6235,7 +6267,7 @@ _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(
         </div>
         ${t?l`<div class="newtariff">
                 ${this._norway?l`<div class="filter mini3" role="group" aria-label="${i("Government scheme")}">
-                        ${Object.entries(Ut).map(([o,n])=>l`<button aria-pressed=${t.scheme===o} @click=${()=>a({scheme:o})}>${n}</button>`)}
+                        ${Object.entries(Ut).map(([n,o])=>l`<button aria-pressed=${t.scheme===n} @click=${()=>a({scheme:n})}>${o}</button>`)}
                       </div>`:f}
                 <div class="list">
                   <label class="row"
@@ -6247,7 +6279,7 @@ _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(
                         type="date"
                         .value=${t.from}
                         aria-label="${i("Valid from")}"
-                        @input=${o=>a({from:o.target.value})} /></span></label
+                        @input=${n=>a({from:n.target.value})} /></span></label
                   ><label class="row"
                     ><span class="grow"><b>${i("Supplier")}</b><span>${i("Optional")}</span></span
                     ><span class="inn supplier"
@@ -6256,7 +6288,7 @@ _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(
                         autocomplete="off"
                         .value=${t.supplier}
                         aria-label="${i("Supplier")}"
-                        @input=${o=>a({supplier:o.target.value})} /></span></label
+                        @input=${n=>a({supplier:n.target.value})} /></span></label
                   >${r("markup",i("Markup"),i("{sub}/kWh"))}${r("fixed",i("Fixed fee"),i("{cur}/month"))}
                 </div>
                 <div class="both">
@@ -6266,16 +6298,16 @@ _month=t===this._monthKey()?null:t,this._daySel=this._monthSel=null}monthDialog(
               </div>`:f}
       </div>
       <p class="src">${i("Contracts and grid tariffs apply from their date until the next one, so earlier months are calculated with what you had then.")}</p>
-      ${this.gridTariffView()}${this._norway?this.ratesView():f}`}priceLevel(){let t=this.mine("raw_today"),e=this.priceNow()?.v;if(e==null||t.length<2)return null;let s=t.reduce((r,o)=>r+o.v,0)/t.length,a=.1*Math.abs(s);return e<=s-a?["low",i("cheap compared to the rest of the day")]:e>=s+a?["high",i("expensive compared to the rest of the day")]:["mid",i("about the same as today's average")]}pickups(t=0){let e=this._c,s=this._hass.states,a=W(new Date,t),r=a.split("-").reverse().join("."),o=(d,c)=>Array.
-isArray(d.pickup_days)?d.pickup_days.some(p=>String(p).startsWith(a)):(d.formatted_date??c)===r,n=d=>/mat|food|organic|bio/i.test(d)?"mdi:food-apple":/papp|papir|paper|cardboard/i.test(d)?"mdi:package-variant":/plast/i.test(d)?"mdi:bottle-soda-outline":/glass|metal/i.test(d)?"mdi:bottle-wine-outline":"mdi:trash-can-outline",h=Object.keys(s).filter(d=>d.startsWith("sensor.")&&s[d].attributes.fraction_id!=null);return h.length?h.filter(d=>o(s[d].attributes,s[d].state)).sort((d,c)=>this._wasteRank(
-d)-this._wasteRank(c)).map(d=>{let c=e.names?.[d]??s[d].attributes.fraction_name??this.name(d);return{e:d,name:c,picture:s[d].attributes.entity_picture??s[d].attributes.fraction_icon,icon:n(c)}}):e.pickups&&!t?this.byDomain("binary_sensor",d=>d.state==="on",e.pickups).map(d=>{let c=(e.names?.[d]??this.name(d)).replace(/^pickup[\s:_-]*/i,"");return{e:d,name:c,icon:n(c)}}):[]}_when(t){let e=Math.round((new Date(t+"T12:00")-new Date(W(new Date)+"T12:00"))/864e5);return e===0?i("Today"):e===1?i("Tom\
+      ${this.gridTariffView()}${this._norway?this.ratesView():f}`}priceLevel(){let t=this.mine("raw_today"),e=this.priceNow()?.v;if(e==null||t.length<2)return null;let s=t.reduce((r,n)=>r+n.v,0)/t.length,a=.1*Math.abs(s);return e<=s-a?["low",i("cheap compared to the rest of the day")]:e>=s+a?["high",i("expensive compared to the rest of the day")]:["mid",i("about the same as today's average")]}pickups(t=0){let e=this._c,s=this._hass.states,a=W(new Date,t),r=a.split("-").reverse().join("."),n=(d,c)=>Array.
+isArray(d.pickup_days)?d.pickup_days.some(p=>String(p).startsWith(a)):(d.formatted_date??c)===r,o=d=>/mat|food|organic|bio/i.test(d)?"mdi:food-apple":/papp|papir|paper|cardboard/i.test(d)?"mdi:package-variant":/plast/i.test(d)?"mdi:bottle-soda-outline":/glass|metal/i.test(d)?"mdi:bottle-wine-outline":"mdi:trash-can-outline",h=Object.keys(s).filter(d=>d.startsWith("sensor.")&&s[d].attributes.fraction_id!=null);return h.length?h.filter(d=>n(s[d].attributes,s[d].state)).sort((d,c)=>this._wasteRank(
+d)-this._wasteRank(c)).map(d=>{let c=e.names?.[d]??s[d].attributes.fraction_name??this.name(d);return{e:d,name:c,picture:s[d].attributes.entity_picture??s[d].attributes.fraction_icon,icon:o(c)}}):e.pickups&&!t?this.byDomain("binary_sensor",d=>d.state==="on",e.pickups).map(d=>{let c=(e.names?.[d]??this.name(d)).replace(/^pickup[\s:_-]*/i,"");return{e:d,name:c,icon:o(c)}}):[]}_when(t){let e=Math.round((new Date(t+"T12:00")-new Date(W(new Date)+"T12:00"))/864e5);return e===0?i("Today"):e===1?i("Tom\
 orrow"):e>1&&e<7?new Date(t+"T12:00").toLocaleDateString(V(),{weekday:"long"}).replace(/^./,s=>s.toUpperCase()):new Date(t+"T12:00").toLocaleDateString(V(),{day:"numeric",month:"short"}).replace(/\.$/,"")}wimg(t){return t.picture&&!this._noImg?.has(t.picture)?l`<span class="rd"
           ><img
             src=${t.picture}
             alt=""
             @error=${()=>{(this._noImg??=new Set).add(t.picture),this.requestUpdate()}}
         /></span>`:this.ic(t.icon)}_wasteRank(t){let e=`${t} ${this.st(t)?.attributes.fraction_name??""}`,s=[/rest|residual|general/i,/mat|food|organic|bio/i,/papp|papir|paper|cardboard/i,/plast/i,/glass|metal/i].findIndex(a=>a.test(e));return s<0?9:s}waste(){let t=this._hass.states,e=W(new Date,new Date().getHours()>=18?1:0);return Object.keys(t).filter(s=>s.startsWith("sensor.")&&t[s].attributes.fraction_id!=null).map(s=>{let a=t[s].attributes,r=(Array.isArray(a.pickup_days)?a.pickup_days.map(
-n=>String(n).slice(0,10)):[String(a.formatted_date??t[s].state).split(".").reverse().join("-")]).filter(n=>/^\d{4}-\d\d-\d\d$/.test(n)&&n>=e).sort(),o=this._c.names?.[s]??a.fraction_name??this.name(s);return{e:s,name:o,days:r,picture:a.entity_picture??a.fraction_icon,icon:"mdi:trash-can-outline"}}).sort((s,a)=>(s.days[0]??"9").localeCompare(a.days[0]??"9")||this._wasteRank(s.e)-this._wasteRank(a.e))}wasteDialog(){if(!this._wasteOpen)return f;let t=()=>{this._wasteOpen=!1},e=(a,r)=>new Date(a+"T1\
+o=>String(o).slice(0,10)):[String(a.formatted_date??t[s].state).split(".").reverse().join("-")]).filter(o=>/^\d{4}-\d\d-\d\d$/.test(o)&&o>=e).sort(),n=this._c.names?.[s]??a.fraction_name??this.name(s);return{e:s,name:n,days:r,picture:a.entity_picture??a.fraction_icon,icon:"mdi:trash-can-outline"}}).sort((s,a)=>(s.days[0]??"9").localeCompare(a.days[0]??"9")||this._wasteRank(s.e)-this._wasteRank(a.e))}wasteDialog(){if(!this._wasteOpen)return f;let t=()=>{this._wasteOpen=!1},e=(a,r)=>new Date(a+"T1\
 2:00").toLocaleDateString(V(),r),s=a=>a.replace(/^./,r=>r.toUpperCase());return l`<div class="scrim" @click=${t} @keydown=${a=>a.key==="Escape"&&t()}>
       <div class="dlg pick sop" role="dialog" aria-modal="true" aria-label="${i("Waste collection")}" @click=${a=>a.stopPropagation()}>
         <header>
@@ -6283,10 +6315,10 @@ n=>String(n).slice(0,10)):[String(a.formatted_date??t[s].state).split(".").rever
           <button class="rnd" aria-label="${i("Close")}" @click=${t}>${this.ic("mdi:close")}</button>
         </header>
         <div class="res">
-          ${this.waste().map(a=>{let r=a.days[0],o=r?Math.round((new Date(r+"T12:00")-new Date(W(new Date)+"T12:00"))/864e5):null;return l`<div class="row">
+          ${this.waste().map(a=>{let r=a.days[0],n=r?Math.round((new Date(r+"T12:00")-new Date(W(new Date)+"T12:00"))/864e5):null;return l`<div class="row">
               <span class="tic">${this.wimg(a)}</span>
               <div class="grow"><b>${a.name}</b><span>${r?s(e(r,{weekday:"long",day:"numeric",month:"long"})):i("No date")}</span></div>
-              ${o==null?f:l`<span class="when ${o<2?"near":""}">${o===0?i("Today"):o===1?i("Tomorrow"):i("In {0} days",o)}</span>`}
+              ${n==null?f:l`<span class="when ${n<2?"near":""}">${n===0?i("Today"):n===1?i("Tomorrow"):i("In {0} days",n)}</span>`}
             </div>`})}
         </div>
       </div>
@@ -6309,20 +6341,20 @@ this._mailOpen=!1};return l`<div class="scrim" @click=${t} @keydown=${e=>e.key==
         </div>
       </div>
     </div>`}today(){let t=this._c,e=[],s=h=>h===i("Today")||h===i("Tomorrow"),a=(h,d,c,p,u,m)=>e.push(l`<button class="tl ${h}" aria-label=${u} @click=${m}><span class="tic">${d}</span><b>${c}</b></button>`);if(this.val(t.electricity_price)!=null){let h=this.priceLevel(),d=O(this.priceNow().v,2),c=this.scheme()==="norgespris";a(h?"p-"+h[0]:"",this.ic("mdi:lightning-bolt"),i("{0} {cur}",d),c?i("Norgespris"):h?{low:i("Cheap now"),mid:i("Normal price"),high:i("Expensive now")}[h[0]]:i("Per kWh"),i(
-"Electricity {0} {cur} per kilowatt hour{1}",d,c?i(", Norgespris"):h?`, ${h[1]}`:""),()=>this._go("energy"))}let r=this.ok(t.mail);if(r){let h=this.ok(String(t.mail).replace(/_relative$/,""))?.state,d=/^\d{4}-\d\d-\d\d/.test(h??"")?this._when(h.slice(0,10)):r.state;a(s(d)?"near":"",this.ic(d===i("Today")?"mdi:email":"mdi:email-outline"),d,i("Mail"),i("Next mail: {0}",d),()=>this.mailDays().length?this._mailOpen=!0:this.info(t.mail))}let o=this.nextPickup();if(o){let h=this._when(o.iso),d=o.P.map(
-p=>p.name.toLowerCase()),c=d.length>1?d.slice(0,-1).join(", ")+i(" and ")+d.at(-1):d[0];a(`waste ${s(h)?"near":""}`,o.P.map(p=>this.wimg(p)),h,i("Waste"),i("Waste collection {0}: {1}",h.toLowerCase(),c),()=>this.waste().length?this._wasteOpen=!0:this.info(o.P[0].e))}let n=this.wx();return e.length||n!==f?l`<div class="card now">${n}${e.length?l`<div class="tls">${e}</div>`:f}</div>`:f}alerts(){let t=this._c,e=c=>this._alertOff(c),s=e("vacuum")?[]:this.vacs().filter(c=>!e(c)),a=[],r=(c,p,u,m)=>a.
-push(l`<button class="chip ${c}" @click=${m}>${this.ic(p)}${u}</button>`),o=$(t.alarm).filter(c=>this.ok(c)),n=o.find(c=>this.st(c).state==="triggered"),h=o.filter(c=>this.st(c).state.startsWith("armed"));!e("triggered")&&n&&r("bad","mdi:alarm-light",i("Alarm triggered"),()=>this.info(n));let d=(c,p,u,m)=>{let v=this._active(c);v.length&&r(typeof p=="function"?p(v):p,typeof u=="function"?u(v):u,m(v.length,v),()=>this._alertView=c)};if(d("hazards","bad",c=>nt[this.st(c[0]).attributes.device_class][2],
-(c,p)=>c===1?`${nt[this.st(p[0]).attributes.device_class][1]}: ${this.areaName(p[0])??this.short(p[0])}`:i("{0} detectors triggered",c)),d("locks","bad","mdi:lock-open-variant",c=>i("{0} unlocked",c)),d("doors","bad","mdi:door-open",(c,p)=>{let u=p.filter(m=>this.st(m).attributes.device_class==="window").length;return u===c?c===1?i("1 window open"):i("{0} windows open",c):u?i("{0} doors or windows open",c):c===1?i("1 door open"):i("{0} doors open",c)}),s.filter(c=>this.st(c).state==="error").forEach(
+"Electricity {0} {cur} per kilowatt hour{1}",d,c?i(", Norgespris"):h?`, ${h[1]}`:""),()=>this._go("energy"))}let r=this.ok(t.mail);if(r){let h=this.ok(String(t.mail).replace(/_relative$/,""))?.state,d=/^\d{4}-\d\d-\d\d/.test(h??"")?this._when(h.slice(0,10)):r.state;a(s(d)?"near":"",this.ic(d===i("Today")?"mdi:email":"mdi:email-outline"),d,i("Mail"),i("Next mail: {0}",d),()=>this.mailDays().length?this._mailOpen=!0:this.info(t.mail))}let n=this.nextPickup();if(n){let h=this._when(n.iso),d=n.P.map(
+p=>p.name.toLowerCase()),c=d.length>1?d.slice(0,-1).join(", ")+i(" and ")+d.at(-1):d[0];a(`waste ${s(h)?"near":""}`,n.P.map(p=>this.wimg(p)),h,i("Waste"),i("Waste collection {0}: {1}",h.toLowerCase(),c),()=>this.waste().length?this._wasteOpen=!0:this.info(n.P[0].e))}let o=this.wx();return e.length||o!==f?l`<div class="card now">${o}${e.length?l`<div class="tls">${e}</div>`:f}</div>`:f}alerts(){let t=this._c,e=c=>this._alertOff(c),s=e("vacuum")?[]:this.vacs().filter(c=>!e(c)),a=[],r=(c,p,u,m)=>a.
+push(l`<button class="chip ${c}" @click=${m}>${this.ic(p)}${u}</button>`),n=$(t.alarm).filter(c=>this.ok(c)),o=n.find(c=>this.st(c).state==="triggered"),h=n.filter(c=>this.st(c).state.startsWith("armed"));!e("triggered")&&o&&r("bad","mdi:alarm-light",i("Alarm triggered"),()=>this.info(o));let d=(c,p,u,m)=>{let v=this._active(c);v.length&&r(typeof p=="function"?p(v):p,typeof u=="function"?u(v):u,m(v.length,v),()=>this._alertView=c)};if(d("hazards","bad",c=>ot[this.st(c[0]).attributes.device_class][2],
+(c,p)=>c===1?`${ot[this.st(p[0]).attributes.device_class][1]}: ${this.areaName(p[0])??this.short(p[0])}`:i("{0} detectors triggered",c)),d("locks","bad","mdi:lock-open-variant",c=>i("{0} unlocked",c)),d("doors","bad","mdi:door-open",(c,p)=>{let u=p.filter(m=>this.st(m).attributes.device_class==="window").length;return u===c?c===1?i("1 window open"):i("{0} windows open",c):u?i("{0} doors or windows open",c):c===1?i("1 door open"):i("{0} doors open",c)}),s.filter(c=>this.st(c).state==="error").forEach(
 c=>r("bad","mdi:robot-vacuum-alert",`${this.name(c)}: ${this.vac(c).error??i("needs help")}`,()=>this._go(`robot/${c.split(".")[1]}`))),s.filter(c=>this.st(c).state==="cleaning").forEach(c=>r("","mdi:robot-vacuum",i("{0} is cleaning",this.name(c)),()=>this._go(`robot/${c.split(".")[1]}`))),d("lights","warm","mdi:lightbulb-on",c=>i("{0} lights on",c)),d("blinds","","mdi:roller-shade",(c,p)=>{let u=p.filter(m=>this._outdoor(m)).length;return u===c?c===1?i("1 screen open"):i("{0} screens open",c):u?
-i("{0} blinds and screens open",c):`${c} ${c===1?i("blind open"):i("blinds open")}`}),d("batteries",c=>c.some(p=>this.batt(this.val(p))==="crit")?"bad":"warn","mdi:battery-alert-variant-outline",c=>i("{0} low battery",c)),!e("armed"))for(let c of h)r("","mdi:shield-check",`${o.length>1?this.name(c)+": ":""}${ie[this.st(c).state]??i("Armed away")}`,()=>this._go("security"));return a.length?l`<div class="chips">${a}</div>`:f}_run(t){this.call(t.split(".")[0],"turn_on",{},t),this._ran=t,this.requestUpdate(),
-setTimeout(()=>{this._ran=null,this.requestUpdate()},1500)}quick(){let t=new Date().getHours(),e=this._ord("scenes",$(this._c.quick_actions),h=>h.entity).filter(h=>{let d=this.st(h.entity),c=h.from??0,p=h.to??24;return d&&d.state!=="unavailable"&&(c<=p?t>=c&&t<p:t>=c||t<p)}),s=this.modes(),a=s.find(h=>h.startsWith("input_select.")),r=s.filter(h=>this.st(h).state==="on"),o=[...a?[[Ze.some(([h])=>h.test(this.st(a).state))?Qe(this.st(a).state):"mdi:tune-variant",this.st(a).state,`${this.name(a)}: ${this.
-st(a).state}`]]:[],...r.map(h=>[this._ownIcon(h)??this.st(h).attributes.icon??"mdi:tune-variant",i("{0} on",this.name(h)),i("{0} is on",this.name(h))])].map(([h,d,c])=>l`<button class="chip act" aria-label=${c} @click=${()=>this._go("more/mode")}>${this.ic(h)}${d}</button>`),n=t>=this._c.night_from||t<4?this.offBtn("chip","mdi:weather-night"):f;return e.length||o.length||n!==f?l`<div class="chips quick">
-          ${n}${o}${e.map(h=>l`<button class="chip ${this._ran===h.entity?"ran":""}" @click=${()=>this._run(h.entity)}>${this.ic(this._ran===h.entity?"mdi:check":h.icon??"mdi:palette")}${h.name??this.name(h.entity)}</button>`)}
+i("{0} blinds and screens open",c):`${c} ${c===1?i("blind open"):i("blinds open")}`}),d("batteries",c=>c.some(p=>this.batt(this.val(p))==="crit")?"bad":"warn","mdi:battery-alert-variant-outline",c=>i("{0} low battery",c)),!e("armed"))for(let c of h)r("","mdi:shield-check",`${n.length>1?this.name(c)+": ":""}${ae[this.st(c).state]??i("Armed away")}`,()=>this._go("security"));return a.length?l`<div class="chips">${a}</div>`:f}_run(t){this.call(t.split(".")[0],"turn_on",{},t),this._ran=t,this.requestUpdate(),
+setTimeout(()=>{this._ran=null,this.requestUpdate()},1500)}quick(){let t=new Date().getHours(),e=this._ord("scenes",$(this._c.quick_actions),h=>h.entity).filter(h=>{let d=this.st(h.entity),c=h.from??0,p=h.to??24;return d&&d.state!=="unavailable"&&(c<=p?t>=c&&t<p:t>=c||t<p)}),s=this.modes(),a=s.find(h=>h.startsWith("input_select.")),r=s.filter(h=>this.st(h).state==="on"),n=[...a?[[Ze.some(([h])=>h.test(this.st(a).state))?Qe(this.st(a).state):"mdi:tune-variant",this.st(a).state,`${this.name(a)}: ${this.
+st(a).state}`]]:[],...r.map(h=>[this._ownIcon(h)??this.st(h).attributes.icon??"mdi:tune-variant",i("{0} on",this.name(h)),i("{0} is on",this.name(h))])].map(([h,d,c])=>l`<button class="chip act" aria-label=${c} @click=${()=>this._go("more/mode")}>${this.ic(h)}${d}</button>`),o=t>=this._c.night_from||t<4?this.offBtn("chip","mdi:weather-night"):f;return e.length||n.length||o!==f?l`<div class="chips quick">
+          ${o}${n}${e.map(h=>l`<button class="chip ${this._ran===h.entity?"ran":""}" @click=${()=>this._run(h.entity)}>${this.ic(this._ran===h.entity?"mdi:check":h.icon??"mdi:palette")}${h.name??this.name(h.entity)}</button>`)}
         </div>`:f}hvac(t){let e=this._c.main_climate,s=[...$(t.climate),...e&&!$(t.climate).includes(e)&&this.areaName(e)&&[t.name,...$(t.areas)].includes(this.areaName(e))?[e]:[]],a=s.map(r=>this.ok(r)?.attributes.hvac_action);return a.some(r=>r==="heating"||r==="preheating")?["heat","mdi:fire",i("Heating now")]:a.includes("cooling")?["cool","mdi:snowflake",i("Cooling now")]:null}room(t){let e=$(t.lights).filter(d=>this.ok(d)),s=this.on(e).length,a=this.val(t.temperature),r=this.val(t.humidity),
-o=this.hvac(t);if(!e.length&&a==null&&!$(t.climate).some(d=>this.ok(d))&&!t.auto?.count)return f;let n=s?Math.round(this.on(e).reduce((d,c)=>d+xe(this.st(c)),0)/s):0,h=this._dragLight?.e===t.name?this._dragLight.v:n;return l`<div
+n=this.hvac(t);if(!e.length&&a==null&&!$(t.climate).some(d=>this.ok(d))&&!t.auto?.count)return f;let o=s?Math.round(this.on(e).reduce((d,c)=>d+xe(this.st(c)),0)/s):0,h=this._dragLight?.e===t.name?this._dragLight.v:o;return l`<div
       class="room ${h?"on":""} ${this._dragLight?.e===t.name?"drag":""}"
       style="--v:${h}%"
-      @pointerdown=${d=>e.length&&this._downRoom(d,t.name,e,n)}
+      @pointerdown=${d=>e.length&&this._downRoom(d,t.name,e,o)}
     >
       <button
         class="open"
@@ -6335,18 +6367,18 @@ o=this.hvac(t);if(!e.length&&a==null&&!$(t.climate).some(d=>this.ok(d))&&!t.auto
       </div>
       <b class="rn">${t.name}</b>
       <div class="rm">
-        ${a==null?f:l`<span class="big-t">${this.ic("mdi:thermometer")}${o?l`<ha-icon class="hv ${o[0]}" .icon=${o[1]} role="img" aria-label=${o[2]}></ha-icon>`:f}${O(a)}°</span>`}${r==null?f:l`<span class="hu ${r>(this._c.humidity_limit??65)?"high":""}">${this.ic(r>(this._c.humidity_limit??65)?"mdi:water-alert":"mdi:water-percent")}${O(r,0)}${rt()}${r>(this._c.humidity_limit??65)?i(" high"):""}</span>`}${h?l`<span class="li">${this.ic("mdi:lightbulb-on")}${h}${rt()}</span>`:e.length?l`<span class="li">${this.
+        ${a==null?f:l`<span class="big-t">${this.ic("mdi:thermometer")}${n?l`<ha-icon class="hv ${n[0]}" .icon=${n[1]} role="img" aria-label=${n[2]}></ha-icon>`:f}${O(a)}°</span>`}${r==null?f:l`<span class="hu ${r>(this._c.humidity_limit??65)?"high":""}">${this.ic(r>(this._c.humidity_limit??65)?"mdi:water-alert":"mdi:water-percent")}${O(r,0)}${rt()}${r>(this._c.humidity_limit??65)?i(" high"):""}</span>`}${h?l`<span class="li">${this.ic("mdi:lightbulb-on")}${h}${rt()}</span>`:e.length?l`<span class="li">${this.
 ic("mdi:lightbulb-off-outline")}${i("Off")}</span>`:f}
       </div>
-    </div>`}rooms(){let t=!!this._pref?.grouped,e=this.floors(),s=e.filter(n=>n.name!==i("Other")).length>0,a=this._edit,r=l`<div class="tools">
+    </div>`}rooms(){let t=!!this._pref?.grouped,e=this.floors(),s=e.filter(o=>o.name!==i("Other")).length>0,a=this._edit,r=l`<div class="tools">
       ${s?l`<button class="tb" aria-pressed=${t} @click=${()=>this._setPref({grouped:!t})}>${this.ic("mdi:layers-outline")}${i("Floors")}</button>`:f}
-    </div>`,o=(n,h)=>a?this.sorter("room-"+h,n.map(d=>({id:d.name,name:d.name,edit:()=>this._look={room:d.name,name:d.name,icon:this._pref?.roomIcons?.[d.name]??"",from:d.icon}})),d=>this._saveRooms(d),d=>this.eye(d,()=>this._hideRoom(d))):l`<div class="rooms">
-            ${it(n,d=>d.name,d=>this.room(d))}
+    </div>`,n=(o,h)=>a?this.sorter("room-"+h,o.map(d=>({id:d.name,name:d.name,edit:()=>this._look={room:d.name,name:d.name,icon:this._pref?.roomIcons?.[d.name]??"",from:d.icon}})),d=>this._saveRooms(d),d=>this.eye(d,()=>this._hideRoom(d))):l`<div class="rooms">
+            ${it(o,d=>d.name,d=>this.room(d))}
           </div>`;return l`${this.head(i("Rooms"),r)}${t&&a?l`<h3 class="lbl">${i("Floors")}</h3>
-            ${this.sorter("floors",e.map(n=>({id:n.name,name:n.name})),n=>this._setPref({floors:n}))}`:f}${t?it(e,n=>n.name,n=>l`<div class="floor"><h3>${n.name}</h3></div>
-                ${o(n.rooms,n.name)}`):o(this._c.rooms,"all")}`}media(){let t=this.byDomain("media_player",e=>["playing","paused"].includes(e.state),this._c.media);return t.length?l`${this.head(i("Now playing"))}
+            ${this.sorter("floors",e.map(o=>({id:o.name,name:o.name})),o=>this._setPref({floors:o}))}`:f}${t?it(e,o=>o.name,o=>l`<div class="floor"><h3>${o.name}</h3></div>
+                ${n(o.rooms,o.name)}`):n(this._c.rooms,"all")}`}media(){let t=this.byDomain("media_player",e=>["playing","paused"].includes(e.state),this._c.media);return t.length?l`${this.head(i("Now playing"))}
       <div class="stack">
-        ${t.map(e=>{let s=this.st(e),a=s.attributes,r=o=>()=>this.call("media_player",o,{},e);return l`<div class="card media">
+        ${t.map(e=>{let s=this.st(e),a=s.attributes,r=n=>()=>this.call("media_player",n,{},e);return l`<div class="card media">
             ${a.entity_picture?l`<img src=${a.entity_picture} alt="" />`:l`<span class="art">${this.ic("mdi:music")}</span>`}<button
               class="grow"
               @click=${()=>this.info(e)}
@@ -6368,31 +6400,31 @@ ic("mdi:lightbulb-off-outline")}${i("Off")}</span>`:f}
       </select></label
     >`}topCards(){let t=this._c,e=[],s=d=>d===i("Today")||d===i("Tomorrow"),a=d=>d.replace(/^./,c=>c.toUpperCase()),r=(d,c,p,u,m,v,g)=>e.push(l`<button class="card tk ${d}" aria-label=${g??`${p}: ${u}`} @click=${v}>
             <span class="tki">${c}</span><span class="tkt"><span>${p}</span><b>${u}</b><em>${m}</em></span>
-          </button>`),o=this.ok(this.wxE);if(o){let d=this._outTemp(),c=this.outlook(),p=(wt[o.state]??[o.state])[0],u=c?.tags??[];r("vr2",this.wxi(o.state,new Date),i("Weather|card"),l`${d==null?"":`${O(Math.round(d)||0,0)}°, `}${p.toLowerCase()}`,l`${c?c.text.replace(i("around "),""):""}${u.map(([m,v])=>l`<i>${this.ic(m)}${v}</i>`)}`,()=>this._go("weather"),i("Weather, {0}",[d==null?"":i("{0} degrees",O(Math.round(d)||0,0)),p,c?.text,...u.map(m=>m[1])].filter(Boolean).join(", ")))}if(this.val(
-t.electricity_price)!=null){let d=this.priceLevel(),c=this._w(t.power),p=O(this.priceNow().v,2);r(d?"p-"+d[0]:"",this.ic("mdi:lightning-bolt"),i("Energy"),i("{0} {cur}/kWh",p),c==null?this.scheme()==="norgespris"?i("Norgespris"):d?{low:i("Cheap now"),mid:i("Normal price"),high:i("Expensive now")}[d[0]]:i("Per kWh"):i("Using {0} W now",O(c,0)),()=>this._go("energy"))}let n=this.ok(t.mail);if(n){let d=this.mailDays()[0],c=d?this._when(d):n.state;r(s(c)?"near":"",this.ic(c===i("Today")?"mdi:email":
+          </button>`),n=this.ok(this.wxE);if(n){let d=this._outTemp(),c=this.outlook(),p=(wt[n.state]??[n.state])[0],u=c?.tags??[];r("vr2",this.wxi(n.state,new Date),i("Weather|card"),l`${d==null?"":`${O(Math.round(d)||0,0)}°, `}${p.toLowerCase()}`,l`${c?c.text.replace(i("around "),""):""}${u.map(([m,v])=>l`<i>${this.ic(m)}${v}</i>`)}`,()=>this._go("weather"),i("Weather, {0}",[d==null?"":i("{0} degrees",O(Math.round(d)||0,0)),p,c?.text,...u.map(m=>m[1])].filter(Boolean).join(", ")))}if(this.val(
+t.electricity_price)!=null){let d=this.priceLevel(),c=this._w(t.power),p=O(this.priceNow().v,2);r(d?"p-"+d[0]:"",this.ic("mdi:lightning-bolt"),i("Energy"),i("{0} {cur}/kWh",p),c==null?this.scheme()==="norgespris"?i("Norgespris"):d?{low:i("Cheap now"),mid:i("Normal price"),high:i("Expensive now")}[d[0]]:i("Per kWh"):i("Using {0} W now",O(c,0)),()=>this._go("energy"))}let o=this.ok(t.mail);if(o){let d=this.mailDays()[0],c=d?this._when(d):o.state;r(s(c)?"near":"",this.ic(c===i("Today")?"mdi:email":
 "mdi:email-outline"),i("Mail"),c,d?new Date(d+"T12:00").toLocaleDateString(V(),{day:"numeric",month:"long"}):"",()=>d?this._mailOpen=!0:this.info(t.mail))}let h=this.nextPickup();if(h){let d=this._when(h.iso),c=h.P.map(u=>u.name.toLowerCase()),p=c.length>1?c.slice(0,-1).join(", ")+i(" and ")+c.at(-1):c[0];r(`waste ${s(d)?"near":""}`,h.P.map(u=>this.wimg(u)),i("Waste"),d,a(p),()=>this.waste().length?this._wasteOpen=!0:this.info(h.P[0].e),i("Waste collection {0}: {1}",d.toLowerCase(),p))}return e.
-length?l`<div class="tkk">${e}</div>`:f}_tabs(){let t=this._c,e=$(t.rooms),s={climate:()=>this.ok(t.main_climate)||e.some(a=>$(a.climate).length||$(a.blinds).length||a.temperature||a.humidity),energy:()=>this.ok(t.electricity_price)||this.ok(t.power)||t.meter||this._energyDevices().length,security:()=>$(t.alarm).length||$(t.locks).length||$(t.garage_door).length||this.doors().length||this.dangers().length||this.byDomain("camera",void 0,t.cameras).length};return $e.filter(([a])=>!s[a]||s[a]())}_house(t,e){
+length?l`<div class="tkk">${e}</div>`:f}_tabs(){let t=this._c,e=$(t.rooms),s={climate:()=>this.ok(t.main_climate)||e.some(a=>$(a.climate).length||$(a.blinds).length||a.temperature||a.humidity),energy:()=>this.ok(t.electricity_price)||this.ok(t.power)||t.meter||this._energyDevices().length,security:()=>$(t.alarm).length||$(t.locks).length||$(t.garage_door).length||this.doors().length||this.dangers().length||this.byDomain("camera",void 0,t.cameras).length};return ye.filter(([a])=>!s[a]||s[a]())}_house(t,e){
 let s=e.meter??Object.keys(t.states).find(a=>/^sensor\..+_monthuse$/.test(a)&&t.states[a.replace(/_monthuse$/,"_dayuse")]&&!t.entities[a]?.hidden)?.replace(/_monthuse$/,"");return{meter:s,power:e.power??[s&&`${s}_w`,this._gridPower].find(a=>a&&t.states[a])}}async _loadGrid(){try{let t=await this._hass.callWS({type:"energy/get_prefs"}),e=$(t?.energy_sources).filter(d=>d.type==="grid"),s={rate:[],from:[]},a=d=>d&&typeof d=="object"&&Object.entries(d).forEach(([c,p])=>typeof p=="string"?c==="stat_r\
-ate"?s.rate.push(p):c==="stat_energy_from"?s.from.push(p):0:a(p));a(e);let r=this._hass,o=s.from.map(d=>r.entities?.[d]?.device_id).filter(Boolean),n=s.from.find(d=>r.states[d]),h=s.rate.find(d=>r.states[d])??Object.keys(r.states).find(d=>this._isPower(d)&&o.includes(r.entities?.[d]?.device_id));if(this._gridEnergy=n,!h||h===this._gridPower)return n&&this.requestUpdate();this._gridPower=h,this._rebuild(),this.requestUpdate()}catch{}}_isPower(t){let e=this._hass.states[t]?.attributes;return t.startsWith(
+ate"?s.rate.push(p):c==="stat_energy_from"?s.from.push(p):0:a(p));a(e);let r=this._hass,n=s.from.map(d=>r.entities?.[d]?.device_id).filter(Boolean),o=s.from.find(d=>r.states[d]),h=s.rate.find(d=>r.states[d])??Object.keys(r.states).find(d=>this._isPower(d)&&n.includes(r.entities?.[d]?.device_id));if(this._gridEnergy=o,!h||h===this._gridPower)return o&&this.requestUpdate();this._gridPower=h,this._rebuild(),this.requestUpdate()}catch{}}_isPower(t){let e=this._hass.states[t]?.attributes;return t.startsWith(
 "sensor.")&&(e?.device_class==="power"||e?.device_class===void 0)&&["W","kW"].includes(e?.unit_of_measurement)}_w(t){let e=this.val(t);return e==null?void 0:e*(this.st(t).attributes.unit_of_measurement==="kW"?1e3:1)}_measured(){let t=this._hass,e=Object.keys(t.states).length,s=this._measuredC;if(s&&s.e===t.entities&&s.d===t.devices&&s.n===e)return s.l;let a=h=>{let d=t.devices?.[t.entities?.[h]?.device_id];for(let c=0;d&&t.devices[d.parent_device_id]&&c<5;c++)d=t.devices[d.parent_device_id];return d},
-r=new Map,o=["climate","water_heater","humidifier","fan","switch","light"];for(let h of Object.keys(t.states)){let d=t.entities?.[h],c=h.split(".")[0];if(!d||d.hidden||d.entity_category||c!=="sensor"&&!o.includes(c))continue;let p=a(h);if(!p)continue;let u=r.get(p.id)??r.set(p.id,{name:p.name_by_user||p.name,power:[],control:[]}).get(p.id);this._isPower(h)?u.power.push(h):c!=="sensor"&&!/child_?lock|barnesikring|_led|indicat|do_not_disturb/.test(h)&&u.control.push(h)}let n=[...r.values()].filter(
-h=>h.power.length).map(h=>{let d=u=>(Zt.includes(t.states[u].state)?10:0)+o.indexOf(u.split(".")[0]),c=h.control.sort((u,m)=>d(u)-d(m))[0],p=h.control.filter(u=>u.startsWith("switch.")).map(u=>[u,h.power.find(m=>m.split(".")[1].startsWith(u.split(".")[1]+"_"))]);return p.length>1&&p.every(([,u])=>u)?p.map(([u,m])=>({id:u,switch:u,power:m})):[{id:c??h.power[0],switch:c,power:h.power[0],sensors:h.power,name:h.name}]}).flat();return this._measuredC={e:t.entities,d:t.devices,n:e,l:n},n}_energyDevices(){
-let t=this._c,e=this._hass.entities?.[t.power]?.device_id,s=n=>{let h=this._pref?.overrides?.[n.id]??{},d=(n.switch??n.id).split(".")[0],c=h.name||this._base?.names?.[n.id]||n.name||this.short(n.id);return{...n,name:c,icon:this._ownIcon(n.id)??this._hass.states[n.id]?.attributes.icon??ee(c,{climate:"mdi:radiator",light:"mdi:lightbulb-outline",sensor:"mdi:flash",fan:"mdi:fan",water_heater:"mdi:water-boiler"}[d]??"mdi:power-plug")}},a=this._measured(),r=this._base?.devices?$(t.devices).map(n=>({...n,
-id:n.switch})):a.filter(n=>n.switch&&n.power!==t.power&&!(e&&this._hass.entities?.[n.power]?.device_id===e)).map(s);for(let n of $(this._pref?.lister?.["usage-own"])){if(!this._hass.states[n]||r.some(c=>c.id===n||c.power===n))continue;let h=a.find(c=>c.id===n||c.power===n),d=n.startsWith("sensor.");r.push({...s(h&&!r.some(c=>c.id===h.id)?{...h,id:n}:{id:n,switch:d?void 0:n,power:d?n:void 0}),own:!0})}let o=n=>{let h=this._isLinked(n.id)&&this._pref.belongs[n.id],d=h&&this._full.rooms.find(c=>[...$(
-c.auto?.appliances),...$(c.auto?.media)].includes(h.to));return h?{...n,name:d?this._roomName(d,h.to):this.name(h.to),switch:h.control?n.switch:void 0,power:n.power??this._link(h.to)?.power}:n};return r.map(o).filter(n=>!Z(n.id,t.hide)&&!(n.power&&Z(n.power,t.hide)))}_addUsage(){let t=new Set(this._energyDevices().flatMap(e=>[e.id,e.switch,e.power]));this._pick={title:i("Add to Usage"),ids:e=>Object.keys(this._hass.states).filter(s=>!t.has(s)&&s!==this._c.power&&(this._isPower(s)||e&&/^(switch|climate|light|fan|water_heater|humidifier|input_boolean)\./.
-test(s))),hint:i("Power sensors are listed. Search to find other devices too."),run:e=>{t.add(e);let s=this._pref?.hidden??{},a=this._measured().find(o=>o.power===e||o.id===e),r=[e,a?.id].filter(o=>o&&s[o]);r.length&&this._setPref({hidden:{...s,...Object.fromEntries(r.map(o=>[o,!1]))}}),this._energyDevices().some(o=>o.id===e||o.power===e)||this._saveList("usage-own",[...$(this._pref?.lister?.["usage-own"]),e])}}}subs(t,e){let s=e.filter(o=>o&&o[2]),a=s.find(o=>o[0]===this._sub)??s[0];this._subNow=
+r=new Map,n=["climate","water_heater","humidifier","fan","switch","light"];for(let h of Object.keys(t.states)){let d=t.entities?.[h],c=h.split(".")[0];if(!d||d.hidden||d.entity_category||c!=="sensor"&&!n.includes(c))continue;let p=a(h);if(!p)continue;let u=r.get(p.id)??r.set(p.id,{name:p.name_by_user||p.name,power:[],control:[]}).get(p.id);this._isPower(h)?u.power.push(h):c!=="sensor"&&!/child_?lock|barnesikring|_led|indicat|do_not_disturb/.test(h)&&u.control.push(h)}let o=[...r.values()].filter(
+h=>h.power.length).map(h=>{let d=u=>(te.includes(t.states[u].state)?10:0)+n.indexOf(u.split(".")[0]),c=h.control.sort((u,m)=>d(u)-d(m))[0],p=h.control.filter(u=>u.startsWith("switch.")).map(u=>[u,h.power.find(m=>m.split(".")[1].startsWith(u.split(".")[1]+"_"))]);return p.length>1&&p.every(([,u])=>u)?p.map(([u,m])=>({id:u,switch:u,power:m})):[{id:c??h.power[0],switch:c,power:h.power[0],sensors:h.power,name:h.name}]}).flat();return this._measuredC={e:t.entities,d:t.devices,n:e,l:o},o}_energyDevices(){
+let t=this._c,e=this._hass.entities?.[t.power]?.device_id,s=o=>{let h=this._pref?.overrides?.[o.id]??{},d=(o.switch??o.id).split(".")[0],c=h.name||this._base?.names?.[o.id]||o.name||this.short(o.id);return{...o,name:c,icon:this._ownIcon(o.id)??this._hass.states[o.id]?.attributes.icon??se(c,{climate:"mdi:radiator",light:"mdi:lightbulb-outline",sensor:"mdi:flash",fan:"mdi:fan",water_heater:"mdi:water-boiler"}[d]??"mdi:power-plug")}},a=this._measured(),r=this._base?.devices?$(t.devices).map(o=>({...o,
+id:o.switch})):a.filter(o=>o.switch&&o.power!==t.power&&!(e&&this._hass.entities?.[o.power]?.device_id===e)).map(s);for(let o of $(this._pref?.lister?.["usage-own"])){if(!this._hass.states[o]||r.some(c=>c.id===o||c.power===o))continue;let h=a.find(c=>c.id===o||c.power===o),d=o.startsWith("sensor.");r.push({...s(h&&!r.some(c=>c.id===h.id)?{...h,id:o}:{id:o,switch:d?void 0:o,power:d?o:void 0}),own:!0})}let n=o=>{let h=this._isLinked(o.id)&&this._pref.belongs[o.id],d=h&&this._full.rooms.find(c=>[...$(
+c.auto?.appliances),...$(c.auto?.media)].includes(h.to));return h?{...o,name:d?this._roomName(d,h.to):this.name(h.to),switch:h.control?o.switch:void 0,power:o.power??this._link(h.to)?.power}:o};return r.map(n).filter(o=>!Z(o.id,t.hide)&&!(o.power&&Z(o.power,t.hide)))}_addUsage(){let t=new Set(this._energyDevices().flatMap(e=>[e.id,e.switch,e.power]));this._pick={title:i("Add to Usage"),ids:e=>Object.keys(this._hass.states).filter(s=>!t.has(s)&&s!==this._c.power&&(this._isPower(s)||e&&/^(switch|climate|light|fan|water_heater|humidifier|input_boolean)\./.
+test(s))),hint:i("Power sensors are listed. Search to find other devices too."),run:e=>{t.add(e);let s=this._pref?.hidden??{},a=this._measured().find(n=>n.power===e||n.id===e),r=[e,a?.id].filter(n=>n&&s[n]);r.length&&this._setPref({hidden:{...s,...Object.fromEntries(r.map(n=>[n,!1]))}}),this._energyDevices().some(n=>n.id===e||n.power===e)||this._saveList("usage-own",[...$(this._pref?.lister?.["usage-own"]),e])}}}subs(t,e){let s=e.filter(n=>n&&n[2]),a=s.find(n=>n[0]===this._sub)??s[0];this._subNow=
 a?.[0];let r=this._edit&&a?.[3];return l`<header>
         <h1>${t}</h1>
         ${this.corner(!!a)}
       </header>
-      ${s.length>1?l`<div class="filter subs" role="group" aria-label="${i("Choose view")}">${s.map(([o,n])=>l`<button aria-pressed=${a[0]===o} @click=${()=>this._go(`${this._tab}/${o}`)}>${this.ic(os[o]??"mdi:circle-small")}<span>${n}</span></button>`)}</div>`:f}
-      ${a?l`<div class="subpage">${this.withOwn(this._page(),this._edit?r?l`<div class="narrow">${a[3]()}</div>`:f:a[2]())}</div>`:this.empty(i("Nothing to show here."))}`}item(t,e){let s=this.ok(t),a=t.split(".")[0];if(!s)return f;let r=Number.isNaN(Number(s.state))?void 0:s.attributes.unit_of_measurement,o=Number.isNaN(Number(s.state))||s.state===""?this._hass.formatEntityState?.(s)??s.state:Number(s.state).toLocaleString(V(),{maximumFractionDigits:2}),n=a==="input_number"||a==="number",h=n&&this.
-_asField(t),d=p=>n?this._putNum(t,Math.round((Number(s.state)+p*(s.attributes.step??1))*1e6)/1e6):this.call(a,p>0?"increment":"decrement",{},t),c=!h&&(n||a==="counter");return l`<div class="row">
+      ${s.length>1?l`<div class="filter subs" role="group" aria-label="${i("Choose view")}">${s.map(([n,o])=>l`<button aria-pressed=${a[0]===n} @click=${()=>this._go(`${this._tab}/${n}`)}>${this.ic(ns[n]??"mdi:circle-small")}<span>${o}</span></button>`)}</div>`:f}
+      ${a?l`<div class="subpage">${this.withOwn(this._page(),this._edit?r?l`<div class="narrow">${a[3]()}</div>`:f:a[2]())}</div>`:this.empty(i("Nothing to show here."))}`}item(t,e){let s=this.ok(t),a=t.split(".")[0];if(!s)return f;let r=Number.isNaN(Number(s.state))?void 0:s.attributes.unit_of_measurement,n=Number.isNaN(Number(s.state))||s.state===""?this._hass.formatEntityState?.(s)??s.state:Number(s.state).toLocaleString(V(),{maximumFractionDigits:2}),o=a==="input_number"||a==="number",h=o&&this.
+_asField(t),d=p=>o?this._putNum(t,Math.round((Number(s.state)+p*(s.attributes.step??1))*1e6)/1e6):this.call(a,p>0?"increment":"decrement",{},t),c=!h&&(o||a==="counter");return l`<div class="row">
       <button class="ri" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
         ${this.ic(this._ownIcon(t)??s.attributes.icon??{counter:"mdi:counter",input_number:"mdi:numeric",number:"mdi:numeric",input_select:"mdi:form-select",select:"mdi:form-select",fan:"mdi:fan",media_player:"mdi:speaker",vacuum:"mdi:robot-vacuum",scene:"mdi:palette",script:"mdi:script-text-outline",automation:"mdi:robot",switch:"mdi:toggle-switch-outline",input_boolean:"mdi:toggle-switch-outline"}[a]??"mdi:information-outline")}</button
       ><button class="grow" @click=${()=>this.info(t)}>
         <b>${this.name(t)}</b
-        >${c||h||a==="input_select"||a==="select"?f:l`<span>${a==="binary_sensor"?this._text(t):{on:i("On"),off:i("Off")}[s.state]??o}${r==="%"?rt():r?" "+r:""}</span>`}
+        >${c||h||a==="input_select"||a==="select"?f:l`<span>${a==="binary_sensor"?this._text(t):{on:i("On"),off:i("Off")}[s.state]??n}${r==="%"?rt():r?" "+r:""}</span>`}
       </button>
       ${h?l`<label class="field"
               ><input
@@ -6407,7 +6439,7 @@ _asField(t),d=p=>n?this._putNum(t,Math.round((Number(s.state)+p*(s.attributes.st
               />${r?l`<span>${r}</span>`:f}</label
             >`:c?l`<div class="step">
                 <button aria-label="${i("Less")}" @click=${()=>d(-1)}>${this.ic("mdi:minus")}</button
-                ><b>${o}${r?l`<small>${r==="%"?rt():` ${r}`}</small>`:f}</b
+                ><b>${n}${r?l`<small>${r==="%"?rt():` ${r}`}</small>`:f}</b
                 ><button aria-label="${i("More")}" @click=${()=>d(1)}>${this.ic("mdi:plus")}</button>
               </div>`:a==="input_select"||a==="select"?l`<select aria-label=${this.name(t)} @change=${p=>this.call(a,"select_option",{option:p.target.value},t)}>
                   ${s.attributes.options.map(p=>l`<option ?selected=${p===s.state}>${p}</option>`)}
@@ -6423,23 +6455,23 @@ _asField(t),d=p=>n?this._putNum(t,Math.round((Number(s.state)+p*(s.attributes.st
                       ${Q}
                     </button>`:f}
     </div>`}_ownName(t){let e=this._pref?.overrides?.[t]?.name;return e||t.startsWith("cover.")?e??this.name(t):this.st(t)?.attributes.friendly_name??this.name(t)}_roomName(t,e){return this._c.names?.[e]??t.auto?.name[e]??(e.startsWith("binary_sensor.")?this.short(e):this.name(e))}_text(t){let e=this.ok(t);if(!e)return;let s=e.attributes.device_class,a=e.attributes.unit_of_measurement,r=Number(e.state);return t.startsWith("binary_sensor.")?Ft.includes(s)?e.state==="on"?i("Motion"):i("No motion"):
-e.state==="on"?i("On"):i("Off"):e.state===""||Number.isNaN(r)?this._hass.formatEntityState?.(e)??e.state:s==="temperature"?`${O(r)}°`:`${O(r,0)}${a==="%"?rt():a?" "+({lx:"lux",mL:"ml"}[a]??a):""}`}safetyRow(t,e){if(!/^(lock|cover|binary_sensor)\./.test(e))return this.anyRow(e);let s=this.ok(e),a=s?.attributes,r=this._roomName(t,e),o=e.split(".")[0],n=o!=="lock"||$(this._c.locks).includes(e),h="mdi:help-circle-outline",d=i("Unavailable"),c=!s,p=f;if(o==="lock"){let S=s?.state==="locked";h=S?"mdi\
-:lock":"mdi:lock-open-variant",d=s?se[s.state]??s.state:d,c=!s||n&&!S||s.state==="jammed",s&&(p=l`<button
+e.state==="on"?i("On"):i("Off"):e.state===""||Number.isNaN(r)?this._hass.formatEntityState?.(e)??e.state:s==="temperature"?`${O(r)}°`:`${O(r,0)}${a==="%"?rt():a?" "+({lx:"lux",mL:"ml"}[a]??a):""}`}safetyRow(t,e){if(!/^(lock|cover|binary_sensor)\./.test(e))return this.anyRow(e);let s=this.ok(e),a=s?.attributes,r=this._roomName(t,e),n=e.split(".")[0],o=n!=="lock"||$(this._c.locks).includes(e),h="mdi:help-circle-outline",d=i("Unavailable"),c=!s,p=f;if(n==="lock"){let S=s?.state==="locked";h=S?"mdi\
+:lock":"mdi:lock-open-variant",d=s?re[s.state]??s.state:d,c=!s||o&&!S||s.state==="jammed",s&&(p=l`<button
           class="pill"
           aria-label="${S?i("Unlock"):i("Lock")} ${r}"
           @click=${()=>S?this.ask(i("Unlock {0}?",r.toLowerCase()),i("Unlock"),()=>this.call("lock","unlock",{},e)):this.call("lock","lock",{},e)}
         >
           ${this.ic(S?"mdi:lock-open-variant":"mdi:lock")}${S?i("Unlock"):i("Lock")}
-        </button>`)}else if(o==="cover"){let S=s?.state==="closed";h=S?"mdi:garage-variant":"mdi:garage-open-variant",d=s?zt[s.state]??s.state:d,c=!S,s&&(p=l`<button
+        </button>`)}else if(n==="cover"){let S=s?.state==="closed";h=S?"mdi:garage-variant":"mdi:garage-open-variant",d=s?zt[s.state]??s.state:d,c=!S,s&&(p=l`<button
           class="pill"
           aria-label="${S?i("Open|verb"):i("Close")} ${r}"
           @click=${()=>this.ask(S?i("Open {0}?",r.toLowerCase()):i("Close {0}?",r.toLowerCase()),S?i("Open|verb"):i("Close"),()=>this.call("cover",S?"open_cover":"close_cover",{},e))}
         >
           ${this.ic(S?"mdi:arrow-up":"mdi:arrow-down")}${S?i("Open|verb"):i("Close")}
-        </button>`)}else if(s){let S=nt[a.device_class];c=s.state==="on",h=S?S[2]:c?"mdi:door-open":"mdi:door-closed",d=S?S[c?1:0]:c?i("Open"):i("Closed")}else h=nt[this.st(e)?.attributes.device_class]?.[2]??"mdi:help-circle-outline";let u=this._batteryOf(e),m=c&&s&&!nt[a.device_class]?this.changedAt(e):null,v=[t.name?null:this.areaName(e),p===f?null:t.name||!this.areaName(e)?d:d.toLowerCase(),m?`${p===f&&(t.name||!this.areaName(e))?i("Since"):i("since")} ${m}`:null].filter(Boolean).join(", "),g=u!=
+        </button>`)}else if(s){let S=ot[a.device_class];c=s.state==="on",h=S?S[2]:c?"mdi:door-open":"mdi:door-closed",d=S?S[c?1:0]:c?i("Open"):i("Closed")}else h=ot[this.st(e)?.attributes.device_class]?.[2]??"mdi:help-circle-outline";let u=this._batteryOf(e),m=c&&s&&!ot[a.device_class]?this.changedAt(e):null,v=[t.name?null:this.areaName(e),p===f?null:t.name||!this.areaName(e)?d:d.toLowerCase(),m?`${p===f&&(t.name||!this.areaName(e))?i("Since"):i("since")} ${m}`:null].filter(Boolean).join(", "),g=u!=
 null&&Number(u)<=(this._c.battery_threshold??20);return l`<div class="row ${c?"isopen":""}">
       <button
-        class="ri ${!c&&n&&(o==="lock"||o==="cover")?"safe":""}"
+        class="ri ${!c&&o&&(n==="lock"||n==="cover")?"safe":""}"
         aria-label="${i("{0} in Home Assistant",this.name(e))}"
         @click=${()=>this.info(e)}
       >
@@ -6448,15 +6480,15 @@ null&&Number(u)<=(this._c.battery_threshold??20);return l`<div class="row ${c?"i
         <b>${r}</b
         >${v||g?l`<span>${v}${g?l`${v?", ":""}<em class="lowbatt">${i("battery")} ${O(Number(u),0)}${rt()}</em>`:f}</span>`:f}</button
       >${p===f?l`<span class="tag ${c?"bad":""}">${d}</span>`:p}
-    </div>`}type(t,e){let s=this.ok(e),a=e.split(".")[0],r=this._roomName(t,e),o=s?.attributes??{},n=s?.state,h=(c,p,u,m)=>({l:c,i:p,go:()=>m?this.ask(m,c,()=>this.call(a,u,{},e)):this.call(a,u,{},e)}),d=r.toLowerCase();return a==="valve"?{icon:n==="closed"?"mdi:valve-closed":"mdi:valve-open",runtime:n==="open",text:{open:i("Open"),closed:i("Shut"),opening:i("Opening"),closing:i("Shutting")}[n]??i("Unavailable"),button:s?n==="closed"?h(i("Open|verb"),"mdi:valve-open","open_valve",i("Open {0}?",d)):
-h(i("Shut|verb"),"mdi:valve-closed","close_valve",i("Shut {0}?",d)):null}:a==="lawn_mower"?{icon:"mdi:robot-mower-outline",runtime:n==="mowing",text:{mowing:i("Mowing"),docked:i("Docked"),paused:i("Paused"),returning:i("Returning to dock|mower"),error:i("Error")}[n]??i("Unavailable"),button:s?n==="mowing"?h(i("Dock"),"mdi:home-import-outline","dock"):h(i("Start"),"mdi:play","start_mowing"):null}:a==="water_heater"?{icon:"mdi:water-boiler",runtime:!1,text:s?[{off:i("Off"),eco:i("Eco"),electric:i(
-"Electric"),gas:i("Gas"),heat_pump:i("Heat pump"),high_demand:i("High demand"),performance:i("Powerful")}[n]??n,o.current_temperature!=null?i("now {0}°",O(o.current_temperature,0)):null,o.temperature!=null?i("target {0}°",O(o.temperature,0)):null].filter(Boolean).join(", "):i("Unavailable")}:a==="fan"?{icon:"mdi:fan",runtime:n==="on",switch:!0,text:n==="on"?o.percentage?i("On, {0}%",O(o.percentage,0)):i("On"):n==="off"?i("Off"):i("Unavailable")}:a==="humidifier"?{icon:o.device_class==="dehumid\
-ifier"?"mdi:air-humidifier-off":"mdi:air-humidifier",runtime:n==="on",switch:!0,text:n==="on"?o.humidity?i("On, target {0}%",O(o.humidity,0)):i("On"):n==="off"?i("Off"):i("Unavailable")}:null}appliance(t,e){if(e.startsWith("vacuum."))return this.robotRow(e,"room-"+t.name);if(/^(valve|lawn_mower|water_heater)\./.test(e)){let v=this.type(t,e),g=this._roomName(t,e);return l`<div class="row">
+    </div>`}type(t,e){let s=this.ok(e),a=e.split(".")[0],r=this._roomName(t,e),n=s?.attributes??{},o=s?.state,h=(c,p,u,m)=>({l:c,i:p,go:()=>m?this.ask(m,c,()=>this.call(a,u,{},e)):this.call(a,u,{},e)}),d=r.toLowerCase();return a==="valve"?{icon:o==="closed"?"mdi:valve-closed":"mdi:valve-open",runtime:o==="open",text:{open:i("Open"),closed:i("Shut"),opening:i("Opening"),closing:i("Shutting")}[o]??i("Unavailable"),button:s?o==="closed"?h(i("Open|verb"),"mdi:valve-open","open_valve",i("Open {0}?",d)):
+h(i("Shut|verb"),"mdi:valve-closed","close_valve",i("Shut {0}?",d)):null}:a==="lawn_mower"?{icon:"mdi:robot-mower-outline",runtime:o==="mowing",text:{mowing:i("Mowing"),docked:i("Docked"),paused:i("Paused"),returning:i("Returning to dock|mower"),error:i("Error")}[o]??i("Unavailable"),button:s?o==="mowing"?h(i("Dock"),"mdi:home-import-outline","dock"):h(i("Start"),"mdi:play","start_mowing"):null}:a==="water_heater"?{icon:"mdi:water-boiler",runtime:!1,text:s?[{off:i("Off"),eco:i("Eco"),electric:i(
+"Electric"),gas:i("Gas"),heat_pump:i("Heat pump"),high_demand:i("High demand"),performance:i("Powerful")}[o]??o,n.current_temperature!=null?i("now {0}°",O(n.current_temperature,0)):null,n.temperature!=null?i("target {0}°",O(n.temperature,0)):null].filter(Boolean).join(", "):i("Unavailable")}:a==="fan"?{icon:"mdi:fan",runtime:o==="on",switch:!0,text:o==="on"?n.percentage?i("On, {0}%",O(n.percentage,0)):i("On"):o==="off"?i("Off"):i("Unavailable")}:a==="humidifier"?{icon:n.device_class==="dehumid\
+ifier"?"mdi:air-humidifier-off":"mdi:air-humidifier",runtime:o==="on",switch:!0,text:o==="on"?n.humidity?i("On, target {0}%",O(n.humidity,0)):i("On"):o==="off"?i("Off"):i("Unavailable")}:null}appliance(t,e){if(e.startsWith("vacuum."))return this.robotRow(e,"room-"+t.name);if(/^(valve|lawn_mower|water_heater)\./.test(e)){let v=this.type(t,e),g=this._roomName(t,e);return l`<div class="row">
         <button class="ri ${v.runtime?"act":""}" aria-label="${i("{0} in Home Assistant",this.name(e))}" @click=${()=>this.info(e)}>
           ${this.ic(this._ownIcon(e)??v.icon)}</button
         ><button class="grow" @click=${()=>this.info(e)}><b>${g}</b><span>${v.text}${this._linkText(e)}</span></button
         >${v.button?l`<button class="pill" aria-label="${v.button.l}, ${g}" @click=${v.button.go}>${this.ic(v.button.i)}${v.button.l}</button>`:f}
-      </div>`}let s=t.auto.info[e],a=this._roomName(t,e);if(!s)return this.item(e);let r=s.c,o=r?.switch??(s.prog?null:e),n=o&&this.ok(o),h=n?.state==="on",d=r&&this._w(r.power),c=s.prog&&this.ok(s.prog),p=c?.state,u=p==="run"||(d??0)>=5,m=[];if(c){if(m.push(te[p]??this._hass.formatEntityState?.(c)??p),["run","pause"].includes(p)){let v=this.val(s.remaining),g=this.st(s.remaining)?.attributes.unit_of_measurement,S=v==null?null:Math.round(v*({h:60,min:1,s:1/60}[g]??1));S?m.push(S>=60?i("{0} h {1}\
+      </div>`}let s=t.auto.info[e],a=this._roomName(t,e);if(!s)return this.item(e);let r=s.c,n=r?.switch??(s.prog?null:e),o=n&&this.ok(n),h=o?.state==="on",d=r&&this._w(r.power),c=s.prog&&this.ok(s.prog),p=c?.state,u=p==="run"||(d??0)>=5,m=[];if(c){if(m.push(ie[p]??this._hass.formatEntityState?.(c)??p),["run","pause"].includes(p)){let v=this.val(s.remaining),g=this.st(s.remaining)?.attributes.unit_of_measurement,S=v==null?null:Math.round(v*({h:60,min:1,s:1/60}[g]??1));S?m.push(S>=60?i("{0} h {1}\
  min left",Math.floor(S/60),S%60):i("{0} min left",S)):this.val(s.progress)!=null&&m.push(`${O(this.val(s.progress),0)}${rt()}`)}this.ok(s.door)?.state==="on"&&m.push(i("door is open"))}else m.push(h?d==null?i("On"):d>=1?`${O(d,0)} W`:i("Inactive"):i("Off"));return c&&d>=5&&m.push(`${O(d,0)} W`),l`<div class="row">
       <button class="ri ${u?"hot":""}" aria-label="${i("{0} in Home Assistant",this.name(e))}" @click=${()=>this.info(e)}>
         ${this.ic(this._ownIcon(e)??s.icon??"mdi:power-plug")}</button
@@ -6465,17 +6497,17 @@ ifier"?"mdi:air-humidifier-off":"mdi:air-humidifier",runtime:n==="on",switch:!0,
         ><span>${m.join(", ")}</span
         >${["run","pause"].includes(p)&&this.val(s.progress)!=null?l`<i class="prog"><u style="width:${this.val(s.progress)}%"></u></i>`:f}
       </button>
-      ${n?l`<button
+      ${o?l`<button
               class="tog"
               role="switch"
               aria-checked=${h}
               aria-label=${a}
-              @click=${()=>{let v=()=>this.call("homeassistant",h?"turn_off":"turn_on",{},o);h&&r?.confirm?this.ask(i("Turn off {0}?",a.toLowerCase()),i("Turn off"),v):v()}}
+              @click=${()=>{let v=()=>this.call("homeassistant",h?"turn_off":"turn_on",{},n);h&&r?.confirm?this.ask(i("Turn off {0}?",a.toLowerCase()),i("Turn off"),v):v()}}
             >
               ${Q}
             </button>`:f}
     </div>`}async _loadWatts(t){let e=Date.now();if(this._wattLoadedAt??={},t=t.filter(s=>s&&e-(this._wattLoadedAt[s]??0)>3e5),!!t.length){t.forEach(s=>this._wattLoadedAt[s]=e),await null;try{let s=await this._hass.callWS({type:"recorder/statistics_during_period",start_time:new Date(e-864e5).toISOString(),statistic_ids:t,period:"hour",types:["mean"]});this._wattHistory={...this._wattHistory,...Object.fromEntries(t.map(a=>[a,$(s?.[a]).filter(r=>r.mean!=null).map(r=>r.mean)]))}}catch(s){console.warn(
-"husly: could not load appliance usage",s)}}}tile(t,{icon:e,name:s,text:a,right:r,cls:o="",fill:n,vis:h}){return l`<div class="fx ${o}" style=${n==null?f:`--v:${n}%`}>
+"husly: could not load appliance usage",s)}}}tile(t,{icon:e,name:s,text:a,right:r,cls:n="",fill:o,vis:h}){return l`<div class="fx ${n}" style=${o==null?f:`--v:${o}%`}>
       <button
         class="fo"
         aria-label="${i("{0}, {1}. Show details",s,[].concat(a??[]).filter(d=>typeof d=="string").join(", "))}"
@@ -6487,26 +6519,26 @@ ifier"?"mdi:air-humidifier-off":"mdi:air-humidifier",runtime:n==="on",switch:!0,
       </div>
       <b>${s}</b><span class="f2">${a}</span>
     </div>`}tiles(t,e){return l`<div class="fg">${it(t,s=>s,e)}</div>`}applianceTiles(t,e){return this._loadWatts(e.map(s=>t.auto.info[s]?.c?.power)),this.tiles(e,s=>s.startsWith("vacuum.")?this.robotTile(t,s):this.applianceTile(t,s))}robotTile(t,e){let s=this.vac(e),a=this.st(e).state;return this.tile(e,{icon:a==="error"?"mdi:robot-vacuum-alert":"mdi:robot-vacuum",name:this.name(e),text:this.vacTxt(e,s),cls:a==="error"?"bad":a==="cleaning"?"act":"",right:this.vacBtns(e),vis:()=>{this._go(`robot\
-/${e.split(".")[1]}`),this._from="room-"+t.name}})}_showAppliance(t,e){this._appliance={r:t.name,e},this._loadAppliance(e,t.auto.info[e]?.c?.power),this.requestUpdate()}async _loadAppliance(t,e){this._applianceHistory??={};let s=Date.now(),a=!!this._c.rooms.some(d=>d.auto?.info[t]?.prog);if(s-(this._applianceHistory[t]?.t??0)<12e4)return;let r=new Date(s-6*864e5);r.setHours(0,0,0,0);let o={t:s},[n,h]=await Promise.all([a?this._hass.callWS({type:"history/history_during_period",start_time:r.toISOString(),
-entity_ids:[t],minimal_response:!0,no_attributes:!0,significant_changes_only:!1}).catch(()=>null):null,e?this._hass.callWS({type:"recorder/statistics_during_period",start_time:r.toISOString(),statistic_ids:[e],period:"hour",types:["mean"]}).catch(()=>null):null]);if(n){let d=[],c=null;for(let p of $(n[t])){let u=p.s??p.state,m=(p.lu??p.lc)*1e3||+new Date(p.last_changed);u==="run"&&!c?c={a:m}:c&&!["run","pause","unavailable","unknown"].includes(u)&&(c.b=m,d.push(c),c=null)}c&&d.push(c),o.runs=d.filter(
-p=>!p.b||p.b-p.a>6e4).reverse()}if(h){let d=new Map;for(let c=0;c<7;c++)d.set(W(r,c),0);$(h[e]).forEach(c=>{let p=W(new Date(typeof c.start=="number"?c.start:+new Date(c.start)));d.has(p)&&c.mean!=null&&d.set(p,d.get(p)+c.mean/1e3)}),o.days=[...d]}this._applianceHistory={...this._applianceHistory,[t]:o},this.requestUpdate()}applianceDialog(){let t=this._appliance,e=t&&this._c.rooms.find(T=>T.name===t.r),s=t?.e;if(!e||!this.st(s))return f;let a=()=>{this._appliance=null,this.requestUpdate()},r=e.
-auto?.info[s]??{},o=this._roomName(e,s),n=this._hass,h=n.entities?.[s]?.device_id,d=r.c,c=d&&this._w(d.power),p=r.prog&&this.ok(r.prog)?.state,u=["run","pause"].includes(p),m=d?.switch??(r.prog?null:s),v=m&&this.ok(m),g=v?.state==="on",S=r.prog&&h?Object.keys(n.entities).filter(T=>n.entities[T].device_id===h&&this.ok(T)):[],x=(T,F)=>S.find(R=>(!F||R.startsWith(F+"."))&&!/hob_zone|_sone_/.test(`${n.entities[R].translation_key} ${R}`)&&T.test(`${n.entities[R].translation_key??""} ${R}`)),y=T=>T&&this.
-ok(T)?.state,b=T=>{let F=String(this.st(T)?.attributes.friendly_name??T);return F.toLowerCase().startsWith(o.toLowerCase()+" ")?F.slice(o.length+1).replace(/^./,R=>R.toUpperCase()):F},k=T=>{let F=y(T);return!F||["unknown","none","unavailable"].includes(F)?null:ei[F.split("_").at(-1)]??this._hass.formatEntityState?.(this.st(T))??F},A=T=>T>=60?i("{0} h{1}",Math.floor(T/60),T%60?` ${T%60} min`:""):i("{0} min",T),z=u?(T=>{let F=this.val(T);return F==null?0:Math.round(F*({h:60,min:1,s:1/60}[this.st(T).
-attributes.unit_of_measurement]??1))})(r.remaining):0,I=u?this.val(r.progress):null,U=u&&Se[String(y(x(/program_phase|programfase/))).toLowerCase()],K=new Date(Date.now()+z*6e4),D=r.prog?p?te[p]??p:i("Unavailable"):v?g?c>=5?i("Active|running"):i("On"):i("Off"):i("Unavailable"),E=this._applianceHistory?.[s],w=[],H=k(x(/active_program|aktivt_program/))??(r.prog?k(x(/select_program|valgt_program/)):null);H&&w.push([u?i("Program"):i("Selected program"),H]),this.ok(r.door)&&w.push([i("Door"),y(r.door)===
-"on"?i("Open"):i("Closed")]);let L=x(/oven_current_temperature|ovn_temperatur$/,"sensor"),G=x(/setpoint_temperature|innstilt_temperatur/,"number");L&&w.push([i("Temperature"),`${O(this.val(L),0)}°${u&&this.val(G)!=null?i(" of {0}°",O(this.val(G),0)):""}`]);for(let[T,F]of[[/sensor_salt|_salt$/,i("Salt")],[/rinse_aid|glansemiddel/,i("Rinse aid")]]){let R=y(x(T,"sensor"));R&&w.push([F,{full:i("Full"),nearly_empty:i("Nearly empty"),empty:i("Empty")}[R]??R,/empty/.test(R)])}c!=null&&w.push([i("Powe\
-r now|appliance"),`${O(c,0)} W`]);let J=E?.days?.reduce((T,F)=>T+F[1],0),et=this.val(this._c.electricity_price)!=null?this.priceNow()?.v:null;J>=.05&&(w.push([i("Last 7 days"),`${O(J,1)} kWh`]),et!=null&&w.push([i("Approx."),i("{0} {cur}",O(J*et,J*et<10?2:0))]));let tt=S.filter(T=>/hob_zone_state|sone_\d+_tilstand/.test(`${n.entities[T].translation_key} ${T}`)).map(T=>({q:T,z:T.match(/(\d+)_[a-z]+$/)?.[1],t:y(T)})).filter(T=>["active","residuelheat"].includes(T.t)),dt=S.filter(T=>T.startsWith("b\
-inary_sensor.")&&this.st(T).attributes.device_class==="problem"&&y(T)==="on"),N=S.filter(T=>T.startsWith("switch.")&&!n.entities[T].entity_category&&!/power_state|_av_pa$/.test(`${n.entities[T].translation_key} ${T}`)),M=u&&r.prog&&Object.keys(n.entities).find(T=>T.startsWith("button.")&&n.entities[T].device_id===h&&/abort_program|_avbryt$/.test(`${n.entities[T].translation_key} ${T}`)&&n.states[T]&&n.states[T].state!=="unavailable"),j=T=>{let F=new Date(T),R=Math.round((new Date(W(new Date)+"T1\
-2:00")-new Date(W(F)+"T12:00"))/864e5);return R===0?i("Today"):R===1?i("Yesterday"):F.toLocaleDateString(V(),{weekday:"long"}).replace(/^./,q=>q.toUpperCase())},B=T=>{let F=new Date(T);return`${Et(F.getHours(),F.getMinutes())}`},st=Math.max(.01,...$(E?.days).map(T=>T[1]));return l`<div class="scrim" @click=${a} @keydown=${T=>T.key==="Escape"&&!this._ask&&a()}>
-      <section class="dlg appv" role="dialog" aria-modal="true" aria-label=${o} @click=${T=>T.stopPropagation()}>
+/${e.split(".")[1]}`),this._from="room-"+t.name}})}_showAppliance(t,e){this._appliance={r:t.name,e},this._loadAppliance(e,t.auto.info[e]?.c?.power),this.requestUpdate()}async _loadAppliance(t,e){this._applianceHistory??={};let s=Date.now(),a=!!this._c.rooms.some(d=>d.auto?.info[t]?.prog);if(s-(this._applianceHistory[t]?.t??0)<12e4)return;let r=new Date(s-6*864e5);r.setHours(0,0,0,0);let n={t:s},[o,h]=await Promise.all([a?this._hass.callWS({type:"history/history_during_period",start_time:r.toISOString(),
+entity_ids:[t],minimal_response:!0,no_attributes:!0,significant_changes_only:!1}).catch(()=>null):null,e?this._hass.callWS({type:"recorder/statistics_during_period",start_time:r.toISOString(),statistic_ids:[e],period:"hour",types:["mean"]}).catch(()=>null):null]);if(o){let d=[],c=null;for(let p of $(o[t])){let u=p.s??p.state,m=(p.lu??p.lc)*1e3||+new Date(p.last_changed);u==="run"&&!c?c={a:m}:c&&!["run","pause","unavailable","unknown"].includes(u)&&(c.b=m,d.push(c),c=null)}c&&d.push(c),n.runs=d.filter(
+p=>!p.b||p.b-p.a>6e4).reverse()}if(h){let d=new Map;for(let c=0;c<7;c++)d.set(W(r,c),0);$(h[e]).forEach(c=>{let p=W(new Date(typeof c.start=="number"?c.start:+new Date(c.start)));d.has(p)&&c.mean!=null&&d.set(p,d.get(p)+c.mean/1e3)}),n.days=[...d]}this._applianceHistory={...this._applianceHistory,[t]:n},this.requestUpdate()}applianceDialog(){let t=this._appliance,e=t&&this._c.rooms.find(E=>E.name===t.r),s=t?.e;if(!e||!this.st(s))return f;let a=()=>{this._appliance=null,this.requestUpdate()},r=e.
+auto?.info[s]??{},n=this._roomName(e,s),o=this._hass,h=o.entities?.[s]?.device_id,d=r.c,c=d&&this._w(d.power),p=r.prog&&this.ok(r.prog)?.state,u=["run","pause"].includes(p),m=d?.switch??(r.prog?null:s),v=m&&this.ok(m),g=v?.state==="on",S=r.prog&&h?Object.keys(o.entities).filter(E=>o.entities[E].device_id===h&&this.ok(E)):[],k=(E,F)=>S.find(R=>(!F||R.startsWith(F+"."))&&!/hob_zone|_sone_/.test(`${o.entities[R].translation_key} ${R}`)&&E.test(`${o.entities[R].translation_key??""} ${R}`)),y=E=>E&&this.
+ok(E)?.state,b=E=>{let F=String(this.st(E)?.attributes.friendly_name??E);return F.toLowerCase().startsWith(n.toLowerCase()+" ")?F.slice(n.length+1).replace(/^./,R=>R.toUpperCase()):F},x=E=>{let F=y(E);return!F||["unknown","none","unavailable"].includes(F)?null:ei[F.split("_").at(-1)]??this._hass.formatEntityState?.(this.st(E))??F},A=E=>E>=60?i("{0} h{1}",Math.floor(E/60),E%60?` ${E%60} min`:""):i("{0} min",E),z=u?(E=>{let F=this.val(E);return F==null?0:Math.round(F*({h:60,min:1,s:1/60}[this.st(E).
+attributes.unit_of_measurement]??1))})(r.remaining):0,I=u?this.val(r.progress):null,U=u&&Ae[String(y(k(/program_phase|programfase/))).toLowerCase()],G=new Date(Date.now()+z*6e4),D=r.prog?p?ie[p]??p:i("Unavailable"):v?g?c>=5?i("Active|running"):i("On"):i("Off"):i("Unavailable"),T=this._applianceHistory?.[s],w=[],H=x(k(/active_program|aktivt_program/))??(r.prog?x(k(/select_program|valgt_program/)):null);H&&w.push([u?i("Program"):i("Selected program"),H]),this.ok(r.door)&&w.push([i("Door"),y(r.door)===
+"on"?i("Open"):i("Closed")]);let L=k(/oven_current_temperature|ovn_temperatur$/,"sensor"),K=k(/setpoint_temperature|innstilt_temperatur/,"number");L&&w.push([i("Temperature"),`${O(this.val(L),0)}°${u&&this.val(K)!=null?i(" of {0}°",O(this.val(K),0)):""}`]);for(let[E,F]of[[/sensor_salt|_salt$/,i("Salt")],[/rinse_aid|glansemiddel/,i("Rinse aid")]]){let R=y(k(E,"sensor"));R&&w.push([F,{full:i("Full"),nearly_empty:i("Nearly empty"),empty:i("Empty")}[R]??R,/empty/.test(R)])}c!=null&&w.push([i("Powe\
+r now|appliance"),`${O(c,0)} W`]);let J=T?.days?.reduce((E,F)=>E+F[1],0),et=this.val(this._c.electricity_price)!=null?this.priceNow()?.v:null;J>=.05&&(w.push([i("Last 7 days"),`${O(J,1)} kWh`]),et!=null&&w.push([i("Approx."),i("{0} {cur}",O(J*et,J*et<10?2:0))]));let tt=S.filter(E=>/hob_zone_state|sone_\d+_tilstand/.test(`${o.entities[E].translation_key} ${E}`)).map(E=>({q:E,z:E.match(/(\d+)_[a-z]+$/)?.[1],t:y(E)})).filter(E=>["active","residuelheat"].includes(E.t)),dt=S.filter(E=>E.startsWith("b\
+inary_sensor.")&&this.st(E).attributes.device_class==="problem"&&y(E)==="on"),N=S.filter(E=>E.startsWith("switch.")&&!o.entities[E].entity_category&&!/power_state|_av_pa$/.test(`${o.entities[E].translation_key} ${E}`)),M=u&&r.prog&&Object.keys(o.entities).find(E=>E.startsWith("button.")&&o.entities[E].device_id===h&&/abort_program|_avbryt$/.test(`${o.entities[E].translation_key} ${E}`)&&o.states[E]&&o.states[E].state!=="unavailable"),P=E=>{let F=new Date(E),R=Math.round((new Date(W(new Date)+"T1\
+2:00")-new Date(W(F)+"T12:00"))/864e5);return R===0?i("Today"):R===1?i("Yesterday"):F.toLocaleDateString(V(),{weekday:"long"}).replace(/^./,q=>q.toUpperCase())},B=E=>{let F=new Date(E);return`${Tt(F.getHours(),F.getMinutes())}`},st=Math.max(.01,...$(T?.days).map(E=>E[1]));return l`<div class="scrim" @click=${a} @keydown=${E=>E.key==="Escape"&&!this._ask&&a()}>
+      <section class="dlg appv" role="dialog" aria-modal="true" aria-label=${n} @click=${E=>E.stopPropagation()}>
         <header>
           <span class="fi ${u||c>=5?"paa":""}">${this.ic(r.icon??"mdi:power-plug")}</span
-          ><span class="an"><b>${o}</b><span>${[D,U].filter(Boolean).join(", ")}</span></span
+          ><span class="an"><b>${n}</b><span>${[D,U].filter(Boolean).join(", ")}</span></span
           >${v?l`<button
                   class="tog"
                   role="switch"
                   aria-checked=${g}
-                  aria-label="${i("{0}, power",o)}"
-                  @click=${()=>{let T=()=>this.call("homeassistant",g?"turn_off":"turn_on",{},m);g&&d?.confirm?this.ask(i("Turn off {0}?",o.toLowerCase()),i("Turn off"),T):T()}}
+                  aria-label="${i("{0}, power",n)}"
+                  @click=${()=>{let E=()=>this.call("homeassistant",g?"turn_off":"turn_on",{},m);g&&d?.confirm?this.ask(i("Turn off {0}?",n.toLowerCase()),i("Turn off"),E):E()}}
                 >
                   ${Q}
                 </button>`:f}<button class="rnd" aria-label="${i("Close")}" @click=${a}>${this.ic("mdi:close")}</button>
@@ -6515,28 +6547,28 @@ inary_sensor.")&&this.st(T).attributes.device_class==="problem"&&y(T)==="on"),N=
           ${u?l`<section class="ag">
                   <p>
                     <strong>${z?A(z):i("In progress")}</strong
-                    >${z&&p==="run"?l`<span>${i("done around")} ${B(K)}</span>`:f}
+                    >${z&&p==="run"?l`<span>${i("done around")} ${B(G)}</span>`:f}
                   </p>
                   ${I!=null?l`<i class="prog"><u style="width:${I}%"></u></i>`:f}
                 </section>`:f}
-          ${dt.map(T=>l`<p class="av">${this.ic("mdi:alert-outline")}${b(T)}</p>`)}
+          ${dt.map(E=>l`<p class="av">${this.ic("mdi:alert-outline")}${b(E)}</p>`)}
           ${w.length?l`<dl>
-                  ${w.map(([T,F,R])=>l`<span class=${R?"obs":""}
-                        ><dt>${T}</dt>
+                  ${w.map(([E,F,R])=>l`<span class=${R?"obs":""}
+                        ><dt>${E}</dt>
                         <dd>${F}</dd></span
                       >`)}
                 </dl>`:f}
           ${tt.length?l`<h3>${i("Zones")}</h3>
-                  ${tt.map(T=>l`<p class="al"><b>${i("Zone")} ${T.z}</b><span>${T.t==="active"?i("In use"):i("Residual heat")}</span></p>`)}`:f}
-          ${E?.days&&J>=.05?l`<h3>${i("Usage per day")}</h3>
+                  ${tt.map(E=>l`<p class="al"><b>${i("Zone")} ${E.z}</b><span>${E.t==="active"?i("In use"):i("Residual heat")}</span></p>`)}`:f}
+          ${T?.days&&J>=.05?l`<h3>${i("Usage per day")}</h3>
                   <section class="ad">
-                    ${E.days.map(([T,F])=>l`<span><em>${F>=.05?O(F,1):""}</em><i style="height:${Math.max(3,F/st*72)}px"></i><small>${new Date(T+"T12:00").toLocaleDateString(V(),{weekday:"short"}).replace(".","")}</small></span>`)}
+                    ${T.days.map(([E,F])=>l`<span><em>${F>=.05?O(F,1):""}</em><i style="height:${Math.max(3,F/st*72)}px"></i><small>${new Date(E+"T12:00").toLocaleDateString(V(),{weekday:"short"}).replace(".","")}</small></span>`)}
                   </section>`:f}
           ${r.prog?l`<h3>${i("Recent runs")}</h3>
-                  ${E?E.runs?.length?l`${E.runs.slice(0,5).map(T=>l`<p class="al"><b>${j(T.a)}</b><span>${i("at")} ${B(T.a)}${T.b?i(" to {0}",B(T.b)):""}</span><em>${T.b?A(Math.max(1,Math.round((T.b-T.a)/6e4))):i("In progress")}</em></p>`)}${E.runs.length>5?l`<p class="ak">${E.runs.length} ${i("runs in the last week")}</p>`:f}`:l`<p class="ak">${i("No runs in the last week.")}</p>`:l`<p class="ak">${i("Loading history.")}</p>`}`:f}
+                  ${T?T.runs?.length?l`${T.runs.slice(0,5).map(E=>l`<p class="al"><b>${P(E.a)}</b><span>${i("at")} ${B(E.a)}${E.b?i(" to {0}",B(E.b)):""}</span><em>${E.b?A(Math.max(1,Math.round((E.b-E.a)/6e4))):i("In progress")}</em></p>`)}${T.runs.length>5?l`<p class="ak">${T.runs.length} ${i("runs in the last week")}</p>`:f}`:l`<p class="ak">${i("No runs in the last week.")}</p>`:l`<p class="ak">${i("Loading history.")}</p>`}`:f}
           ${N.length?l`<h3>${i("Settings")}</h3>
-                  ${N.map(T=>l`<p class="al"><b>${b(T)}</b><button class="tog" role="switch" aria-checked=${y(T)==="on"} aria-label=${b(T)} @click=${()=>this.call("switch",y(T)==="on"?"turn_off":"turn_on",{},T)}>${Q}</button></p>`)}`:f}
-          ${M?l`<button class="pill" @click=${()=>this.ask(i("Stop the program on {0}?",o.toLowerCase()),i("Stop"),()=>this.call("button","press",{},M))}>${this.ic("mdi:stop")}${i("Stop the program")}</button>`:f}
+                  ${N.map(E=>l`<p class="al"><b>${b(E)}</b><button class="tog" role="switch" aria-checked=${y(E)==="on"} aria-label=${b(E)} @click=${()=>this.call("switch",y(E)==="on"?"turn_off":"turn_on",{},E)}>${Q}</button></p>`)}`:f}
+          ${M?l`<button class="pill" @click=${()=>this.ask(i("Stop the program on {0}?",n.toLowerCase()),i("Stop"),()=>this.call("button","press",{},M))}>${this.ic("mdi:stop")}${i("Stop the program")}</button>`:f}
           <button
             class="link"
             @click=${()=>{a(),this.info(s)}}
@@ -6553,24 +6585,24 @@ inary_sensor.")&&this.st(T).attributes.device_class==="problem"&&y(T)==="on"),N=
                 @click=${()=>this.call("homeassistant",H?"turn_off":"turn_on",{},e)}
               >
                 ${Q}
-              </button>`:f})}let a=t.auto.info[e]??{},r=this._roomName(t,e),o=this._hass,n=a.c,h=n?.switch??(a.prog?null:e),d=h&&this.ok(h),c=d?.state==="on",p=n&&this._w(n.power),u=a.prog&&this.ok(a.prog),m=u?.state,v=["run","pause"].includes(m),g=m==="run"||(p??0)>=5,S=[],x=o.entities?.[e]?.device_id,y=u&&x?Object.keys(o.entities).filter(w=>o.entities[w].device_id===x&&this.ok(w)):[],b=w=>y.find(H=>o.entities[H].translation_key===w||H.endsWith("_"+w)),k=u?te[m]??this._hass.formatEntityState?.(
-u)??m:c?p==null?i("On"):p>=5?i("Active|running"):i("Ready"):i("Off"),A="",C;if(v){let w=this.st(a.remaining)?.attributes.unit_of_measurement,H=this.val(a.remaining),L=H==null?0:Math.round(H*({h:60,min:1,s:1/60}[w]??1)),G=new Date(Date.now()+L*6e4),J=this.val(a.progress);J!=null&&(C=J);let et=this.ok(b("sensor_program_phase")??b("programfase"))?.state,tt=Se[String(et).toLowerCase()];tt&&m==="run"&&(k=tt),L&&(A=L>=60?i("{0} h {1} min",Math.floor(L/60),L%60):i("{0} min",L),m==="run"&&S.push(i("done\
- around {0}",Et(G.getHours(),G.getMinutes()))))}let z=null;for(let[w,H,L]of[["sensor_salt","salt",i("Refill salt")],["sensor_rinse_aid","glansemiddel",i("Refill rinse aid")]])/empty/.test(this.ok(b(w)??b(H))?.state??"")&&(z??=L);let I=$(n&&this._wattHistory?.[n.power]),U=I.reduce((w,H)=>w+H,0)/1e3,K=this.val(y.find(w=>/oven_current_temperature|stekeovn_temperatur|kombiovn_temperatur/.test(`${o.entities[w].translation_key} ${w}`))),D=y.filter(w=>/hob_zone_power_level/.test(o.entities[w].translation_key??
-"")&&!["off","unknown","0"].includes(this.st(w).state)).length;D&&S.push(i("{0} {1} in use",D,D===1?i("zone"):i("zones"))),v||(this.ok(a.door)?.state==="on"&&S.push(i("door is open")),p>=5?S.push(`${O(p,0)} W`):U>=.05&&S.push(i("{0} kWh last 24 hours",O(U,1))));let E=d?l`<button
+              </button>`:f})}let a=t.auto.info[e]??{},r=this._roomName(t,e),n=this._hass,o=a.c,h=o?.switch??(a.prog?null:e),d=h&&this.ok(h),c=d?.state==="on",p=o&&this._w(o.power),u=a.prog&&this.ok(a.prog),m=u?.state,v=["run","pause"].includes(m),g=m==="run"||(p??0)>=5,S=[],k=n.entities?.[e]?.device_id,y=u&&k?Object.keys(n.entities).filter(w=>n.entities[w].device_id===k&&this.ok(w)):[],b=w=>y.find(H=>n.entities[H].translation_key===w||H.endsWith("_"+w)),x=u?ie[m]??this._hass.formatEntityState?.(
+u)??m:c?p==null?i("On"):p>=5?i("Active|running"):i("Ready"):i("Off"),A="",C;if(v){let w=this.st(a.remaining)?.attributes.unit_of_measurement,H=this.val(a.remaining),L=H==null?0:Math.round(H*({h:60,min:1,s:1/60}[w]??1)),K=new Date(Date.now()+L*6e4),J=this.val(a.progress);J!=null&&(C=J);let et=this.ok(b("sensor_program_phase")??b("programfase"))?.state,tt=Ae[String(et).toLowerCase()];tt&&m==="run"&&(x=tt),L&&(A=L>=60?i("{0} h {1} min",Math.floor(L/60),L%60):i("{0} min",L),m==="run"&&S.push(i("done\
+ around {0}",Tt(K.getHours(),K.getMinutes()))))}let z=null;for(let[w,H,L]of[["sensor_salt","salt",i("Refill salt")],["sensor_rinse_aid","glansemiddel",i("Refill rinse aid")]])/empty/.test(this.ok(b(w)??b(H))?.state??"")&&(z??=L);let I=$(o&&this._wattHistory?.[o.power]),U=I.reduce((w,H)=>w+H,0)/1e3,G=this.val(y.find(w=>/oven_current_temperature|stekeovn_temperatur|kombiovn_temperatur/.test(`${n.entities[w].translation_key} ${w}`))),D=y.filter(w=>/hob_zone_power_level/.test(n.entities[w].translation_key??
+"")&&!["off","unknown","0"].includes(this.st(w).state)).length;D&&S.push(i("{0} {1} in use",D,D===1?i("zone"):i("zones"))),v||(this.ok(a.door)?.state==="on"&&S.push(i("door is open")),p>=5?S.push(`${O(p,0)} W`):U>=.05&&S.push(i("{0} kWh last 24 hours",O(U,1))));let T=d?l`<button
           class="tog"
           role="switch"
           aria-checked=${c}
           aria-label=${r}
-          @click=${()=>{let w=()=>this.call("homeassistant",c?"turn_off":"turn_on",{},h);c&&n?.confirm?this.ask(i("Turn off {0}?",r.toLowerCase()),i("Turn off"),w):w()}}
+          @click=${()=>{let w=()=>this.call("homeassistant",c?"turn_off":"turn_on",{},h);c&&o?.confirm?this.ask(i("Turn off {0}?",r.toLowerCase()),i("Turn off"),w):w()}}
         >
           ${Q}
-        </button>`:f;return this.tile(e,{vis:()=>this._showAppliance(t,e),icon:a.icon??"mdi:power-plug",name:r,cls:`${g?"hot":""} ${v?"running":""}`,fill:C,text:z?l`<em class="refill">${z}</em>`:[k,...S].join(", "),right:l`${A?l`<strong>${A}</strong>`:K>=40?l`<strong>${O(K,0)}°</strong>`:f}${E}`})}_batteryOf(t){let e=this._hass,s=e.entities?.[t]?.device_id;return this.ok(t)?.attributes.battery_level??this.val(s&&Object.keys(e.entities).find(a=>e.entities[a].device_id===s&&a.startsWith("sensor.")&&
-this.ok(a)?.attributes.device_class==="battery"))}safetyTile(t,e){if(!/^(lock|cover|binary_sensor)\./.test(e))return l`<div class="card list">${this.anyRow(e)}</div>`;let s=this.ok(e),a=this._roomName(t,e),r=e.split(".")[0],o=r!=="lock"||$(this._c.locks).includes(e),n=this.changedAt(e),h=this._batteryOf(e),d=nt[this.st(e)?.attributes.device_class]?.[2]??"mdi:help-circle-outline",c=i("Unavailable"),p=!s,u=!1,m=f,v=(g,S,x)=>l`<button class="pill" aria-label="${g} ${a}" @click=${x}>${this.ic(S)}${g}</button>`;
-if(r==="lock"&&s){let g=s.state==="locked";d=g?"mdi:lock":"mdi:lock-open-variant",c=se[s.state]??s.state,p=o&&!g||s.state==="jammed",u=o&&g,m=g?v(i("Unlock"),"mdi:lock-open-variant",()=>this.ask(i("Unlock {0}?",a.toLowerCase()),i("Unlock"),()=>this.call("lock","unlock",{},e))):v(i("Lock"),"mdi:lock",()=>this.call("lock","lock",{},e))}else if(r==="cover"&&s){let g=s.state==="closed";d=g?"mdi:garage-variant":"mdi:garage-open-variant",c=zt[s.state]??s.state,p=!g,u=g,m=v(g?i("Open|verb"):i("Close"),
-g?"mdi:arrow-up":"mdi:arrow-down",()=>this.ask(`${g?i("Open|verb"):i("Close|question")} ${a.toLowerCase()}?`,g?i("Open|verb"):i("Close"),()=>this.call("cover",g?"open_cover":"close_cover",{},e)))}else if(s){let g=nt[s.attributes.device_class];p=s.state==="on",u=!p,d=g?g[2]:p?"mdi:door-open":"mdi:door-closed",c=g?g[p?1:0]:p?i("Open"):i("Closed")}return this.tile(e,{icon:d,name:a,cls:p?"bad":u?"ok":"",text:[c,n&&!nt[this.st(e)?.attributes.device_class]?i("since {0}",n):null].filter(Boolean).join("\
-, "),right:m!==f?m:h!=null?l`<small>${this.ic(ke(Number(h)))}${O(Number(h),0)}${rt()}</small>`:f})}sensorTile(t,e){let s=t.auto.info[e],a=m=>this.st(m)?.attributes.device_class,r=s.s.find(m=>Ft.includes(a(m))),o=["carbon_dioxide","temperature","volume","humidity","pm25"].map(m=>s.s.find(v=>a(v)===m&&this.ok(v))).find(Boolean),n=r&&this.ok(r)?.state==="on",h=this._hass,d=h.entities?.[e]?.device_id,c={idle:i("Ready"),printing:i("Printing"),stopped:i("Stopped"),in_power_save:i("Sleep mode"),ready:i(
-"Ready"),processing:i("Processing"),tray_empty:i("Out of paper"),off:i("Off")},p=d?Object.keys(h.entities).filter(m=>h.entities[m].device_id===d&&this.ok(m)?.attributes.marker_type).map(m=>this.val(m)).filter(m=>m!=null):[],u=s.s.filter(m=>m!==o).map(m=>(a(m)==="enum"&&this.ok(m)?c[this.st(m).state]:null)??this._text(m)).filter(Boolean);return p.length&&u.push(i("ink {0}%",O(Math.min(...p),0))),this.tile(e,{icon:s.icon,name:this._roomName(t,e),cls:n?"act":"",right:o?l`<strong>${this._text(o)}</strong>`:
-f,text:(u.length?u.map((m,v)=>v&&/(bevegelse|motion)$/i.test(m)?m.toLowerCase():m):[o?{volume:i("Water left"),temperature:i("Temperature"),humidity:i("Humidity"),carbon_dioxide:i("CO₂"),pm25:i("Particulates")}[a(o)]??"":i("Unavailable")]).join(", ")})}playerTile(t,e){let s=this.st(e),a=s.attributes,r=this._roomName(t,e),o=s.state==="playing",n=o||s.state==="paused",h=a.supported_features??0,d=a.device_class==="tv"||/tv/i.test(e),c=a.volume_level==null?null:Math.round(a.volume_level*100),p=m=>()=>this.
+        </button>`:f;return this.tile(e,{vis:()=>this._showAppliance(t,e),icon:a.icon??"mdi:power-plug",name:r,cls:`${g?"hot":""} ${v?"running":""}`,fill:C,text:z?l`<em class="refill">${z}</em>`:[x,...S].join(", "),right:l`${A?l`<strong>${A}</strong>`:G>=40?l`<strong>${O(G,0)}°</strong>`:f}${T}`})}_batteryOf(t){let e=this._hass,s=e.entities?.[t]?.device_id;return this.ok(t)?.attributes.battery_level??this.val(s&&Object.keys(e.entities).find(a=>e.entities[a].device_id===s&&a.startsWith("sensor.")&&
+this.ok(a)?.attributes.device_class==="battery"))}safetyTile(t,e){if(!/^(lock|cover|binary_sensor)\./.test(e))return l`<div class="card list">${this.anyRow(e)}</div>`;let s=this.ok(e),a=this._roomName(t,e),r=e.split(".")[0],n=r!=="lock"||$(this._c.locks).includes(e),o=this.changedAt(e),h=this._batteryOf(e),d=ot[this.st(e)?.attributes.device_class]?.[2]??"mdi:help-circle-outline",c=i("Unavailable"),p=!s,u=!1,m=f,v=(g,S,k)=>l`<button class="pill" aria-label="${g} ${a}" @click=${k}>${this.ic(S)}${g}</button>`;
+if(r==="lock"&&s){let g=s.state==="locked";d=g?"mdi:lock":"mdi:lock-open-variant",c=re[s.state]??s.state,p=n&&!g||s.state==="jammed",u=n&&g,m=g?v(i("Unlock"),"mdi:lock-open-variant",()=>this.ask(i("Unlock {0}?",a.toLowerCase()),i("Unlock"),()=>this.call("lock","unlock",{},e))):v(i("Lock"),"mdi:lock",()=>this.call("lock","lock",{},e))}else if(r==="cover"&&s){let g=s.state==="closed";d=g?"mdi:garage-variant":"mdi:garage-open-variant",c=zt[s.state]??s.state,p=!g,u=g,m=v(g?i("Open|verb"):i("Close"),
+g?"mdi:arrow-up":"mdi:arrow-down",()=>this.ask(`${g?i("Open|verb"):i("Close|question")} ${a.toLowerCase()}?`,g?i("Open|verb"):i("Close"),()=>this.call("cover",g?"open_cover":"close_cover",{},e)))}else if(s){let g=ot[s.attributes.device_class];p=s.state==="on",u=!p,d=g?g[2]:p?"mdi:door-open":"mdi:door-closed",c=g?g[p?1:0]:p?i("Open"):i("Closed")}return this.tile(e,{icon:d,name:a,cls:p?"bad":u?"ok":"",text:[c,o&&!ot[this.st(e)?.attributes.device_class]?i("since {0}",o):null].filter(Boolean).join("\
+, "),right:m!==f?m:h!=null?l`<small>${this.ic(Se(Number(h)))}${O(Number(h),0)}${rt()}</small>`:f})}sensorTile(t,e){let s=t.auto.info[e],a=m=>this.st(m)?.attributes.device_class,r=s.s.find(m=>Ft.includes(a(m))),n=["carbon_dioxide","temperature","volume","humidity","pm25"].map(m=>s.s.find(v=>a(v)===m&&this.ok(v))).find(Boolean),o=r&&this.ok(r)?.state==="on",h=this._hass,d=h.entities?.[e]?.device_id,c={idle:i("Ready"),printing:i("Printing"),stopped:i("Stopped"),in_power_save:i("Sleep mode"),ready:i(
+"Ready"),processing:i("Processing"),tray_empty:i("Out of paper"),off:i("Off")},p=d?Object.keys(h.entities).filter(m=>h.entities[m].device_id===d&&this.ok(m)?.attributes.marker_type).map(m=>this.val(m)).filter(m=>m!=null):[],u=s.s.filter(m=>m!==n).map(m=>(a(m)==="enum"&&this.ok(m)?c[this.st(m).state]:null)??this._text(m)).filter(Boolean);return p.length&&u.push(i("ink {0}%",O(Math.min(...p),0))),this.tile(e,{icon:s.icon,name:this._roomName(t,e),cls:o?"act":"",right:n?l`<strong>${this._text(n)}</strong>`:
+f,text:(u.length?u.map((m,v)=>v&&/(bevegelse|motion)$/i.test(m)?m.toLowerCase():m):[n?{volume:i("Water left"),temperature:i("Temperature"),humidity:i("Humidity"),carbon_dioxide:i("CO₂"),pm25:i("Particulates")}[a(n)]??"":i("Unavailable")]).join(", ")})}playerTile(t,e){let s=this.st(e),a=s.attributes,r=this._roomName(t,e),n=s.state==="playing",o=n||s.state==="paused",h=a.supported_features??0,d=a.device_class==="tv"||/tv/i.test(e),c=a.volume_level==null?null:Math.round(a.volume_level*100),p=m=>()=>this.
 call("media_player",m,{},e),u=c!=null&&h&4?l`<label class="vol"
             >${this.ic(a.is_volume_muted?"mdi:volume-off":c<35?"mdi:volume-low":"mdi:volume-high")}<input
               type="range"
@@ -6581,43 +6613,43 @@ call("media_player",m,{},e),u=c!=null&&h&4?l`<label class="vol"
               aria-label="${i("Volume, {0}",r)}"
               @input=${m=>m.target.style.setProperty("--w",m.target.value+"%")}
               @change=${m=>this.call("media_player","volume_set",{volume_level:Number(m.target.value)/100},e)}
-          /></label>`:f;return n?l`<div class="fx sp">
+          /></label>`:f;return o?l`<div class="fx sp">
       ${a.entity_picture?l`<img src=${a.entity_picture} alt="" />`:l`<span class="art">${this.ic(d?"mdi:television":"mdi:music")}</span>`}
       <div class="sm">
         <button class="grow" aria-label="${i("{0}. Show details",r)}" @click=${()=>this.info(e)}>
-          <small>${r}</small><b>${a.media_title??a.source??(o?i("Playing"):i("Pause"))}</b
-          ><span>${a.media_artist??a.app_name??(o?i("Playing now"):i("Paused"))}</span>
+          <small>${r}</small><b>${a.media_title??a.source??(n?i("Playing"):i("Pause"))}</b
+          ><span>${a.media_artist??a.app_name??(n?i("Playing now"):i("Paused"))}</span>
         </button>
         <div class="sk">
           ${h&16?l`<button class="rnd" aria-label="${i("Previous, {0}",r)}" @click=${p("media_previous_track")}>${this.ic("mdi:skip-previous")}</button>`:f}<button
             class="rnd pri"
-            aria-label="${o?i("Pause"):i("Play")}, ${r}"
+            aria-label="${n?i("Pause"):i("Play")}, ${r}"
             @click=${p("media_play_pause")}
           >
-            ${this.ic(o?"mdi:pause":"mdi:play")}</button
+            ${this.ic(n?"mdi:pause":"mdi:play")}</button
           >${h&32?l`<button class="rnd" aria-label="${i("Next, {0}",r)}" @click=${p("media_next_track")}>${this.ic("mdi:skip-next")}</button>`:f}${u}
         </div>
       </div>
-    </div>`:this.tile(e,{icon:d?"mdi:television":"mdi:speaker",name:r,text:({off:i("Off"),standby:i("Off"),idle:i("Not in use"),on:i("On")}[s.state]??s.state)+this._linkText(e)})}sensorRow(t,e){let s=t.auto.info[e],a=s.s.map(o=>this._text(o)).filter(Boolean),r=s.s.some(o=>o.startsWith("binary_")&&this.ok(o)?.state==="on");return l`<div class="row">
+    </div>`:this.tile(e,{icon:d?"mdi:television":"mdi:speaker",name:r,text:({off:i("Off"),standby:i("Off"),idle:i("Not in use"),on:i("On")}[s.state]??s.state)+this._linkText(e)})}sensorRow(t,e){let s=t.auto.info[e],a=s.s.map(n=>this._text(n)).filter(Boolean),r=s.s.some(n=>n.startsWith("binary_")&&this.ok(n)?.state==="on");return l`<div class="row">
       <button class="ri ${r?"act":""}" aria-label="${i("{0} in Home Assistant",this.name(e))}" @click=${()=>this.info(e)}>
         ${this.ic(this._ownIcon(e)??s.icon)}</button
       ><button class="grow" @click=${()=>this.info(e)}>
         <b>${this._roomName(t,e)}</b
-        ><span>${a.length?a.map((o,n)=>n&&/(bevegelse|motion)$/i.test(o)?o.toLowerCase():o).join(", "):i("Unavailable")}</span>
+        ><span>${a.length?a.map((n,o)=>o&&/(bevegelse|motion)$/i.test(n)?n.toLowerCase():n).join(", "):i("Unavailable")}</span>
       </button>
-    </div>`}player(t,e){let s=this.st(e),a=s.attributes,r=s.state==="playing",o=r||s.state==="paused";return l`<div class="row">
+    </div>`}player(t,e){let s=this.st(e),a=s.attributes,r=s.state==="playing",n=r||s.state==="paused";return l`<div class="row">
       <button class="ri ${r?"act":""}" aria-label="${i("{0} in Home Assistant",this.name(e))}" @click=${()=>this.info(e)}>
         ${this.ic(this._ownIcon(e)??(a.device_class==="tv"||/tv/i.test(e)?"mdi:television":"mdi:speaker"))}</button
       ><button class="grow" @click=${()=>this.info(e)}>
         <b>${this._roomName(t,e)}</b
         ><span
-          >${o?[a.media_title,a.media_artist].filter(Boolean).join(", ")||(r?i("Playing"):i("Pause")):{off:i("Off"),standby:i("Off"),idle:i("Not in use"),on:i("On")}[s.state]??s.state}${this._linkText(e)}</span
+          >${n?[a.media_title,a.media_artist].filter(Boolean).join(", ")||(r?i("Playing"):i("Pause")):{off:i("Off"),standby:i("Off"),idle:i("Not in use"),on:i("On")}[s.state]??s.state}${this._linkText(e)}</span
         ></button
-      >${o?l`<button class="rnd" aria-label="${r?i("Pause"):i("Play")} ${this._roomName(t,e)}" @click=${()=>this.call("media_player","media_play_pause",{},e)}>${this.ic(r?"mdi:pause":"mdi:play")}</button>`:f}
-    </div>`}mode(t){let e=this.ok(t);if(!e)return f;let s=t.split(".")[0],a=this._rel[t];a||this._related(t);let r=$(a?.automation).filter(c=>this.st(c)),o=r.length,n=e.state==="on",h=a?o?i("Used in {0} {1}",o,o===1?i("automation"):i("automations")):i("Not used in any automations"):i("Checking automations"),d=l`<span class="ri ${n?"act":""}"
+      >${n?l`<button class="rnd" aria-label="${r?i("Pause"):i("Play")} ${this._roomName(t,e)}" @click=${()=>this.call("media_player","media_play_pause",{},e)}>${this.ic(r?"mdi:pause":"mdi:play")}</button>`:f}
+    </div>`}mode(t){let e=this.ok(t);if(!e)return f;let s=t.split(".")[0],a=this._rel[t];a||this._related(t);let r=$(a?.automation).filter(c=>this.st(c)),n=r.length,o=e.state==="on",h=a?n?i("Used in {0} {1}",n,n===1?i("automation"):i("automations")):i("Not used in any automations"):i("Checking automations"),d=l`<span class="ri ${o?"act":""}"
         >${this.ic(s==="input_select"&&/form-/.test(e.attributes.icon??"form-")?"mdi:tune-variant":e.attributes.icon??"mdi:tune-variant")}</span
       ><button class="grow" @click=${()=>this.info(t)}>
-        <b>${this.name(t)}</b><span>${s==="input_select"?e.state:n?i("On"):i("Off")}</span>
+        <b>${this.name(t)}</b><span>${s==="input_select"?e.state:o?i("On"):i("Off")}</span>
       </button>`;return l`<section class="card mode">
       ${s==="input_select"?l`<div class="row">${d}</div>
               <div class="opts" role="group" aria-label=${this.name(t)}>
@@ -6626,22 +6658,22 @@ call("media_player",m,{},e),u=c!=null&&h&4?l`<label class="vol"
               ${d}<button
                 class="tog"
                 role="switch"
-                aria-checked=${n}
+                aria-checked=${o}
                 aria-label=${this.name(t)}
-                @click=${()=>this.ask(`${n?i("Turn off"):i("Turn on")} ${this.name(t)}? ${o?h+".":""}`,n?i("Turn off"):i("Turn on"),()=>this.call("homeassistant",n?"turn_off":"turn_on",{},t))}
+                @click=${()=>this.ask(`${o?i("Turn off"):i("Turn on")} ${this.name(t)}? ${n?h+".":""}`,o?i("Turn off"):i("Turn on"),()=>this.call("homeassistant",o?"turn_off":"turn_on",{},t))}
               >
                 ${Q}
               </button>
             </div>`}
-      ${o?l`<details>
+      ${n?l`<details>
               <summary>${this.ic("mdi:robot")}${h}</summary>
               ${r.map(c=>{let p=this.st(c);return l`<button class="auto" @click=${()=>this.info(c)}>
                   <span>${this.name(c)}</span><em>${p.state==="on"?i("Active"):p.state==="off"?i("Disabled"):i("Unavailable|state")}</em>
                 </button>`})}
             </details>`:l`<p class="hint">${h}</p>`}
     </section>`}async _related(t){if(this._relQ??=new Set,this._relQ.has(t))return;this._relQ.add(t);let e={};try{e=await this._hass.callWS({type:"search/related",item_type:"entity",item_id:t})}catch(s){console.warn("husly: could not load automations",s)}this._rel={...this._rel,[t]:e}}modes(){return[...new Set([...$(this._c.modes),...this._tagged(this._lb("mode"))])].filter(t=>this.ok(t))}picker(){let t=this._pick;if(!t)return f;let e=this._hass,s=(t.q??"").trim().toLowerCase(),a=t.rooms,r=c=>{let p=e.
-entities[c],u=e.devices?.[p?.device_id];if(p?.area_id)return p.area_id;for(let m=0;u&&m<5;m++){if(u.area_id)return u.area_id;u=e.devices[u.parent_device_id]}return null},o=new Set(a?[...$(a.lights),...$(a.blinds),...$(a.climate),...$(a.devices),...["security","appliances","sensors","media","cameras"].flatMap(c=>$(a.auto?.[c])),a.temperature,a.humidity]:t.section?$(this._pref?.sections?.[t.section]?.items):this._tagged(t.label)),n=c=>t.run?(t.run(c),this._pick=t.single?null:{...this._pick}):a?this.
-_show(c):t.section?this._setSection(t.section,{items:[...$(this._pref?.sections?.[t.section]?.items),c]}):this._label(c,t.label,!0),h=(t.ids?t.ids(s):Object.keys(t.section?e.states:e.entities)).filter(c=>e.states[c]&&!e.entities[c]?.hidden&&(t.ids||!o.has(c))&&(!a||$(a.areaIds).includes(r(c)))&&(s?`${this.name(c)} ${e.states[c].attributes.friendly_name??""} ${this.areaName(c)??""} ${c}`.toLowerCase().includes(s):t.ids||!e.entities[c]?.entity_category)).sort((c,p)=>this.name(c).localeCompare(this.
+entities[c],u=e.devices?.[p?.device_id];if(p?.area_id)return p.area_id;for(let m=0;u&&m<5;m++){if(u.area_id)return u.area_id;u=e.devices[u.parent_device_id]}return null},n=new Set(a?[...$(a.lights),...$(a.blinds),...$(a.climate),...$(a.devices),...["security","appliances","sensors","media","cameras"].flatMap(c=>$(a.auto?.[c])),a.temperature,a.humidity]:t.section?$(this._pref?.sections?.[t.section]?.items):this._tagged(t.label)),o=c=>t.run?(t.run(c),this._pick=t.single?null:{...this._pick}):a?this.
+_show(c):t.section?this._setSection(t.section,{items:[...$(this._pref?.sections?.[t.section]?.items),c]}):this._label(c,t.label,!0),h=(t.ids?t.ids(s):Object.keys(t.section?e.states:e.entities)).filter(c=>e.states[c]&&!e.entities[c]?.hidden&&(t.ids||!n.has(c))&&(!a||$(a.areaIds).includes(r(c)))&&(s?`${this.name(c)} ${e.states[c].attributes.friendly_name??""} ${this.areaName(c)??""} ${c}`.toLowerCase().includes(s):t.ids||!e.entities[c]?.entity_category)).sort((c,p)=>this.name(c).localeCompare(this.
 name(p),V())),d=()=>this._pick=null;return l`<div class="scrim top" @click=${d} @keydown=${c=>c.key==="Escape"&&d()}>
       <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${i("Add device")}" @click=${c=>c.stopPropagation()}>
         <header>
@@ -6663,30 +6695,30 @@ name(p),V())),d=()=>this._pick=null;return l`<div class="scrim top" @click=${d} 
                   <b>${this.name(c)}</b
                   ><span>${[this.areaName(c),t.ids&&(this._isPower(c)?`${O(this._w(c)??0,0)} W`:t.value?.(c)),c].filter(Boolean).join(", ")}</span>
                 </div>
-                <button class="pill" aria-label="${t.single?i("Choose {0}",this.name(c)):i("Add {0}",this.name(c))}" @click=${()=>n(c)}>
+                <button class="pill" aria-label="${t.single?i("Choose {0}",this.name(c)):i("Add {0}",this.name(c))}" @click=${()=>o(c)}>
                   ${t.single?i("Choose"):l`${this.ic("mdi:plus")}${i("Add")}`}
                 </button>
               </div>`)}${h.length>60?l`<p class="hint">${i("Showing 60 of {0}. Search to find more.",h.length)}</p>`:h.length?f:this.empty(s?i("No matches."):t.ids?i("Nothing more was found."):i("Everything in this room is already shown."))}
         </div>
       </div>
-    </div>`}_night(t){let e=this.st("sun.sun")?.attributes,s=r=>{let o=new Date(r);return o.getHours()*60+o.getMinutes()};if(!e?.next_rising)return t.getHours()<7||t.getHours()>=20;let a=s(t);return a<s(e.next_rising)||a>=s(e.next_setting)}wxi(t,e){let s=wt[t]??[t,"mdi:weather-cloudy"],a=e&&this._night(e);return l`<ha-icon
+    </div>`}_night(t){let e=this.st("sun.sun")?.attributes,s=r=>{let n=new Date(r);return n.getHours()*60+n.getMinutes()};if(!e?.next_rising)return t.getHours()<7||t.getHours()>=20;let a=s(t);return a<s(e.next_rising)||a>=s(e.next_setting)}wxi(t,e){let s=wt[t]??[t,"mdi:weather-cloudy"],a=e&&this._night(e);return l`<ha-icon
       class="wi ${a&&t==="partlycloudy"?"":s[2]??""}"
       .icon=${a&&t==="partlycloudy"?"mdi:weather-night-partly-cloudy":a&&t==="sunny"?"mdi:weather-night":s[1]}
-    ></ha-icon>`}_hourly(){let t=Date.now()-36e5;return $(this._wx?.hourly).map(e=>({...e,d:new Date(e.datetime)})).filter(e=>e.d>t)}outlook(){let t=new Date,e=t.getHours()>=18,s=W(t),a=W(t,1),r=this._hourly().filter(C=>W(C.d)===s||e&&W(C.d)===a);if(!r.length)return null;let o=C=>(C.precipitation??0)>=.1||C.precipitation==null&&wt[C.condition]?.[2]==="wet",n=r.findIndex(o),h=e?r.filter(C=>W(C.d)===a):r,d=(h.length?h:r).map(C=>C.temperature),c=C=>O(Math.round(C)||0,0),p=i("{0}° to {1}°",c(Math.
-min(...d)),c(Math.max(...d))),u=r.some((C,z)=>o(C)&&r.slice(Math.max(0,z-3),z+4).some(I=>I.temperature<=.5)),m=Math.max(0,...r.map(C=>C.wind_gust_speed??0))/(this._ms()??3.6),v=[u&&["mdi:snowflake-alert",i("May be slippery")],m>=15&&["mdi:weather-windy",i("Gusts {0} m/s",O(m,0))]].filter(Boolean);if(n<0)return{text:i("Dry {0}",e?i("through tomorrow"):i("for the rest of the day")),span:p,eve:e,tags:v};let g=n;for(let C=n;C<r.length&&C-g<=3;C++)o(r[C])&&(g=C);let S=r.slice(n,g+1).filter(o),x=[...new Set(
-S.map(C=>wt[C.condition]?.[2]==="wet"?wt[C.condition][0]:C.temperature<=0?i("Snow"):i("Precipitation")))].filter((C,z,I)=>C!==i("Rain")||!I.includes(i("Heavy rain"))).slice(0,2),y=x.length>1?i("{0} and {1}",x[0],x[1].toLowerCase()):x[0],b=S.reduce((C,z)=>C+(z.precipitation??0),0),k=(C,z=0)=>{let I=new Date(+C+z*36e5);return i("{0}{1}",ot(I.getHours()),e&&W(C)===a?i(" tomorrow"):"")};return{text:n===0?g>=r.length-1?`${y} ${e?i("through tomorrow"):i("for the rest of the day")}`:i("{0} until around\
- {1}",y,k(r[g].d,1)):i("{0} from around {1}",y,k(r[n].d)),span:p,eve:e,tags:v,mm:b}}_ms(){let t=this.st(this.wxE)?.attributes.wind_speed_unit;return{"km/h":3.6,"m/s":1,mph:2.237,kn:1.944}[t]}wx(){let t=this.wxE,e=this.ok(t);if(!e)return f;let s=this._outTemp(),a=this.outlook(),r=(wt[e.state]??[e.state])[0],o=a?a.text.replace(i("around "),"").replace(/fra (kl\. \d\d) i morgen/,"i morgen $1"):r,n=a?.tags??[],h=s==null?"":`${O(Math.round(s)||0,0)}°`;return l`<button
+    ></ha-icon>`}_hourly(){let t=Date.now()-36e5;return $(this._wx?.hourly).map(e=>({...e,d:new Date(e.datetime)})).filter(e=>e.d>t)}outlook(){let t=new Date,e=t.getHours()>=18,s=W(t),a=W(t,1),r=this._hourly().filter(C=>W(C.d)===s||e&&W(C.d)===a);if(!r.length)return null;let n=C=>(C.precipitation??0)>=.1||C.precipitation==null&&wt[C.condition]?.[2]==="wet",o=r.findIndex(n),h=e?r.filter(C=>W(C.d)===a):r,d=(h.length?h:r).map(C=>C.temperature),c=C=>O(Math.round(C)||0,0),p=i("{0}° to {1}°",c(Math.
+min(...d)),c(Math.max(...d))),u=r.some((C,z)=>n(C)&&r.slice(Math.max(0,z-3),z+4).some(I=>I.temperature<=.5)),m=Math.max(0,...r.map(C=>C.wind_gust_speed??0))/(this._ms()??3.6),v=[u&&["mdi:snowflake-alert",i("May be slippery")],m>=15&&["mdi:weather-windy",i("Gusts {0} m/s",O(m,0))]].filter(Boolean);if(o<0)return{text:i("Dry {0}",e?i("through tomorrow"):i("for the rest of the day")),span:p,eve:e,tags:v};let g=o;for(let C=o;C<r.length&&C-g<=3;C++)n(r[C])&&(g=C);let S=r.slice(o,g+1).filter(n),k=[...new Set(
+S.map(C=>wt[C.condition]?.[2]==="wet"?wt[C.condition][0]:C.temperature<=0?i("Snow"):i("Precipitation")))].filter((C,z,I)=>C!==i("Rain")||!I.includes(i("Heavy rain"))).slice(0,2),y=k.length>1?i("{0} and {1}",k[0],k[1].toLowerCase()):k[0],b=S.reduce((C,z)=>C+(z.precipitation??0),0),x=(C,z=0)=>{let I=new Date(+C+z*36e5);return i("{0}{1}",nt(I.getHours()),e&&W(C)===a?i(" tomorrow"):"")};return{text:o===0?g>=r.length-1?`${y} ${e?i("through tomorrow"):i("for the rest of the day")}`:i("{0} until around\
+ {1}",y,x(r[g].d,1)):i("{0} from around {1}",y,x(r[o].d)),span:p,eve:e,tags:v,mm:b}}_ms(){let t=this.st(this.wxE)?.attributes.wind_speed_unit;return{"km/h":3.6,"m/s":1,mph:2.237,kn:1.944}[t]}wx(){let t=this.wxE,e=this.ok(t);if(!e)return f;let s=this._outTemp(),a=this.outlook(),r=(wt[e.state]??[e.state])[0],n=a?a.text.replace(i("around "),"").replace(/fra (kl\. \d\d) i morgen/,"i morgen $1"):r,o=a?.tags??[],h=s==null?"":`${O(Math.round(s)||0,0)}°`;return l`<button
       class="wl"
-      aria-label="${i("Weather: {0}",[h,r.toLowerCase(),a?.text,...n.map(d=>d[1])].filter(Boolean).join(", "))}"
+      aria-label="${i("Weather: {0}",[h,r.toLowerCase(),a?.text,...o.map(d=>d[1])].filter(Boolean).join(", "))}"
       @click=${()=>this._go("weather")}
     >
-      ${this.wxi(e.state,new Date)}${h?l`<b>${h}</b>`:f}<span>${o}</span>${n.map(([d])=>l`<ha-icon class="wtag" .icon=${d}></ha-icon>`)}${this.ic("mdi:chevron-right")}
-    </button>`}vacs(){return this.byDomain("vacuum",void 0,this._c.vacuum)}vac(t){let e=this._hass,s=e.entities?.[t]?.device_id,a=s?Object.keys(e.entities).filter(d=>e.entities[d].device_id===s&&e.states[d]):[],r=(d,c)=>a.find(p=>p.startsWith(d+".")&&e.entities[p].translation_key===c)??a.find(p=>p.startsWith(d+".")&&p.endsWith("_"+c)),o=this.ok(r("sensor","vacuum_error"))?.state,n=a.find(d=>d.startsWith("sensor.")&&e.states[d].attributes.device_class==="battery"),h=this.st(t);return{f:r,bat:this.
-val(n)??h.attributes.battery_level,rooms:this.ok(r("sensor","current_room"))?.state,error:o&&!["none","unknown","dock"].includes(o)?ai[o]??this._hass.formatEntityState?.(this.st(r("sensor","vacuum_error")))??o:void 0,map:a.find(d=>d.startsWith("image."))}}vacTxt(t,e){let s=this.st(t).state;return[s==="error"&&e.error?e.error:s==="docked"&&e.bat<100?i("Charging"):ii[s]??s,s==="cleaning"&&e.rooms,e.bat!=null&&`${O(e.bat,0)}${rt()}`].filter(Boolean).join(", ")}_vacAll(t){this.ask(i("Start {0} in th\
-e whole house?",this.name(t)),i("Start"),()=>this.call("vacuum","start",{},t))}vacBtns(t,e){let s=this.st(t).state,a=this.name(t),r=(n,h,d,c)=>e?l`<button class="pill ${c?"pri":""}" @click=${()=>this.call("vacuum",d,{},t)}>${this.ic(h)}${n}</button>`:l`<button class="rnd ${c?"pri":""}" aria-label="${n}, ${a}" @click=${()=>this.call("vacuum",d,{},t)}>${this.ic(h)}</button>`,o=r(i("To dock"),"mdi:home-import-outline","return_to_base");return s==="cleaning"?l`${r(i("Pause"),"mdi:pause","pause",1)}${o}`:
-s==="paused"?l`${r(i("Resume"),"mdi:play","start",1)}${o}`:s==="returning"?r(i("Stop"),"mdi:stop","stop"):l`<button class="pill ${e?"pri":""}" @click=${()=>this._vacAll(t)}>
+      ${this.wxi(e.state,new Date)}${h?l`<b>${h}</b>`:f}<span>${n}</span>${o.map(([d])=>l`<ha-icon class="wtag" .icon=${d}></ha-icon>`)}${this.ic("mdi:chevron-right")}
+    </button>`}vacs(){return this.byDomain("vacuum",void 0,this._c.vacuum)}vac(t){let e=this._hass,s=e.entities?.[t]?.device_id,a=s?Object.keys(e.entities).filter(d=>e.entities[d].device_id===s&&e.states[d]):[],r=(d,c)=>a.find(p=>p.startsWith(d+".")&&e.entities[p].translation_key===c)??a.find(p=>p.startsWith(d+".")&&p.endsWith("_"+c)),n=this.ok(r("sensor","vacuum_error"))?.state,o=a.find(d=>d.startsWith("sensor.")&&e.states[d].attributes.device_class==="battery"),h=this.st(t);return{f:r,bat:this.
+val(o)??h.attributes.battery_level,rooms:this.ok(r("sensor","current_room"))?.state,error:n&&!["none","unknown","dock"].includes(n)?ai[n]??this._hass.formatEntityState?.(this.st(r("sensor","vacuum_error")))??n:void 0,map:a.find(d=>d.startsWith("image."))}}vacTxt(t,e){let s=this.st(t).state;return[s==="error"&&e.error?e.error:s==="docked"&&e.bat<100?i("Charging"):ii[s]??s,s==="cleaning"&&e.rooms,e.bat!=null&&`${O(e.bat,0)}${rt()}`].filter(Boolean).join(", ")}_vacAll(t){this.ask(i("Start {0} in th\
+e whole house?",this.name(t)),i("Start"),()=>this.call("vacuum","start",{},t))}vacBtns(t,e){let s=this.st(t).state,a=this.name(t),r=(o,h,d,c)=>e?l`<button class="pill ${c?"pri":""}" @click=${()=>this.call("vacuum",d,{},t)}>${this.ic(h)}${o}</button>`:l`<button class="rnd ${c?"pri":""}" aria-label="${o}, ${a}" @click=${()=>this.call("vacuum",d,{},t)}>${this.ic(h)}</button>`,n=r(i("To dock"),"mdi:home-import-outline","return_to_base");return s==="cleaning"?l`${r(i("Pause"),"mdi:pause","pause",1)}${n}`:
+s==="paused"?l`${r(i("Resume"),"mdi:play","start",1)}${n}`:s==="returning"?r(i("Stop"),"mdi:stop","stop"):l`<button class="pill ${e?"pri":""}" @click=${()=>this._vacAll(t)}>
         ${this.ic("mdi:play")}${e?i("Whole house"):i("Start")}</button
-      >${s==="docked"?f:o}`}robots(t){let e=this.vacs();return e.length?l`${this.head(i("Vacuum"))}
+      >${s==="docked"?f:n}`}robots(t){let e=this.vacs();return e.length?l`${this.head(i("Vacuum"))}
           <div class="card list">${e.map(s=>this.robotRow(s,t))}</div>`:f}robotRow(t,e){let s=this.vac(t),a=this.st(t).state;return l`<div class="row ${a==="error"?"isopen":""}">
       <button class="ri ${a==="cleaning"?"act":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
         ${this.ic(this._ownIcon(t)??(a==="error"?"mdi:robot-vacuum-alert":"mdi:robot-vacuum"))}</button
@@ -6698,8 +6730,8 @@ s==="paused"?l`${r(i("Resume"),"mdi:play","start",1)}${o}`:s==="returning"?r(i("
         <b>${this.name(t)}</b><span>${this.vacTxt(t,s)}</span></button
       >${this.vacBtns(t)}
     </div>`}async _loadVac(t){if(!(this._vm?.[t]||this._hass.entities?.[t]?.platform!=="roborock")){this._vm={...this._vm,[t]:{rooms:[]}},await null;try{let e=await this._hass.callWS({type:"call_service",domain:"roborock",service:"get_maps",target:{entity_id:t},return_response:!0});this._vm={...this._vm,[t]:{rooms:$(e.response?.[t]?.maps).map(s=>({name:s.name,rooms:Object.entries(s.rooms??{}).map(([a,r])=>({id:Number(a),name:r}))}))}}}catch(e){console.warn("husly: could not load rooms from the v\
-acuum",e),this._vm={...this._vm,[t]:{error:!0,rooms:[]}}}this.requestUpdate()}}_crop(t){if(!t||this._mapUrl===t)return;this._mapUrl=t;let e=new Image;e.onload=()=>{try{let s=Math.min(1,460/e.width),a=document.createElement("canvas");a.width=Math.round(e.width*s),a.height=Math.round(e.height*s);let r=a.getContext("2d",{willReadFrequently:!0});r.drawImage(e,0,0,a.width,a.height);let o=r.getImageData(0,0,a.width,a.height).data,n=a.width,h=a.height,d=0,c=0;for(let v=0;v<a.height;v++)for(let g=0;g<a.
-width;g++)o[(v*a.width+g)*4+3]>20&&(g<n&&(n=g),g>d&&(d=g),v<h&&(h=v),v>c&&(c=v));if(d<=n)return void(this._mapInfo={src:t});let p=document.createElement("canvas"),u=(d-n+1)/s,m=(c-h+1)/s;p.width=Math.round(u),p.height=Math.round(m),p.getContext("2d").drawImage(e,n/s,h/s,u,m,0,0,p.width,p.height),this._mapInfo={src:p.toDataURL()}}catch{this._mapInfo={src:t}}this.requestUpdate()},e.src=t}pRobot(){let t=this.vacs(),e=t.find(w=>w.split(".")[1]===this._sub)??t[0],s=(w,H)=>l`<header class="rh">
+acuum",e),this._vm={...this._vm,[t]:{error:!0,rooms:[]}}}this.requestUpdate()}}_crop(t){if(!t||this._mapUrl===t)return;this._mapUrl=t;let e=new Image;e.onload=()=>{try{let s=Math.min(1,460/e.width),a=document.createElement("canvas");a.width=Math.round(e.width*s),a.height=Math.round(e.height*s);let r=a.getContext("2d",{willReadFrequently:!0});r.drawImage(e,0,0,a.width,a.height);let n=r.getImageData(0,0,a.width,a.height).data,o=a.width,h=a.height,d=0,c=0;for(let v=0;v<a.height;v++)for(let g=0;g<a.
+width;g++)n[(v*a.width+g)*4+3]>20&&(g<o&&(o=g),g>d&&(d=g),v<h&&(h=v),v>c&&(c=v));if(d<=o)return void(this._mapInfo={src:t});let p=document.createElement("canvas"),u=(d-o+1)/s,m=(c-h+1)/s;p.width=Math.round(u),p.height=Math.round(m),p.getContext("2d").drawImage(e,o/s,h/s,u,m,0,0,p.width,p.height),this._mapInfo={src:p.toDataURL()}}catch{this._mapInfo={src:t}}this.requestUpdate()},e.src=t}pRobot(){let t=this.vacs(),e=t.find(w=>w.split(".")[1]===this._sub)??t[0],s=(w,H)=>l`<header class="rh">
           <button
             class="rnd"
             aria-label="${i("Back")}"
@@ -6712,14 +6744,14 @@ width;g++)o[(v*a.width+g)*4+3]>20&&(g<n&&(n=g),g>d&&(d=g),v<h&&(h=v),v>c&&(c=v))
             ${H?l`<div class="sum"><span>${H}</span></div>`:f}
           </div>
           ${e?l`<button class="tb" @click=${()=>this.call("vacuum","locate",{},e)}>${this.ic("mdi:map-marker-radius-outline")}${i("Locate")}</button>`:f}${this.corner(!1)}
-        </header>`;if(!e)return l`${s(i("Vacuum"))}${this.empty(i("The vacuum is unavailable."))}`;this._loadVac(e);let a=this.vac(e),r=this.st(e),o=r.attributes,n=this._vm?.[e],h=this.ok(a.f("select","selected_map"))?.state,d=(n?.rooms.find(w=>w.name===h)??n?.rooms[0])?.rooms??[],c=(this._vsel??[]).filter(w=>d.some(H=>H.id===w)),p=this._vrep===2,u=this.name(e),m=["cleaning","returning"].includes(r.state),v=this.st(a.map)?.attributes.entity_picture;this._crop(v);let g=()=>this.ask(i("Vacuum {0}{\
-1}?",c.map(w=>d.find(H=>H.id===w).name.toLowerCase()).join(", ").replace(/, ([^,]*)$/,i(" and $1")),p?i(" twice"):""),i("Start"),()=>{this.call("vacuum","send_command",{command:"app_segment_clean",params:[{segments:c,repeat:p?2:1}]},e),this._vsel=[]}),S=(w,H,L,G,J)=>l`<div class="vset">
+        </header>`;if(!e)return l`${s(i("Vacuum"))}${this.empty(i("The vacuum is unavailable."))}`;this._loadVac(e);let a=this.vac(e),r=this.st(e),n=r.attributes,o=this._vm?.[e],h=this.ok(a.f("select","selected_map"))?.state,d=(o?.rooms.find(w=>w.name===h)??o?.rooms[0])?.rooms??[],c=(this._vsel??[]).filter(w=>d.some(H=>H.id===w)),p=this._vrep===2,u=this.name(e),m=["cleaning","returning"].includes(r.state),v=this.st(a.map)?.attributes.entity_picture;this._crop(v);let g=()=>this.ask(i("Vacuum {0}{\
+1}?",c.map(w=>d.find(H=>H.id===w).name.toLowerCase()).join(", ").replace(/, ([^,]*)$/,i(" and $1")),p?i(" twice"):""),i("Start"),()=>{this.call("vacuum","send_command",{command:"app_segment_clean",params:[{segments:c,repeat:p?2:1}]},e),this._vsel=[]}),S=(w,H,L,K,J)=>l`<div class="vset">
         <span>${w}</span>
         <div class="opts" role="group" aria-label=${w}>
-          ${L.map(et=>l`<button aria-pressed=${et===G} @click=${()=>J(et)}>${si[et]??et}</button>`)}
+          ${L.map(et=>l`<button aria-pressed=${et===K} @click=${()=>J(et)}>${si[et]??et}</button>`)}
         </div>
-      </div>`,x=this.ok(a.f("binary_sensor","mop_attached"))?.state==="on",y=a.f("select","mop_intensity"),b=["quiet","gentle","balanced","turbo","max"],k=$(o.fan_speed_list),A=[...b.filter(w=>k.includes(w)),...k.filter(w=>!b.includes(w)&&w!=="off")],C=w=>{let H=a.f("sensor",w),L=this.val(H),G=this.st(H)?.attributes.unit_of_measurement;return L==null?null:L*({s:1,min:60,h:3600,d:86400}[G]??1)},z=this.ok(a.f("sensor","last_clean_end"))?.state,I=this.val(a.f("sensor","cleaning_area")),U=C("cleanin\
-g_time"),K=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brush"),"main_brush_time_left",300,i("Replace soon")],[i("Side brush"),"side_brush_time_left",200,i("Replace soon")],[i("Sensors"),"sensor_time_left",30,i("Clean soon")]].map(([w,H,L,G])=>({l:w,h:C(H)==null?null:C(H)/3600,max:L,t:G})).filter(w=>w.h!=null),D=z&&new Date(z),E=D?Math.round((new Date(W(new Date)+"T12:00")-new Date(W(D)+"T12:00"))/864e5):0;return l`${s(u,this.vacTxt(e,a))}
+      </div>`,k=this.ok(a.f("binary_sensor","mop_attached"))?.state==="on",y=a.f("select","mop_intensity"),b=["quiet","gentle","balanced","turbo","max"],x=$(n.fan_speed_list),A=[...b.filter(w=>x.includes(w)),...x.filter(w=>!b.includes(w)&&w!=="off")],C=w=>{let H=a.f("sensor",w),L=this.val(H),K=this.st(H)?.attributes.unit_of_measurement;return L==null?null:L*({s:1,min:60,h:3600,d:86400}[K]??1)},z=this.ok(a.f("sensor","last_clean_end"))?.state,I=this.val(a.f("sensor","cleaning_area")),U=C("cleanin\
+g_time"),G=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brush"),"main_brush_time_left",300,i("Replace soon")],[i("Side brush"),"side_brush_time_left",200,i("Replace soon")],[i("Sensors"),"sensor_time_left",30,i("Clean soon")]].map(([w,H,L,K])=>({l:w,h:C(H)==null?null:C(H)/3600,max:L,t:K})).filter(w=>w.h!=null),D=z&&new Date(z),T=D?Math.round((new Date(W(new Date)+"T12:00")-new Date(W(D)+"T12:00"))/864e5):0;return l`${s(u,this.vacTxt(e,a))}
       <div class="narrow mas">
         <section class="u">
           ${r.state==="error"?l`<div class="card list">
@@ -6744,11 +6776,11 @@ g_time"),K=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brus
                     </button>
                   </div>
                 </div>
-              </section>`:n?.error?l`<p class="hint">${i("Could not load the rooms from")} ${u}.</p>`:f}
-        ${A.length||x&&y?l`<section class="u">
+              </section>`:o?.error?l`<p class="hint">${i("Could not load the rooms from")} ${u}.</p>`:f}
+        ${A.length||k&&y?l`<section class="u">
                 ${this.head(i("Settings"),void 0,"mdi:tune-variant")}
                 <div class="card vr">
-                  ${A.length?S(i("Suction"),e,A,o.fan_speed,w=>this.call("vacuum","set_fan_speed",{fan_speed:w},e)):f}${x&&this.ok(y)?S(i("Mop water"),y,$(this.st(y).attributes.options).filter(w=>w!=="custom_water_flow"),this.st(y).state,w=>this.call("select","select_option",{option:w},y)):f}
+                  ${A.length?S(i("Suction"),e,A,n.fan_speed,w=>this.call("vacuum","set_fan_speed",{fan_speed:w},e)):f}${k&&this.ok(y)?S(i("Mop water"),y,$(this.st(y).attributes.options).filter(w=>w!=="custom_water_flow"),this.st(y).state,w=>this.call("select","select_option",{option:w},y)):f}
                 </div>
               </section>`:f}
         ${D?l`<section class="u">
@@ -6757,17 +6789,17 @@ g_time"),K=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brus
                   <div class="row">
                     <div class="grow">
                       <b
-                        >${E===0?i("Today"):E===1?i("Yesterday"):D.toLocaleDateString(V(),{weekday:"long",day:"numeric",month:"long"}).replace(/^./,w=>w.toUpperCase())}
-                        ${i("at")} ${Et(D.getHours(),D.getMinutes())}</b
+                        >${T===0?i("Today"):T===1?i("Yesterday"):D.toLocaleDateString(V(),{weekday:"long",day:"numeric",month:"long"}).replace(/^./,w=>w.toUpperCase())}
+                        ${i("at")} ${Tt(D.getHours(),D.getMinutes())}</b
                       ><span>${[U&&i("{0} min",O(U/60,0)),I&&`${O(I,0)} m²`].filter(Boolean).join(", ")}</span>
                     </div>
                   </div>
                 </div>
               </section>`:f}
-        ${K.length?l`<section class="u">
+        ${G.length?l`<section class="u">
                 ${this.head(i("Maintenance"),void 0,"mdi:wrench-clock")}
                 <div class="card list">
-                  ${K.map(w=>{let H=Math.max(0,Math.min(100,w.h/w.max*100)),L=w.h<=0;return l`<div class="row use ${L||H<10?"warn":"good"}" style="--w:${H}%">
+                  ${G.map(w=>{let H=Math.max(0,Math.min(100,w.h/w.max*100)),L=w.h<=0;return l`<div class="row use ${L||H<10?"warn":"good"}" style="--w:${H}%">
                       <div class="grow"><b>${w.l}</b><i class="meter"></i></div>
                       <span class="tag">${L?w.t:i("{0} hours left",O(w.h,0))}</span>
                     </div>`})}
@@ -6777,29 +6809,29 @@ g_time"),K=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brus
         <button class="rnd" aria-label="${i("Back")}" @click=${()=>this._go("home")}>${this.ic("mdi:chevron-left")}</button>
         <div class="grow"><h1>${i("Weather")}</h1></div>
         ${this.corner(!1)}
-      </header>`;if(!e)return l`${s}${this.empty(i("No weather service found in Home Assistant."))}`;let a=e.attributes,r=this._outTemp(),o=this.outlook(),n=this._hourly().slice(0,24),h=$(this._wx?.daily).map(A=>({...A,d:new Date(A.datetime)})),d=this._ms(),c=this.st("sun.sun")?.attributes,p=A=>{let C=new Date(A);return`${Et(C.getHours(),C.getMinutes())}`},u=A=>O(Math.round(A)||0,0),m=Math.min(...h.map(A=>A.templow??A.temperature)),v=Math.max(...h.map(A=>A.temperature)),g=Math.max(v-m,1),S=A=>A>=
-.1?O(A,1):"",x=[["mdi:weather-windy",a.wind_speed!=null&&d&&`${O(a.wind_speed/d,0)} m/s`,i("Wind")],["mdi:water-percent",a.humidity!=null&&`${O(a.humidity,0)}${rt()}`,i("Humidity|short")],["mdi:weather-sunset-up",c?.next_rising&&p(c.next_rising),i("Sunrise")],["mdi:weather-sunset-down",c?.next_setting&&p(c.next_setting),i("Sunset")]].filter(A=>A[1]),y=l`<div class="card wxn">
+      </header>`;if(!e)return l`${s}${this.empty(i("No weather service found in Home Assistant."))}`;let a=e.attributes,r=this._outTemp(),n=this.outlook(),o=this._hourly().slice(0,24),h=$(this._wx?.daily).map(A=>({...A,d:new Date(A.datetime)})),d=this._ms(),c=this.st("sun.sun")?.attributes,p=A=>{let C=new Date(A);return`${Tt(C.getHours(),C.getMinutes())}`},u=A=>O(Math.round(A)||0,0),m=Math.min(...h.map(A=>A.templow??A.temperature)),v=Math.max(...h.map(A=>A.temperature)),g=Math.max(v-m,1),S=A=>A>=
+.1?O(A,1):"",k=[["mdi:weather-windy",a.wind_speed!=null&&d&&`${O(a.wind_speed/d,0)} m/s`,i("Wind")],["mdi:water-percent",a.humidity!=null&&`${O(a.humidity,0)}${rt()}`,i("Humidity|short")],["mdi:weather-sunset-up",c?.next_rising&&p(c.next_rising),i("Sunrise")],["mdi:weather-sunset-down",c?.next_setting&&p(c.next_setting),i("Sunset")]].filter(A=>A[1]),y=l`<div class="card wxn">
         ${this.wxi(e.state,new Date)}
         <div class="grow"><strong>${u(r??a.temperature)}°</strong><span>${(wt[e.state]??[e.state])[0]}</span></div>
-        ${o?l`<p>${o.text}, ${o.eve&&!o.text.includes(i("tomorrow ").trim())?i("tomorrow "):""}${o.span}.</p>
-                ${o.tags.length?l`<div class="wt">${o.tags.map(([A,C])=>l`<em>${this.ic(A)}${C}</em>`)}</div>`:f}`:f}
-        <div class="wf">${x.map(([A,C,z])=>l`<div>${this.ic(A)}<b>${C}</b><span>${z}</span></div>`)}</div>
-      </div>`,b=l`${!n.length&&!h.length?this.empty(i("Waiting for the forecast.")):f}
+        ${n?l`<p>${n.text}, ${n.eve&&!n.text.includes(i("tomorrow ").trim())?i("tomorrow "):""}${n.span}.</p>
+                ${n.tags.length?l`<div class="wt">${n.tags.map(([A,C])=>l`<em>${this.ic(A)}${C}</em>`)}</div>`:f}`:f}
+        <div class="wf">${k.map(([A,C,z])=>l`<div>${this.ic(A)}<b>${C}</b><span>${z}</span></div>`)}</div>
+      </div>`,b=l`${!o.length&&!h.length?this.empty(i("Waiting for the forecast.")):f}
         <p class="src">
           ${i("The numbers below the hours are precipitation in mm.")}${/met\.no/i.test(a.attribution??"")?i(" Forecast from MET Norway."):a.attribution?` ${a.attribution}`:""}
-        </p>`,k=A=>{let C=W(A.d);return C===W(new Date)?i("Today"):C===W(new Date,1)?i("Tomorrow"):A.d.toLocaleDateString(V(),{weekday:"long"})};return this._size==="l"?l`${s}
-        <div class="wxl ${n.length>1?"":"solo"}">${y}${n.length>1?this.wxGraf(n,S,u):f}</div>
+        </p>`,x=A=>{let C=W(A.d);return C===W(new Date)?i("Today"):C===W(new Date,1)?i("Tomorrow"):A.d.toLocaleDateString(V(),{weekday:"long"})};return this._size==="l"?l`${s}
+        <div class="wxl ${o.length>1?"":"solo"}">${y}${o.length>1?this.wxGraf(o,S,u):f}</div>
         ${h.length?l`${this.head(i("Coming days"),void 0,"mdi:calendar-week")}
                 <div class="wdl">
                   ${h.map(A=>l`<div class="card">
-                        <b>${k(A)}</b>${this.wxi(A.condition)}<span class="tt"
+                        <b>${x(A)}</b>${this.wxi(A.condition)}<span class="tt"
                           ><strong>${u(A.temperature)}°</strong><i>${u(A.templow??A.temperature)}°</i></span
                         ><em>${A.precipitation>=.1?l`${this.ic("mdi:water")}${O(A.precipitation,1)} mm`:i("Dry|surface")}</em>
                       </div>`)}
                 </div>`:f}${b}`:l`${s}${y}
-    ${n.length?l`${this.head(i("Next 24 hours"),void 0,"mdi:clock-outline")}
+    ${o.length?l`${this.head(i("Next 24 hours"),void 0,"mdi:clock-outline")}
             <div class="card wh" tabindex="0" role="group" aria-label="${i("Hour by hour")}">
-              ${n.map((A,C)=>l`<div><span>${C&&A.d.getHours()===0?A.d.toLocaleDateString(V(),{weekday:"short"}).replace(".",""):Dt(A.d.getHours())}</span>${this.wxi(A.condition,A.d)}<b>${u(A.temperature)}°</b><em>${S(A.precipitation)}</em></div>`)}
+              ${o.map((A,C)=>l`<div><span>${C&&A.d.getHours()===0?A.d.toLocaleDateString(V(),{weekday:"short"}).replace(".",""):Dt(A.d.getHours())}</span>${this.wxi(A.condition,A.d)}<b>${u(A.temperature)}°</b><em>${S(A.precipitation)}</em></div>`)}
             </div>`:f}
     ${h.length?l`${this.head(i("Coming days"),void 0,"mdi:calendar-week")}
             <div class="card list wd">
@@ -6810,13 +6842,13 @@ g_time"),K=[[i("Filter"),"filter_time_left",150,i("Replace soon")],[i("Main brus
                   ><i><u style="left:${(C-m)/g*100}%;right:${(v-A.temperature)/g*100}%"></u></i><b class="hi">${u(A.temperature)}°</b>
                 </div>`})}
             </div>`:f}
-    ${b}`}_inside(t){let e=$(this._c.light_exceptions??["Outdoors","Outside","Garden","Utendørs","Ute","Hage","Christmas","Jul"]),s=n=>String(n??"").trim().toLowerCase(),a=e.map(s),r=new Set(e.filter(n=>String(n).startsWith("light.")));for(let n of[...$(this._base.rooms),...this._c.rooms])if(a.includes(s(n.name)))for(let h of $(n.lights))r.add(h);for(let n of this._tagged(this._lb("christmas")))r.add(n);if(!this._c.light_exceptions||a.some(n=>["jul","christmas"].includes(n)))for(let n of Object.
-keys(this._hass.states))/^light\.(jul|christmas|xmas)/.test(n)&&r.add(n);for(let n of[...r])for(let h of $(this.st(n)?.attributes.entity_id))r.add(h);let o=this._pref?.indoor??{};for(let[n,h]of Object.entries(o))r[h?"delete":"add"](n);return t.filter(n=>o[n]??(!r.has(n)&&!a.includes(s(this.areaName(n)))&&!$(this.st(n)?.attributes.entity_id).some(h=>r.has(h))))}offBtn(t,e){let s=this._inside(this.on(this.lights()));return s.length?l`<button
+    ${b}`}_inside(t){let e=$(this._c.light_exceptions??["Outdoors","Outside","Garden","Utendørs","Ute","Hage","Christmas","Jul"]),s=o=>String(o??"").trim().toLowerCase(),a=e.map(s),r=new Set(e.filter(o=>String(o).startsWith("light.")));for(let o of[...$(this._base.rooms),...this._c.rooms])if(a.includes(s(o.name)))for(let h of $(o.lights))r.add(h);for(let o of this._tagged(this._lb("christmas")))r.add(o);if(!this._c.light_exceptions||a.some(o=>["jul","christmas"].includes(o)))for(let o of Object.
+keys(this._hass.states))/^light\.(jul|christmas|xmas)/.test(o)&&r.add(o);for(let o of[...r])for(let h of $(this.st(o)?.attributes.entity_id))r.add(h);let n=this._pref?.indoor??{};for(let[o,h]of Object.entries(n))r[h?"delete":"add"](o);return t.filter(o=>n[o]??(!r.has(o)&&!a.includes(s(this.areaName(o)))&&!$(this.st(o)?.attributes.entity_id).some(h=>r.has(h))))}offBtn(t,e){let s=this._inside(this.on(this.lights()));return s.length?l`<button
           class=${t||"pill"}
           @click=${()=>this.ask(i("Turn off {0} lights? Lights left out under Edit on Lights, such as outdoor lights, stay on.",s.length),i("Turn off"),()=>this.call("light","turn_off",{},s))}
         >
           ${this.ic(e)}${i("Turn off indoors")}
-        </button>`:f}wxGraf(t,e,s){let a=t.map(u=>u.temperature),r=Math.min(...a),o=Math.max(Math.max(...a)-r,3),n=u=>88-(u-r)/o*58,h=t.length,d=u=>(u+.5)/h*100,c=Math.max(2,...t.map(u=>u.precipitation??0)),p=t.map((u,m)=>`${d(m).toFixed(2)},${n(u.temperature).toFixed(1)}`);return l`<div class="card wg" role="group" aria-label="${i("Next 24 hours, hour by hour")}" style="--n:${h}">
+        </button>`:f}wxGraf(t,e,s){let a=t.map(u=>u.temperature),r=Math.min(...a),n=Math.max(Math.max(...a)-r,3),o=u=>88-(u-r)/n*58,h=t.length,d=u=>(u+.5)/h*100,c=Math.max(2,...t.map(u=>u.precipitation??0)),p=t.map((u,m)=>`${d(m).toFixed(2)},${o(u.temperature).toFixed(1)}`);return l`<div class="card wg" role="group" aria-label="${i("Next 24 hours, hour by hour")}" style="--n:${h}">
       <h2>${this.ic("mdi:clock-outline")}${i("Next 24 hours")}</h2>
       <div class="wr">
         ${t.map((u,m)=>l`<div><span>${m&&u.d.getHours()===0?u.d.toLocaleDateString(V(),{weekday:"short"}).replace(".",""):Dt(u.d.getHours())}</span>${this.wxi(u.condition,u.d)}</div>`)}
@@ -6825,21 +6857,21 @@ keys(this._hass.states))/^light\.(jul|christmas|xmas)/.test(n)&&r.add(n);for(let
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <polygon points="${d(0)},100 ${p.join(" ")} ${d(h-1)},100" />
           <polyline points=${p.join(" ")} /></svg
-        >${t.map((u,m)=>l`<b style="left:${d(m)}%;top:${n(u.temperature)}%">${s(u.temperature)}°</b>`)}
+        >${t.map((u,m)=>l`<b style="left:${d(m)}%;top:${o(u.temperature)}%">${s(u.temperature)}°</b>`)}
       </div>
       <div class="wr regn">
         ${t.map(u=>l`<div><i style="height:${(u.precipitation??0)/c*100}%"></i><em>${e(u.precipitation)}</em></div>`)}
       </div>
     </div>`}_fire(t){this.dispatchEvent(new CustomEvent(t,{bubbles:!0,composed:!0,detail:{}}))}_nav(t){history.pushState(null,"",t),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}}))}get _lovelace(){for(let t=this;t;t=t.assignedSlot??t.parentNode??t.host)if(t!==this&&t.lovelace?.enableFullEditMode)return t.lovelace;return null}_editYaml(){let t=this._lovelace;t?.mode==="storage"?t.enableFullEditMode():t?this._toast(i("This dashboard is edited in its YAML file")):this.
 _nav(`${location.pathname}?edit=1&disable_km`)}_subNt(){let t=this._hass?.connection;if(!this.isConnected||!t?.subscribeMessage||this._ntSub)return;let e=this._ntSub={},s={};e.p=t.subscribeMessage(a=>{if(a.type==="current")s={...a.notifications};else if(a.type==="removed"){s={...s};for(let r in a.notifications)delete s[r]}else s={...s,...a.notifications};this._nt=Object.keys(s).length},{type:"persistent_notification/subscribe"}),e.p.catch(a=>console.warn("husly: could not subscribe to notificati\
-ons",a))}_closeMenu(t){this._menu=!1,t&&this.renderRoot.querySelector(".ava")?.focus()}async _openMenu(){this._menu=!0,await this.updateComplete,this.renderRoot.querySelector(".menu button")?.focus({preventScroll:!0})}avatar(){let t=this._hass.user,e=this._hass.states,s=Object.keys(e).find(m=>m.startsWith("person.")&&t?.id&&e[m].attributes.user_id===t.id),a=s&&e[s].attributes.entity_picture,r=this._nt??0,o=String(t?.name??"?").trim().split(/\s+/).map(m=>m[0]).filter((m,v,g)=>v===0||v===g.length-
-1).join("").toUpperCase(),n=a&&this._picErr!==a?l`<img
+ons",a))}_closeMenu(t){this._menu=!1,t&&this.renderRoot.querySelector(".ava")?.focus()}async _openMenu(){this._menu=!0,await this.updateComplete,this.renderRoot.querySelector(".menu button")?.focus({preventScroll:!0})}avatar(){let t=this._hass.user,e=this._hass.states,s=Object.keys(e).find(m=>m.startsWith("person.")&&t?.id&&e[m].attributes.user_id===t.id),a=s&&e[s].attributes.entity_picture,r=this._nt??0,n=String(t?.name??"?").trim().split(/\s+/).map(m=>m[0]).filter((m,v,g)=>v===0||v===g.length-
+1).join("").toUpperCase(),o=a&&this._picErr!==a?l`<img
               src=${a}
               alt=""
               @error=${()=>{this._picErr=a,this.requestUpdate()}}
-            />`:l`<span>${o}</span>`,h=this._hiddenList(),d=h.rooms.length+h.devices.length,c=this.admin?Object.keys(e).filter(m=>m.startsWith("update.")&&e[m].state==="on").length:0,p=[["Home Assistant",[["mdi:bell-outline",i("Notifications"),()=>this._fire("hass-show-notifications"),r],(this.admin||!this._lovelace?.config?.kiosk_mode?.non_admin_settings?.kiosk)&&["mdi:menu",i("Sidebar"),()=>this._fire("hass-toggle-menu")],this.admin&&["mdi:cog-outline",i("Settings"),()=>this._nav("/config")],c&&
-["mdi:update",i("Updates"),()=>this._nav("/config/updates"),c,"quiet"],...this._panels().filter(m=>$(this._pref?.shortcuts).includes(m.path)).map(m=>[m.icon,m.name,()=>this._nav("/"+m.path)])]],["Husly",[d&&this._canEdit&&["mdi:eye-off-outline",i("Hidden"),()=>{this._msg=null,this._hiddenOpen=!0},d,"quiet"],this.admin&&["mdi:code-braces",i("Edit YAML"),()=>this._editYaml()]]]].map(([m,v])=>[m,v.filter(Boolean)]).filter(([,m])=>m.length),u=m=>{let v=[...this.renderRoot.querySelectorAll(".menu but\
-ton")],g=v.indexOf(this.renderRoot.activeElement);m.key==="Escape"?this._closeMenu(!0):m.key==="Tab"?this._closeMenu():(m.key==="ArrowDown"||m.key==="ArrowUp")&&(m.preventDefault(),v[(g+(m.key==="ArrowDown"?1:v.length-1))%v.length].focus())};return l`<div class="avw">
+            />`:l`<span>${n}</span>`,h=this._hiddenList(),d=h.rooms.length+h.devices.length,c=this.admin?Object.keys(e).filter(m=>m.startsWith("update.")&&e[m].state==="on").length:0,p=[["Home Assistant",[["mdi:bell-outline",i("Notifications"),()=>this._fire("hass-show-notifications"),r],(this.admin||!this._lovelace?.config?.kiosk_mode?.non_admin_settings?.kiosk)&&["mdi:menu",i("Sidebar"),()=>this._fire("hass-toggle-menu")],this.admin&&["mdi:cog-outline",i("Settings"),()=>this._nav("/config")],c&&
+["mdi:update",i("Updates"),()=>this._nav("/config/updates"),c,"quiet"]]],[i("Shortcuts"),this._shortcuts().map(m=>m.url&&[m.icon,m.name,()=>this._openLink(m.url),this._isExternal(m.url)&&"↗","quiet"])],["Husly",[d&&this._canEdit&&["mdi:eye-off-outline",i("Hidden"),()=>{this._msg=null,this._hiddenOpen=!0},d,"quiet"],this.admin&&["mdi:link-variant",i("Change shortcuts"),()=>this._editShortcuts()],this.admin&&["mdi:code-braces",i("Edit YAML"),()=>this._editYaml()]]]].map(([m,v])=>[m,v.filter(Boolean)]).
+filter(([,m])=>m.length),u=m=>{let v=[...this.renderRoot.querySelectorAll(".menu button")],g=v.indexOf(this.renderRoot.activeElement);m.key==="Escape"?this._closeMenu(!0):m.key==="Tab"?this._closeMenu():(m.key==="ArrowDown"||m.key==="ArrowUp")&&(m.preventDefault(),v[(g+(m.key==="ArrowDown"?1:v.length-1))%v.length].focus())};return l`<div class="avw">
       <button
         class="ava"
         aria-haspopup="menu"
@@ -6847,7 +6879,7 @@ ton")],g=v.indexOf(this.renderRoot.activeElement);m.key==="Escape"?this._closeMe
         aria-label="${i("{0}, menu{1}",t?.name??i("Profile"),r?`, ${r} ${r===1?i("notification"):i("notifications")}`:"")}"
         @click=${()=>this._menu?this._closeMenu():this._openMenu()}
       >
-        ${n}</button
+        ${o}</button
       >${r?l`<i class="bdg" aria-hidden="true">${r>9?"9+":r}</i>`:f}
       ${this._menu?l`<div class="away" @click=${()=>this._closeMenu()}></div>
               <div class="menu" role="menu" aria-label="${i("Profile menu")}" @keydown=${u}>
@@ -6857,13 +6889,13 @@ ton")],g=v.indexOf(this.renderRoot.activeElement);m.key==="Escape"?this._closeMe
                   aria-label="${i("Profile settings")}"
                   @click=${()=>{this._closeMenu(),this._nav("/profile")}}
                 >
-                  <i class="pic">${n}</i><span><b>${t?.name??i("Profile")}</b><small>${i("Profile settings")}</small></span
+                  <i class="pic">${o}</i><span><b>${t?.name??i("Profile")}</b><small>${i("Profile settings")}</small></span
                   >${this.ic("mdi:chevron-right")}
                 </button>
                 ${p.map(([m,v])=>l`<div role="group" aria-label=${m}>
-                      ${v.map(([g,S,x,y,b])=>l`<button
+                      ${v.map(([g,S,k,y,b])=>l`<button
                             role="menuitem"
-                            @click=${()=>{this._closeMenu(),x()}}
+                            @click=${()=>{this._closeMenu(),k()}}
                           >
                             ${this.ic(g)}<span>${S}</span>${y?l`<em class=${b??""}>${y}</em>`:f}
                           </button>`)}
@@ -6883,24 +6915,24 @@ ton")],g=v.indexOf(this.renderRoot.activeElement);m.key==="Escape"?this._closeMe
         ${this._size==="l"&&!this._homeOff().includes("alerts")?this.alerts():f}${this.corner()}
       </header>
       ${this._size==="l"&&!this._homeOff().includes("now")?this.topCards():f} ${this.homeBody()}`}homeSections(){let t=[["now",i("Weather, energy, mail and waste"),()=>this.today()],["alerts",i("Alerts"),()=>this.alerts()],["quick",i("Mode and quick actions"),()=>this.quick()],["rom",i("Rooms"),()=>this.rooms()],["locks",i("Alarm and locks"),()=>this.locksSection(),1],["media",i("Now playing"),()=>this.media(),1],["cameras",i("Cameras"),()=>this.cameras(),1],["energy",i("Power now"),()=>this.power(
-!0),1],this.ok(this._c.main_climate)&&["heat_pump",i("Heat pump"),()=>this.dial(this._c.main_climate),1],...this._ownSections("home").map(a=>[a.id,a.name||i("Section"),()=>this.ownSection(a),0,1]),this.vacs().length&&["robot",i("Vacuum"),()=>this.robots(),1]].filter(Boolean),e=[...$(this._pref?.lister?.home)],s=t.map(a=>a[0]);return e.length&&s.forEach((a,r)=>{e.includes(a)||e.splice(e.indexOf(s.slice(0,r).reverse().find(o=>e.includes(o)))+1,0,a)}),e.length?t.sort((a,r)=>e.indexOf(a[0])-e.indexOf(
-r[0])):t}_homeOff(){return this._pref?.lister?.["home-off"]??["heat_pump","robot"]}alarmCard(t){let e=this.ok(t);if(!e)return f;let s=e.attributes,a=s.supported_features??0,r=this.name(t),o=e.state==="disarmed",n=e.state==="triggered",h=[["disarmed",i("Off"),"mdi:shield-off-outline","alarm_disarm",i("Disarm the alarm?"),0],["armed_home",i("Home|alarm"),"mdi:shield-home","alarm_arm_home",i("Arm home?"),1],["armed_away",i("Away"),"mdi:shield-lock","alarm_arm_away",i("Arm the whole house?"),2],["ar\
+!0),1],this.ok(this._c.main_climate)&&["heat_pump",i("Heat pump"),()=>this.dial(this._c.main_climate),1],...this._ownSections("home").map(a=>[a.id,a.name||i("Section"),()=>this.ownSection(a),0,1]),this.vacs().length&&["robot",i("Vacuum"),()=>this.robots(),1]].filter(Boolean),e=[...$(this._pref?.lister?.home)],s=t.map(a=>a[0]);return e.length&&s.forEach((a,r)=>{e.includes(a)||e.splice(e.indexOf(s.slice(0,r).reverse().find(n=>e.includes(n)))+1,0,a)}),e.length?t.sort((a,r)=>e.indexOf(a[0])-e.indexOf(
+r[0])):t}_homeOff(){return this._pref?.lister?.["home-off"]??["heat_pump","robot"]}alarmCard(t){let e=this.ok(t);if(!e)return f;let s=e.attributes,a=s.supported_features??0,r=this.name(t),n=e.state==="disarmed",o=e.state==="triggered",h=[["disarmed",i("Off"),"mdi:shield-off-outline","alarm_disarm",i("Disarm the alarm?"),0],["armed_home",i("Home|alarm"),"mdi:shield-home","alarm_arm_home",i("Arm home?"),1],["armed_away",i("Away"),"mdi:shield-lock","alarm_arm_away",i("Arm the whole house?"),2],["ar\
 med_night",i("Night"),"mdi:shield-moon","alarm_arm_night",i("Arm for the night?"),4]].filter(c=>!c[5]||a&c[5]),d=c=>s.code_format&&(c==="disarmed"||s.code_arm_required!==!1);return l`<section class="card hp">
-      <div class="row ${n?"isopen":""}">
-        <button class="ri ${!o&&!n?"safe":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
-          ${this.ic(this._ownIcon(t)??(n?"mdi:alarm-light":o?"mdi:shield-off-outline":"mdi:shield-check"))}</button
+      <div class="row ${o?"isopen":""}">
+        <button class="ri ${!n&&!o?"safe":""}" aria-label="${i("{0} in Home Assistant",this.name(t))}" @click=${()=>this.info(t)}>
+          ${this.ic(this._ownIcon(t)??(o?"mdi:alarm-light":n?"mdi:shield-off-outline":"mdi:shield-check"))}</button
         ><button class="grow" @click=${()=>this.info(t)}>
-          <b>${r}</b><span>${ie[e.state]??e.state}${s.changed_by?`, ${String(s.changed_by).split(" ")[0]}`:""}</span>
+          <b>${r}</b><span>${ae[e.state]??e.state}${s.changed_by?`, ${String(s.changed_by).split(" ")[0]}`:""}</span>
         </button>
       </div>
       <div class="hpm" role="group" aria-label=${r}>
         ${h.map(([c,p,u,m,v])=>l`<button aria-pressed=${e.state===c} @click=${()=>e.state!==c&&(d(c)?this.info(t):this.ask(v,c==="disarmed"?i("Turn off"):i("Turn on"),()=>this.call("alarm_control_panel",m,{},t)))}>${this.ic(u)}${p}</button>`)}
       </div>
-    </section>`}_securityGroups(t=!1){let e=this._c,s=[["alarm",i("Alarm"),"mdi:shield-home-outline",$(e.alarm)],["locks",i("Locks"),"mdi:lock-outline",[...$(e.locks),...this._guards()]],["garage",$(e.garage_door).length>1?i("Garage doors and gates"):i("Garage door"),"mdi:garage-variant",$(e.garage_door)]].map(([a,r,o,n])=>[a,r,o,this._ord("security",n.filter(h=>this.ok(h)))]).filter(a=>a[3].length||a[0]==="locks"&&this._edit);return t?this._withOwnGroups("security-groups","security/status",s):this.
+    </section>`}_securityGroups(t=!1){let e=this._c,s=[["alarm",i("Alarm"),"mdi:shield-home-outline",$(e.alarm)],["locks",i("Locks"),"mdi:lock-outline",[...$(e.locks),...this._guards()]],["garage",$(e.garage_door).length>1?i("Garage doors and gates"):i("Garage door"),"mdi:garage-variant",$(e.garage_door)]].map(([a,r,n,o])=>[a,r,n,this._ord("security",o.filter(h=>this.ok(h)))]).filter(a=>a[3].length||a[0]==="locks"&&this._edit);return t?this._withOwnGroups("security-groups","security/status",s):this.
 _ord("security-groups",s,a=>a[0])}arrows(t,e,s,a){return l`<div class="seg">
       <button aria-label="${i("Move {0} up",t)}" ?disabled=${e===0} @click=${()=>a(-1)}>${this.ic("mdi:chevron-up")}</button
       ><button aria-label="${i("Move {0} down",t)}" ?disabled=${e===s-1} @click=${()=>a(1)}>${this.ic("mdi:chevron-down")}</button>
-    </div>`}groupEdit(t,e,s=o=>o,a,r=()=>f){return e.map(([o,n,h,d,c],p)=>{let u=e.length>1?this.arrows(n,p,e.length,m=>this._saveList(t,this._move(e.map(v=>v[0]),p,m))):void 0;return c?this.ownBlock(c,u):l`${this.head(n,u,h)}${this.sortEnt(s(o),d,void 0,a)}${r(o)}`})}securityEdit(){return this.groupEdit("security-groups",this._securityGroups(!0),()=>"security",t=>this._isGuard(t)?l`<button
+    </div>`}groupEdit(t,e,s=n=>n,a,r=()=>f){return e.map(([n,o,h,d,c],p)=>{let u=e.length>1?this.arrows(o,p,e.length,m=>this._saveList(t,this._move(e.map(v=>v[0]),p,m))):void 0;return c?this.ownBlock(c,u):l`${this.head(o,u,h)}${this.sortEnt(s(n),d,void 0,a)}${r(n)}`})}securityEdit(){return this.groupEdit("security-groups",this._securityGroups(!0),()=>"security",t=>this._isGuard(t)?l`<button
               class="rnd"
               aria-label="${i("Remove {0}",this.name(t))}"
               @click=${()=>this._saveList("security-own",$(this._pref?.lister?.["security-own"]).filter(e=>e!==t))}
@@ -6909,55 +6941,108 @@ _ord("security-groups",s,a=>a[0])}arrows(t,e,s,a){return l`<div class="seg">
             </button>`:f,t=>t==="locks"?l`<button class="pill add wide" @click=${()=>this._addGuard()}>${this.ic("mdi:plus")}${i("Add device")}</button>`:f)}locksSection(){let t=$(this._c.alarm).some(s=>this.ok(s)),e=[...$(this._c.locks),...this._guards(),...$(this._c.garage_door)].filter(s=>this.ok(s));return t||e.length?l`${this.head(t?e.length?i("Alarm and locks"):i("Alarm"):i("Locks and garage"),void 0,t?"mdi:shield-home-outline":"mdi:lock-outline")}
           <div class="stack">
             ${this._securityGroups().reduce((s,[a,,,r])=>(a!=="alarm"&&s.at(-1)?.[0]==="rows"?s.at(-1)[1].push(...r):s.push([a==="alarm"?"alarm":"rows",[...r]]),s),[]).map(([s,a])=>s==="alarm"?a.map(r=>this.alarmCard(r)):l`<div class="card list">${a.map(r=>this.safetyRow({},r))}</div>`)}
-          </div>`:f}fold(t,e,s){return l`<section class="u">
-      <details class="card fold">
+          </div>`:f}fold(t,e,s,a){return l`<section class="u">
+      <details class="card fold ${a??""}">
         <summary>
           ${this.ic(e)}
           <h2>${t}</h2>
         </summary>
         <div class="list">${s}</div>
       </details>
-    </section>`}choices(t,e,s,a,r,o){return this.fold(t,e,l`<p class="hint">${s}</p>
-        ${a.map(n=>{let h=r(n),d=this.areaName(n);return l`<div class="row">
-            <div class="grow"><b>${this.name(n)}</b>${d?l`<span>${d}</span>`:f}</div>
+    </section>`}choices(t,e,s,a,r,n){return this.fold(t,e,l`<p class="hint">${s}</p>
+        ${a.map(o=>{let h=r(o),d=this.areaName(o);return l`<div class="row">
+            <div class="grow"><b>${this.name(o)}</b>${d?l`<span>${d}</span>`:f}</div>
             <button
               class="tog"
               role="switch"
               aria-checked=${h}
-              aria-label="${t}: ${[this.name(n),d].filter(Boolean).join(", ")}"
-              @click=${()=>this._setPref({[o]:{...this._pref?.[o],[n]:!h}})}
+              aria-label="${t}: ${[this.name(o),d].filter(Boolean).join(", ")}"
+              @click=${()=>this._setPref({[n]:{...this._pref?.[n],[o]:!h}})}
             >
               ${Q}
             </button>
           </div>`})}`)}_show(t,e=!0){let s=this._pref?.hidden??{};this._setPref({shown:{...this._pref?.shown,[t]:e},...e&&s[t]?{hidden:{...s,[t]:!1}}:{}}),this._toast(e?i("{0} was added",this.name(t)):i("{0} was removed",this.name(t)),void 0,()=>this._show(t,!e))}notShown(t){let e=this._hass,s=new Set($(t.areaIds)),a=new Set([...s].map(h=>e.areas?.[h]?.name)),r=new Set([t.temperature,t.humidity,t.lux,this._c.main_climate]);for(let h of["lights","blinds","climate","devices"])$(t[h]).forEach(d=>r.
-add(d));for(let h of["security","appliances","sensors","media","cameras"])$(t.auto?.[h]).forEach(d=>r.add(d));for(let h of Object.values(t.auto?.info??{}))$(h.s).forEach(d=>r.add(d));for(let[h,d]of Object.entries(this._pref?.belongs??{}))d&&r.has(d.to)&&r.add(h);let o=new Map;for(let h of Object.keys(e.states)){let d=e.entities?.[h];if(!d||d.hidden||d.entity_category||r.has(h)||this._pref?.hidden?.[h]||Z(h,this._c.hide)||/^(scene|automation|script|event|update)\./.test(h))continue;let c=this.areaName(
-h);if(!c||!a.has(c))continue;let p=e.devices?.[d.device_id],u=p?.name_by_user||p?.name||i("Without a device");(o.get(u)??o.set(u,[]).get(u)).push(h)}let n=[...o.values()].reduce((h,d)=>h+d.length,0);return n?this.fold(i("Not shown ({0})",n),"mdi:playlist-remove",l`<p class="hint">
+add(d));for(let h of["security","appliances","sensors","media","cameras"])$(t.auto?.[h]).forEach(d=>r.add(d));for(let h of Object.values(t.auto?.info??{}))$(h.s).forEach(d=>r.add(d));for(let[h,d]of Object.entries(this._pref?.belongs??{}))d&&r.has(d.to)&&r.add(h);let n=new Map;for(let h of Object.keys(e.states)){let d=e.entities?.[h];if(!d||d.hidden||d.entity_category||r.has(h)||this._pref?.hidden?.[h]||Z(h,this._c.hide)||/^(scene|automation|script|event|update)\./.test(h))continue;let c=this.areaName(
+h);if(!c||!a.has(c))continue;let p=e.devices?.[d.device_id],u=p?.name_by_user||p?.name||i("Without a device");(n.get(u)??n.set(u,[]).get(u)).push(h)}let o=[...n.values()].reduce((h,d)=>h+d.length,0);return o?this.fold(i("Not shown ({0})",o),"mdi:playlist-remove",l`<p class="hint">
           ${i("Husly shows the main thing about each device. The rest is here, and can be shown in the room. Settings and diagnostics are found with Add device.")}
         </p>
-        ${[...o].sort((h,d)=>h[0].localeCompare(d[0],V())).map(([h,d])=>l`<details class="sub">
+        ${[...n].sort((h,d)=>h[0].localeCompare(d[0],V())).map(([h,d])=>l`<details class="sub">
                 <summary>${h} (${d.length})</summary>
                 ${d.sort((c,p)=>this.name(c).localeCompare(this.name(p),V())).map(c=>this._omittedRow(c,this._stateText(c)))}
-              </details>`)}`):f}_stateText(t){let e=this.st(t);return Zt.includes(e.state)?i("Unavailable"):this._hass.formatEntityState?.(e)??`${e.state} ${e.attributes.unit_of_measurement??""}`.trim()}_omittedRow(t,e){return l`<div class="row">
+              </details>`)}`):f}_stateText(t){let e=this.st(t);return te.includes(e.state)?i("Unavailable"):this._hass.formatEntityState?.(e)??`${e.state} ${e.attributes.unit_of_measurement??""}`.trim()}_omittedRow(t,e){return l`<div class="row">
       <div class="grow"><b>${this.name(t)}</b><span>${e}</span></div>
       <button class="pill" aria-label="${i("Show")} ${this.name(t)}" @click=${()=>this._show(t)}>${this.ic("mdi:eye-outline")}${i("Show")}</button>
     </div>`}doorsNotShown(){let t=$(this._omittedDoors).filter(([e])=>this.st(e)&&!this._pref?.hidden?.[e]);return t.length?this.fold(i("Not shown ({0})",t.length),"mdi:playlist-remove",l`<p class="hint">${i("Sensors that look like doors or windows, but that Husly has left out.")}</p>
             ${t.map(([e,s])=>this._omittedRow(e,s==="device"?i("Does not belong to a device"):i("Shown with the appliance")))}`):f}_sources(){let t=this._hass,e=s=>a=>a.startsWith("sensor.")&&s(t.states[a].attributes,t.states[a].state);return[["weather",i("Weather|card"),this.wxE,s=>s.startsWith("weather.")],["outdoor_temperature",i("Outdoor temperature"),this._c.outdoor_temperature,s=>s.startsWith("weather.")||e(a=>a.device_class==="temperature")(s),0,this._outTemp()],["electricity_price",i("El\
-ectricity price"),this._c.electricity_price,e(s=>Array.isArray(s.raw_today)),1],["power",i("Whole house, power"),this._c.power,s=>this._isPower(s)],["main_climate",i("Main heating"),this._c.main_climate,s=>s.startsWith("climate.")],["mail",i("Mail delivery"),this._c.mail,e((s,a)=>/\b20\d\d-\d\d-\d\d\b/.test(JSON.stringify([a,s]))),1]]}_pickSource(t){let[,e,s,a,r]=this._sources().find(o=>o[0]===t);this._pick={title:e,ids:o=>Object.keys(this._hass.states).filter(n=>n!==s&&(a(n)||o&&!r&&t!=="weathe\
-r"&&t!=="main_climate"&&n.startsWith("sensor."))),single:!0,value:o=>{let n=this.st(o),h=t==="outdoor_temperature"&&(o.startsWith("weather.")?n.attributes.temperature:this.val(o));return typeof h=="number"?`${O(h)}°`:null},hint:r?i("Only sensors in a format Husly can read are listed."):void 0,run:o=>this._setPref({sources:{...this._pref?.sources,[t]:o}})}}_panels(){return Object.values(this._hass.panels??{}).filter(t=>t.title&&!["config","profile"].includes(t.url_path)&&!location.pathname.startsWith(
-`/${t.url_path}/`)).map(t=>({path:t.url_path,name:this._hass.localize?.(`panel.${t.title}`)||t.title,icon:t.icon||"mdi:view-dashboard-outline"})).sort((t,e)=>t.name.localeCompare(e.name,V()))}shortcutsList(){let t=this._panels(),e=$(this._pref?.shortcuts);return t.length?this.fold(i("Shortcuts in the menu"),"mdi:link-variant",l`<p class="hint">${i("Pages from the sidebar of Home Assistant that are shown in the menu under your picture.")}</p>
-        ${t.map(s=>l`<div class="row">
-              <span class="ri">${this.ic(s.icon)}</span>
-              <div class="grow"><b>${s.name}</b></div>
-              <button
-                class="tog"
-                role="switch"
-                aria-checked=${e.includes(s.path)}
-                aria-label=${s.name}
-                @click=${()=>this._setPref({shortcuts:e.includes(s.path)?e.filter(a=>a!==s.path):[...e,s.path]})}
-              >
-                ${Q}
-              </button>
-            </div>`)}`):f}sourcesList(){let t=this._pref?.sources??{};return this.fold(i("Sources"),"mdi:transit-connection-variant",l`<p class="hint">${i("What Husly has found, or what you have chosen. Everything else is changed with the pencil on each page.")}</p>
+ectricity price"),this._c.electricity_price,e(s=>Array.isArray(s.raw_today)),1],["power",i("Whole house, power"),this._c.power,s=>this._isPower(s)],["main_climate",i("Main heating"),this._c.main_climate,s=>s.startsWith("climate.")],["mail",i("Mail delivery"),this._c.mail,e((s,a)=>/\b20\d\d-\d\d-\d\d\b/.test(JSON.stringify([a,s]))),1]]}_pickSource(t){let[,e,s,a,r]=this._sources().find(n=>n[0]===t);this._pick={title:e,ids:n=>Object.keys(this._hass.states).filter(o=>o!==s&&(a(o)||n&&!r&&t!=="weathe\
+r"&&t!=="main_climate"&&o.startsWith("sensor."))),single:!0,value:n=>{let o=this.st(n),h=t==="outdoor_temperature"&&(n.startsWith("weather.")?o.attributes.temperature:this.val(n));return typeof h=="number"?`${O(h)}°`:null},hint:r?i("Only sensors in a format Husly can read are listed."):void 0,run:n=>this._setPref({sources:{...this._pref?.sources,[t]:n}})}}_since(t,e){let[s,a]=String(this._hass.config?.version??"").split(".").map(Number);return!s||s>t||s===t&&a>=e}_panels(){let t={calendar:i("Ca\
+lendar"),climate:i("Climate"),energy:i("Energy"),history:i("History"),home:i("Overview"),light:i("Lights"),logbook:i("Activity"),maintenance:i("Maintenance"),map:i("Map"),marketplace:"Marketplace","media-browser":i("Media"),security:i("Security"),todo:i("To-do lists")};return Object.values(this._hass.panels??{}).filter(e=>e.title&&!["config","profile"].includes(e.url_path)&&!location.pathname.startsWith(`/${e.url_path}/`)).map(e=>({id:e.url_path,url:"/"+e.url_path,name:!Qt("en")&&t[e.url_path]||
+this._hass.localize?.(`panel.${e.title}`)||t[e.url_path]||e.title,icon:e.icon||"mdi:view-dashboard-outline",kind:["lovelace","home","energy","light","climate","security","maintenance"].includes(e.component_name)?"dashboards":["app","custom","hassio","iframe","marketplace"].includes(e.component_name)?"apps":"pages"})).sort((e,s)=>e.name.localeCompare(s.name,V()))}_linkGroups(){let t=this._panels(),e=r=>$(this._hass.config?.components).includes(r),s=this._since(2026,8)?"config/tools":this._since(2026,
+2)?"config/developer-tools":"developer-tools",a=r=>r.filter(Boolean).map(([n,o,h,d])=>({id:n,name:o,icon:h,url:"/"+(d??n)}));return[[i("Dashboards"),"mdi:view-dashboard-outline",t.filter(r=>r.kind==="dashboards")],[i("Apps and integrations"),"mdi:puzzle-outline",t.filter(r=>r.kind==="apps")],[i("Other pages in the sidebar"),"mdi:dock-left",t.filter(r=>r.kind==="pages")],...this.admin?[[i("Devices and automations"),"mdi:devices",a([["config/devices",i("Devices"),"mdi:devices"],["config/entities",
+i("Entities"),"mdi:shape"],["config/helpers",i("Helpers"),"mdi:tools"],["config/integrations",i("Integrations"),"mdi:puzzle"],["config/automation",i("Automations"),"mdi:robot"],["config/scene",i("Scenes"),"mdi:palette"],["config/script",i("Scripts"),"mdi:script-text"],["config/blueprint",i("Blueprints"),"mdi:palette-swatch"],["config/areas",i("Areas"),"mdi:sofa"],["config/labels",i("Labels"),"mdi:label"]])],[i("System"),"mdi:cog-outline",a([["config/logs",i("Logs"),"mdi:text-box-outline"],["conf\
+ig/repairs",i("Repairs"),"mdi:screwdriver"],["config/updates",i("Updates"),"mdi:update"],["config/backup",i("Backups"),"mdi:backup-restore"],e("hassio")&&["config/apps",i("Apps"),"mdi:puzzle",this._since(2026,2)?void 0:"hassio/dashboard"],["config/lovelace/dashboards",i("Dashboards"),"mdi:view-dashboard"],["config/person",i("People"),"mdi:account"],["config/network",i("Network"),"mdi:network"],["config/storage",i("Storage"),"mdi:database"],["config/hardware",i("Hardware"),"mdi:memory"],["config/\
+system",i("System"),"mdi:cog"],["config/info",i("About"),"mdi:information-outline"]])],[i("Developer tools"),"mdi:hammer",a([["config/tools",i("Developer tools"),"mdi:hammer",s],["config/tools/yaml","YAML","mdi:code-braces",s+"/yaml"],["config/tools/state",i("States"),"mdi:format-list-bulleted",s+"/state"],["config/tools/action",i("Actions"),"mdi:play-circle-outline",s+"/action"],["config/tools/template",i("Templates"),"mdi:code-tags",s+"/template"],["config/tools/event",i("Events"),"mdi:broadca\
+st",s+"/event"],["config/tools/statistics",i("Statistics"),"mdi:chart-line",s+"/statistics"]])],[i("Connections"),"mdi:access-point-network",a([e("bluetooth")&&["config/bluetooth","Bluetooth","mdi:bluetooth"],e("matter")&&["config/matter","Matter","mdi:hexagon-multiple-outline"],e("mqtt")&&["config/mqtt","MQTT","mdi:transit-connection-variant"],e("thread")&&["config/thread","Thread","mdi:access-point-network"],e("zha")&&["config/zha","Zigbee","mdi:zigbee"],e("zwave_js")&&["config/zwave_js","Z-Wa\
+ve","mdi:z-wave"]])]]:[]].filter(r=>r[2].length)}_shortcuts(){let t=new Map(this._linkGroups().flatMap(([,,e])=>e.map(s=>[s.id,s])));return $(this._pref?.shortcuts).map(e=>{if(!Bt(e))return t.get(e)??{id:e,name:e,icon:"mdi:link-off"};let s=e.url.split(/[/?#]/)[1],a=this._isExternal(e.url)||s==="profile"||(s==="config"?this.admin:!this._hass.panels||s in this._hass.panels);return{...e,icon:e.icon||(this._isExternal(e.url)?"mdi:open-in-new":"mdi:link-variant"),url:a?e.url:void 0,own:e}})}_isExternal(t){
+return!t.startsWith("/")}_openLink(t){this._isExternal(t)?window.open(t,"_blank","noopener"):this._nav(t)}_address(t){let e=t.trim();if(!e||/\s/.test(e))return null;try{if(e.startsWith("/")){let r=new URL(e,location.origin);return r.origin===location.origin?r.pathname+r.search+r.hash:null}if(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(e)&&!/^https?:\/\//i.test(e))return null;let s=e.split(/[/:?#]/)[0],a=!s.includes(".")||/^[\d.]+$/.test(s)||/\.(local|lan|home|internal)$/i.test(s);return new URL(/^https?:/i.
+test(e)?e:`${a?"http":"https"}://${e}`).href}catch{return null}}async _editShortcuts(){this._go("more/admin"),await this.updateComplete;let t=this.renderRoot.querySelector("details.shortcuts");t&&(t.open=!0,t.scrollIntoView({block:"start"}),t.querySelector("summary").focus({preventScroll:!0}))}shortcutsList(){let t=this._linkGroups(),e=$(this._pref?.shortcuts),s=h=>Bt(h)?h.id:h,a=e.map(s),r=h=>this._setPref({shortcuts:h}),n=t.flatMap(h=>h[2].map(d=>d.name)),o=this._shortcuts().map(h=>({id:h.id,name:h.
+name,sub:h.own?h.own.url:h.url?t.find(d=>d[2].some(c=>c.id===h.id))[0]:i("Does not exist in Home Assistant"),edit:h.own&&(()=>this._linkEdit={...h.own})}));return this.fold(i("Shortcuts in the menu"),"mdi:link-variant",l`<p class="hint">${i("Choose what is shown in the menu under your picture. Each user only sees the pages they have access to.")}</p>
+        ${o.length?this.sorter("shortcuts",o,h=>r(h.map(d=>e[a.indexOf(d)])),h=>l`<button
+                    class="rnd"
+                    aria-label="${i("Remove {0}",o.find(d=>d.id===h).name)}"
+                    @click=${()=>{r(e.filter(d=>s(d)!==h)),this._toast(i("The shortcut was removed"),void 0,()=>r(e))}}
+                  >
+                    ${this.ic("mdi:close")}
+                  </button>`):f}
+        <button class="pill add wide" @click=${()=>this._linkEdit={fresh:!0,name:"",icon:"",url:""}}>
+          ${this.ic("mdi:plus")}${i("Add your own shortcut")}
+        </button>
+        ${t.map(([h,d,c])=>{let p=c.filter(u=>a.includes(u.id)).length;return l`<details class="sub links">
+            <summary>${this.ic(d)}<span>${h}</span><em>${p?i("{0} of {1}",p,c.length):c.length}</em></summary>
+            ${c.map(u=>l`<div class="row">
+                  <span class="ri">${this.ic(u.icon)}</span>
+                  <div class="grow"><b>${u.name}</b>${n.filter(m=>m===u.name).length>1?l`<span>${u.url}</span>`:f}</div>
+                  <button
+                    class="tog"
+                    role="switch"
+                    aria-checked=${a.includes(u.id)}
+                    aria-label=${u.name}
+                    @click=${()=>r(a.includes(u.id)?e.filter(m=>s(m)!==u.id):[...e,u.id])}
+                  >
+                    ${Q}
+                  </button>
+                </div>`)}
+          </details>`})}`,"shortcuts")}linkDialog(){let t=this._linkEdit;if(!t)return f;let e=()=>this._linkEdit=null,s=d=>this._linkEdit={...this._linkEdit,...d},a=this._address(t.url),r=!!t.name.trim()&&!!a,n=()=>{if(!r)return;let d={id:t.id??"own-"+Date.now().toString(36),name:t.name.trim(),icon:(this._linkEdit.icon??"").trim(),url:a},c=$(this._pref?.shortcuts);this._setPref({shortcuts:t.fresh?[...c,d]:c.map(p=>p?.id===d.id?d:p)}),e()},o=t.fresh?i("New shortcut"):i("Change shortcut"),h=(d,c,p)=>l`<label class="fe"
+          ><span>${d}</span
+          ><input
+            type="text"
+            autocomplete="off"
+            enterkeyhint="done"
+            autocapitalize=${c==="url"?"off":"sentences"}
+            inputmode=${c==="url"?"url":"text"}
+            placeholder=${p}
+            .value=${t[c]}
+            @input=${u=>s({[c]:u.target.value})}
+            @keydown=${u=>u.key==="Enter"&&n()}
+        /></label>`;return l`<div class="scrim top" @click=${e} @keydown=${d=>d.key==="Escape"&&e()}>
+      <section class="sheet appv" role="dialog" aria-modal="true" aria-label=${o} @click=${d=>d.stopPropagation()}>
+        <header>
+          <span class="an"><b>${o}</b></span
+          ><button class="rnd" aria-label="${i("Close")}" @click=${e}>${this.ic("mdi:close")}</button>
+        </header>
+        <section class="ar">
+          ${h(i("Name"),"name",i("For example Router"))} ${h(i("Address"),"url","/config/devices")}
+          <p class="ak">
+            ${t.url.trim()&&!a?i("This address can not be opened. Use a web address, or a page in Home Assistant that starts with /."):a&&a!==t.url.trim()?i("Opens {0}",a):i("A web address, or a page in Home Assistant that starts with /. Web addresses open in a new tab.")}
+          </p>
+          ${this.iconField(t.icon,a&&this._isExternal(a)?"mdi:open-in-new":"mdi:link-variant",d=>s({icon:d}))}
+          <span class="kn2"
+            ><button class="pill" @click=${e}>${i("Cancel")}</button
+            ><button class="pill pri" ?disabled=${!r} @click=${n}>${i("Save")}</button></span
+          >
+        </section>
+      </section>
+    </div>`}sourcesList(){let t=this._pref?.sources??{};return this.fold(i("Sources"),"mdi:transit-connection-variant",l`<p class="hint">${i("What Husly has found, or what you have chosen. Everything else is changed with the pencil on each page.")}</p>
         ${this._sources().map(([e,s,a,,,r])=>l`<div class="row">
               <div class="grow">
                 <b>${s}</b
@@ -6967,7 +7052,7 @@ r"&&t!=="main_climate"&&n.startsWith("sensor."))),single:!0,value:o=>{let n=this
               <button class="pill" aria-label="${a?i("Change"):i("Choose")} ${s}" @click=${()=>this._pickSource(e)}>
                 ${a?i("Change"):i("Choose")}
               </button>
-            </div>`)}`)}_hiddenRow(t){let e=this.name(t),s=this._shownAt(t),a=s.map(o=>this._placeName(o,t)).join(", "),r=this._places(t);return l`<div class="row">
+            </div>`)}`)}_hiddenRow(t){let e=this.name(t),s=this._shownAt(t),a=s.map(n=>this._placeName(n,t)).join(", "),r=this._places(t);return l`<div class="row">
       <div class="grow"><b>${e}</b><span>${s.length?i("Only shown on {0}",a):this.areaName(t)??t}</span></div>
       <button
         class="pill"
@@ -6976,22 +7061,22 @@ r"&&t!=="main_climate"&&n.startsWith("sensor."))),single:!0,value:o=>{let n=this
       >
         ${this.ic(s.length?"mdi:tune-variant":"mdi:eye-outline")}${s.length?i("Change"):i("Show")}
       </button>
-    </div>`}placesDialog(){let t=this._placesFor;if(!t)return f;let e=this._shownAt(t),s=this._places(t),a=this.name(t),r=()=>this._placesFor=null,o=e.length===s.length;return l`<div class="scrim" @click=${r} @keydown=${n=>n.key==="Escape"&&r()}>
-      <section class="sheet appv avis" role="dialog" aria-modal="true" aria-label="${i("Where {0} is shown",a)}" @click=${n=>n.stopPropagation()}>
+    </div>`}placesDialog(){let t=this._placesFor;if(!t)return f;let e=this._shownAt(t),s=this._places(t),a=this.name(t),r=()=>this._placesFor=null,n=e.length===s.length;return l`<div class="scrim" @click=${r} @keydown=${o=>o.key==="Escape"&&r()}>
+      <section class="sheet appv avis" role="dialog" aria-modal="true" aria-label="${i("Where {0} is shown",a)}" @click=${o=>o.stopPropagation()}>
         <header>
           <span class="an"><b>${a}</b><span>${i("Choose where it is shown")}</span></span
           ><button class="rnd" aria-label="${i("Close")}" @click=${r}>${this.ic("mdi:close")}</button>
         </header>
         <div class="avl">
           <div class="list">
-            ${s.map(n=>{let h=e.includes(n),d=this._placeName(n,t);return l`<div class="row">
-                <div class="grow"><b>${d}</b>${n==="room"?l`<span>${i("The room page")}</span>`:f}</div>
+            ${s.map(o=>{let h=e.includes(o),d=this._placeName(o,t);return l`<div class="row">
+                <div class="grow"><b>${d}</b>${o==="room"?l`<span>${i("The room page")}</span>`:f}</div>
                 <button
                   class="tog"
                   role="switch"
                   aria-checked=${h}
                   aria-label="${i("Show {0} on {1}",a,d)}"
-                  @click=${()=>this._setShownAt(t,h?e.filter(c=>c!==n):[...e,n])}
+                  @click=${()=>this._setShownAt(t,h?e.filter(c=>c!==o):[...e,o])}
                 >
                   ${Q}
                 </button>
@@ -6999,12 +7084,12 @@ r"&&t!=="main_climate"&&n.startsWith("sensor."))),single:!0,value:o=>{let n=this
           </div>
         </div>
         <span class="kn2"
-          ><button class="pill" @click=${()=>this._setShownAt(t,o?[]:s)}>
-            ${this.ic(o?"mdi:eye-off-outline":"mdi:eye-outline")}${o?i("Hide everywhere"):i("Show everywhere")}</button
+          ><button class="pill" @click=${()=>this._setShownAt(t,n?[]:s)}>
+            ${this.ic(n?"mdi:eye-off-outline":"mdi:eye-outline")}${n?i("Hide everywhere"):i("Show everywhere")}</button
           ><button class="pill pri" @click=${r}>${i("Done")}</button></span
         >
       </section>
-    </div>`}hiddenDialog(){if(!this._hiddenOpen)return f;let{rooms:t,devices:e}=this._hiddenList(),s=()=>this._hiddenOpen=!1,a=(r,o)=>l`<button class="pill" aria-label="${i("Show")} ${r}" @click=${o}>${this.ic("mdi:eye-outline")}${i("Show")}</button>`;return l`<div class="scrim" @click=${s} @keydown=${r=>r.key==="Escape"&&s()}>
+    </div>`}hiddenDialog(){if(!this._hiddenOpen)return f;let{rooms:t,devices:e}=this._hiddenList(),s=()=>this._hiddenOpen=!1,a=(r,n)=>l`<button class="pill" aria-label="${i("Show")} ${r}" @click=${n}>${this.ic("mdi:eye-outline")}${i("Show")}</button>`;return l`<div class="scrim" @click=${s} @keydown=${r=>r.key==="Escape"&&s()}>
       <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${i("Hidden")}" @click=${r=>r.stopPropagation()}>
         <header>
           <p>${i("Hidden")}</p>
@@ -7030,7 +7115,7 @@ acuum",i("Vacuum"),this.vacs()],["armed",i("Armed alarm"),$(t.alarm)],["triggere
     </button>`}_alertDevices(t,e){return t.map(s=>{let a=this.short(s),r=this.areaName(s);return l`<div class="row deep">
         <div class="grow"><b>${a}</b>${r?l`<span>${r}</span>`:f}</div>
         ${this._alertSwitch(s,[a,r].filter(Boolean).join(", "),e)}
-      </div>`})}alertDialog(){let t=this._alertView;if(!t)return f;let e=this._alertKinds().find(h=>h[0]===t),s=this._active(t),a=()=>(this._alertView=null,this._alertPick=!1),r=t==="blinds"?s.filter(h=>!this._outdoor(h)):t==="locks"?s.filter(h=>h.startsWith("lock.")):s,o={locks:["mdi:lock",i("Lock all"),"lock","lock"],lights:["mdi:lightbulb-off-outline",i("Turn off all"),"light","turn_off"],blinds:["mdi:chevron-double-down",i("Close all blinds"),"cover","close_cover"]}[t],n={locks:"security/sta\
+      </div>`})}alertDialog(){let t=this._alertView;if(!t)return f;let e=this._alertKinds().find(h=>h[0]===t),s=this._active(t),a=()=>(this._alertView=null,this._alertPick=!1),r=t==="blinds"?s.filter(h=>!this._outdoor(h)):t==="locks"?s.filter(h=>h.startsWith("lock.")):s,n={locks:["mdi:lock",i("Lock all"),"lock","lock"],lights:["mdi:lightbulb-off-outline",i("Turn off all"),"light","turn_off"],blinds:["mdi:chevron-double-down",i("Close all blinds"),"cover","close_cover"]}[t],o={locks:"security/sta\
 tus",doors:"security/doors",lights:"lights",blinds:"climate/shades",batteries:"more/batteries",hazards:"security/detectors"}[t];return e?l`<div class="scrim" @click=${a} @keydown=${h=>h.key==="Escape"&&a()}>
       <section class="sheet appv avis" role="dialog" aria-modal="true" aria-label=${e[1]} @click=${h=>h.stopPropagation()}>
         <header>
@@ -7044,13 +7129,13 @@ tus",doors:"security/doors",lights:"lights",blinds:"climate/shades",batteries:"m
                       ${it(s,h=>h,h=>this.anyRow(h))}
                     </div>`:l`<p class="ak">${i("None right now.")}</p>`}
         </div>
-        ${o&&r.length>1&&!this._alertPick?l`<span class="kn2 alle"
-                ><button class="pill pri" @click=${()=>this.call(o[2],o[3],{},r)}>${this.ic(o[0])}${o[1]}</button></span
+        ${n&&r.length>1&&!this._alertPick?l`<span class="kn2 alle"
+                ><button class="pill pri" @click=${()=>this.call(n[2],n[3],{},r)}>${this.ic(n[0])}${n[1]}</button></span
               >`:f}
         <span class="kn2"
           >${this._canEdit?l`<button class="pill" @click=${()=>this._alertPick=!this._alertPick}>${this.ic(this._alertPick?"mdi:arrow-left":"mdi:tune-variant")}${this._alertPick?i("Back"):i("Choose devices")}</button>`:f}<button
             class="pill"
-            @click=${()=>{a(),t==="lights"&&(this._filter="on"),this._go(n)}}
+            @click=${()=>{a(),t==="lights"&&(this._filter="on"),this._go(o)}}
           >
             ${i("Show all")}${this.ic("mdi:chevron-right")}
           </button></span
@@ -7058,13 +7143,13 @@ tus",doors:"security/doors",lights:"lights",blinds:"climate/shades",batteries:"m
       </section>
     </div>`:f}alertsEdit(){return l`${this.head(i("Alerts"),void 0,"mdi:bell-ring-outline")}
       <div class="card list alst">
-        ${this._alertKinds().map(([t,e,s,a])=>{let r=this._alertOff(t),o=this._alertOpen===t&&!r,n=s.length>1,h=s.filter(c=>!this._alertOff(c)).length,d=r?i("Not shown"):n&&h<s.length?i("{0} of {1} devices",h,s.length):n?i("All {0} devices",s.length):"";return l`<div class="row">
-              ${n&&!r?l`<button class="grow" aria-expanded=${o} @click=${()=>this._alertOpen=o?null:t}>
-                      <b>${e}${this._turn(o)}</b><span>${d}</span>
+        ${this._alertKinds().map(([t,e,s,a])=>{let r=this._alertOff(t),n=this._alertOpen===t&&!r,o=s.length>1,h=s.filter(c=>!this._alertOff(c)).length,d=r?i("Not shown"):o&&h<s.length?i("{0} of {1} devices",h,s.length):o?i("All {0} devices",s.length):"";return l`<div class="row">
+              ${o&&!r?l`<button class="grow" aria-expanded=${n} @click=${()=>this._alertOpen=n?null:t}>
+                      <b>${e}${this._turn(n)}</b><span>${d}</span>
                     </button>`:l`<div class="grow"><b>${e}</b>${d?l`<span>${d}</span>`:f}</div>`}
               ${this._alertSwitch(t,e,a)}
             </div>
-            ${o?this._alertDevices(s,a):f}`})}
+            ${n?this._alertDevices(s,a):f}`})}
       </div>
       <p class="hint">${i("Press a type to choose device by device.")}</p>`}_alertOff(t){let e=this._pref?.alertsOff;return!!(e?.[t]||t&&$(this._c.garage_door).includes(t)&&e?.garage)}_active(t){let e=this._c,s=r=>this._alertOff(r);return s(t)?[]:{locks:()=>[...$(e.locks),...this._guards()].filter(r=>this._isOpen(r)),doors:()=>[...this.openings().filter(r=>!$(e.garage_door).includes(r)),...$(e.garage_door).filter(r=>this.ok(r)&&!["closed","off"].includes(this.st(r).state))],lights:()=>this.on(this.
 lights()),blinds:()=>this.covers().filter(r=>this.ok(r)?.state==="open"),batteries:()=>this.lowBatteries(),hazards:()=>this.dangers().filter(r=>this.ok(r)?.state==="on")}[t]().filter(r=>!s(r))}_setAlert(t,e){this._setPref({alertsOff:{...this._pref?.alertsOff,[t]:e}})}homeBody(){let t=this.homeSections(),e=this._homeOff(),s=t.filter(a=>!e.includes(a[0]));return this._edit?l`${this.head(i("Sections"),void 0,"mdi:view-agenda-outline")}${this.sorter("home",t.map(([a,r])=>({id:a,name:r,sub:e.includes(
@@ -7087,29 +7172,29 @@ a)?i("Not shown"):""})),a=>this._saveList("home",a),a=>a==="rom"?f:l`<button
       <div class="cols">
         <div>${this.rooms()}${s.filter(a=>a[4]).map(a=>a[2]())}${s.filter(a=>a[0]==="energy").map(a=>a[2]())}</div>
         <aside>${s.filter(a=>a[3]&&a[0]!=="energy").map(a=>l`<div>${a[2]()}</div>`)}</aside>
-      </div>`}pLights(){let t=this.lights().filter(n=>this.ok(n)),e=this.on(t),s=this._filter,a=n=>this.ok(n)&&(s==="all"||s==="on"==(this.st(n).state==="on")),r=this._c.rooms.map(n=>[n.name,this._sorted(n,n.lights).filter(a)]).filter(n=>n[1].length),o=this._edit;return l`<header>
+      </div>`}pLights(){let t=this.lights().filter(o=>this.ok(o)),e=this.on(t),s=this._filter,a=o=>this.ok(o)&&(s==="all"||s==="on"==(this.st(o).state==="on")),r=this._c.rooms.map(o=>[o.name,this._sorted(o,o.lights).filter(a)]).filter(o=>o[1].length),n=this._edit;return l`<header>
         <h1>${i("Lights")}</h1>
         ${this.corner()}
       </header>
-      ${this.withOwn("lights",o?l`<p class="hint lead">${i("Change the order of the rooms on Home.")}</p>
-              ${this._c.rooms.filter(n=>$(n.lights).some(h=>this.ok(h))).map(n=>l`${this.head(n.name,void 0,n.icon)}${this.sorter("lights-"+n.name,this._sorted(n,$(n.lights).filter(h=>this.ok(h))).map(h=>({id:h,name:this.name(h)})),h=>this._saveIn(n,h))}`)}
-              ${this.choices(i("Turn off indoors"),"mdi:lightbulb-off-outline",i("The lights that are turned off by “Turn off indoors”."),t,n=>this._inside([n]).length>0,"indoor")}`:l`<div class="frow">
+      ${this.withOwn("lights",n?l`<p class="hint lead">${i("Change the order of the rooms on Home.")}</p>
+              ${this._c.rooms.filter(o=>$(o.lights).some(h=>this.ok(h))).map(o=>l`${this.head(o.name,void 0,o.icon)}${this.sorter("lights-"+o.name,this._sorted(o,$(o.lights).filter(h=>this.ok(h))).map(h=>({id:h,name:this.name(h)})),h=>this._saveIn(o,h))}`)}
+              ${this.choices(i("Turn off indoors"),"mdi:lightbulb-off-outline",i("The lights that are turned off by “Turn off indoors”."),t,o=>this._inside([o]).length>0,"indoor")}`:l`<div class="frow">
                 <div class="filter" role="group" aria-label="${i("Filter lights")}">
-                  ${[["on",i("On"),e.length],["off",i("Off"),t.length-e.length],["all",i("All"),t.length]].map(([n,h,d])=>l`<button aria-pressed=${s===n} @click=${()=>this._filter=n}>${h}<em>${d}</em></button>`)}
+                  ${[["on",i("On"),e.length],["off",i("Off"),t.length-e.length],["all",i("All"),t.length]].map(([o,h,d])=>l`<button aria-pressed=${s===o} @click=${()=>this._filter=o}>${h}<em>${d}</em></button>`)}
                 </div>
                 ${this.offBtn("","mdi:lightbulb-off-outline")}
               </div>
               ${r.length&&this._size==="l"?l`<div class="lk">
-                      ${it(r,n=>n[0],([n,h])=>{let d=this._c.rooms.find(u=>u.name===n),c=$(d?.lights).filter(u=>this.ok(u)),p=this.on(c);return l`<section class="card ${p.length?"":"off"}">
+                      ${it(r,o=>o[0],([o,h])=>{let d=this._c.rooms.find(u=>u.name===o),c=$(d?.lights).filter(u=>this.ok(u)),p=this.on(c);return l`<section class="card ${p.length?"":"off"}">
                             <header>
-                              <button class="grow" aria-label="${i("Open {0}",n)}" @click=${()=>this._go("room-"+n)}>
-                                ${this.ic(d?.icon??"mdi:floor-plan")}<b>${n}</b
+                              <button class="grow" aria-label="${i("Open {0}",o)}" @click=${()=>this._go("room-"+o)}>
+                                ${this.ic(d?.icon??"mdi:floor-plan")}<b>${o}</b
                                 ><span>${p.length?i("{0} of {1} on",p.length,c.length):i("Off")}</span></button
                               ><button
                                 class="tog"
                                 role="switch"
                                 aria-checked=${p.length>0}
-                                aria-label="${i("All lights, {0}",n)}"
+                                aria-label="${i("All lights, {0}",o)}"
                                 @click=${()=>this.call("light",p.length?"turn_off":"turn_on",{},p.length?p:c)}
                               >
                                 ${Q}
@@ -7118,83 +7203,83 @@ a)?i("Not shown"):""})),a=>this._saveList("home",a),a=>a==="rom"?f:l`<button
                             ${it(h,u=>u,u=>this.light(u))}
                           </section>`})}
                     </div>`:r.length?l`<div class="groups">
-                        ${it(r,n=>n[0],([n,h])=>l`<section>
-                              ${this.head(n,void 0,this._c.rooms.find(d=>d.name===n)?.icon)}
+                        ${it(r,o=>o[0],([o,h])=>l`<section>
+                              ${this.head(o,void 0,this._c.rooms.find(d=>d.name===o)?.icon)}
                               <div class="lights">
                                 ${it(h,d=>d,d=>this.light(d))}
                               </div>
                             </section>`)}
-                      </div>`:this.empty(s==="on"?i("All lights are off."):i("No lights here."))}`)}`}pClimate(){let t=this._c,e=[...new Set([...t.rooms.flatMap(x=>$(x.climate)),...$(t.climate)])].filter(x=>x!==t.main_climate&&this.ok(x)),s=x=>/kabel|kabler|gulv|floor|heating cable/i.test(`${x} ${this.name(x)}`),a=[["heaters",i("Heaters"),e.filter(x=>!s(x))],["floor_heating",i("Floor heating"),e.filter(s)]].filter(x=>x[2].length),r=this.covers().filter(x=>this.ok(x)),o=r.filter(x=>this._outdoor(
-x)),n=r.filter(x=>!o.includes(x)),h=x=>this.placed(x,/rullegardin|roller (blind|shade)|blinds?|shades?|curtains?/i),[d,c]=this._ownAround(),p=this._withOwnGroups("shade-groups","climate/shades",[["outdoor_covers",i("Outdoor shades"),"mdi:weather-sunny",this._ord("outdoor_covers",o)],["blinds",i("Blinds"),"mdi:roller-shade",this._ord("blinds",n)]].filter(x=>x[3].length)),u=p.filter(x=>!x[4]),m=t.rooms.filter(x=>this.val(x.temperature)!=null||this.val(x.humidity)!=null),v=t.humidity_limit??65,g=this.
-_size==="l",S=([x,y,b])=>l`${this.head(y)}
-          <div class="card list">${this._ord(x,b).map(k=>this.heater(k,x==="floor_heating"))}</div>`;return g&&(!this._sub||this._sub==="heating"||!["indoor","shades"].includes(this._sub))&&this._loadHeat([t.main_climate,...e].filter(x=>this.ok(x))),this.subs(i("Climate"),[(e.length||this.ok(t.main_climate))&&["heating",i("Heating"),()=>g?l`${this.heatLegend()}
+                      </div>`:this.empty(s==="on"?i("All lights are off."):i("No lights here."))}`)}`}pClimate(){let t=this._c,e=[...new Set([...t.rooms.flatMap(k=>$(k.climate)),...$(t.climate)])].filter(k=>k!==t.main_climate&&this.ok(k)),s=k=>/kabel|kabler|gulv|floor|heating cable/i.test(`${k} ${this.name(k)}`),a=[["heaters",i("Heaters"),e.filter(k=>!s(k))],["floor_heating",i("Floor heating"),e.filter(s)]].filter(k=>k[2].length),r=this.covers().filter(k=>this.ok(k)),n=r.filter(k=>this._outdoor(
+k)),o=r.filter(k=>!n.includes(k)),h=k=>this.placed(k,/rullegardin|roller (blind|shade)|blinds?|shades?|curtains?/i),[d,c]=this._ownAround(),p=this._withOwnGroups("shade-groups","climate/shades",[["outdoor_covers",i("Outdoor shades"),"mdi:weather-sunny",this._ord("outdoor_covers",n)],["blinds",i("Blinds"),"mdi:roller-shade",this._ord("blinds",o)]].filter(k=>k[3].length)),u=p.filter(k=>!k[4]),m=t.rooms.filter(k=>this.val(k.temperature)!=null||this.val(k.humidity)!=null),v=t.humidity_limit??65,g=this.
+_size==="l",S=([k,y,b])=>l`${this.head(y)}
+          <div class="card list">${this._ord(k,b).map(x=>this.heater(x,k==="floor_heating"))}</div>`;return g&&(!this._sub||this._sub==="heating"||!["indoor","shades"].includes(this._sub))&&this._loadHeat([t.main_climate,...e].filter(k=>this.ok(k))),this.subs(i("Climate"),[(e.length||this.ok(t.main_climate))&&["heating",i("Heating"),()=>g?l`${this.heatLegend()}
                 <div class="vk">
-                  ${[...this.ok(t.main_climate)?[[t.main_climate,this.name(t.main_climate),i("Main heating")]]:[],...a.flatMap(([x,y,b])=>this._ord(x,b).map(k=>[k,x==="floor_heating"?this.cableName(k):this.heaterName(k),x==="floor_heating"?i("Floor heating"):i("Heater")]))].map(x=>this.heatCard(...x))}
+                  ${[...this.ok(t.main_climate)?[[t.main_climate,this.name(t.main_climate),i("Main heating")]]:[],...a.flatMap(([k,y,b])=>this._ord(k,b).map(x=>[x,k==="floor_heating"?this.cableName(x):this.heaterName(x),k==="floor_heating"?i("Floor heating"):i("Heater")]))].map(k=>this.heatCard(...k))}
                 </div>`:l`<div class="duo">
                 <div>${this.dial(t.main_climate)}</div>
                 <div>${a.map(S)}</div>
-              </div>`,(a.length||this.ok(t.main_climate))&&(()=>[...this.ok(t.main_climate)?[l`${this.head(i("Main heating"),void 0,"mdi:heat-pump-outline")}${this.sortEnt("main_heating",[t.main_climate])}`]:[],...a.map(([x,y,b])=>l`${this.head(y)}${this.sortEnt(x,b,k=>x==="floor_heating"?this.cableName(k):this.heaterName(k))}`)])],m.length&&["indoor",i("Indoor climate"),()=>l`<div class="key">
+              </div>`,(a.length||this.ok(t.main_climate))&&(()=>[...this.ok(t.main_climate)?[l`${this.head(i("Main heating"),void 0,"mdi:heat-pump-outline")}${this.sortEnt("main_heating",[t.main_climate])}`]:[],...a.map(([k,y,b])=>l`${this.head(y)}${this.sortEnt(k,b,x=>k==="floor_heating"?this.cableName(x):this.heaterName(x))}`)])],m.length&&["indoor",i("Indoor climate"),()=>l`<div class="key">
               <span class="tmp"><i></i>${i("Temperature")}</span><span class="hum"><i></i>${i("Humidity")}</span><em>${i("Last 24 hours")}</em>
             </div>
             <div class="temps">
-              ${m.map(x=>{let y=this.val(x.temperature),b=this.val(x.humidity),k=b>v;return l`<button
+              ${m.map(k=>{let y=this.val(k.temperature),b=this.val(k.humidity),x=b>v;return l`<button
                   class="card temp"
-                  aria-label="${i("Show indoor climate over time, {0}",x.name)}"
-                  @click=${()=>{this._climateRoom=x.name,this._range==="u"&&this._setRange("u",[x.temperature,x.humidity]),this.requestUpdate()}}
+                  aria-label="${i("Show indoor climate over time, {0}",k.name)}"
+                  @click=${()=>{this._climateRoom=k.name,this._range==="u"&&this._setRange("u",[k.temperature,k.humidity]),this.requestUpdate()}}
                 >
-                  <span>${x.name}</span>
+                  <span>${k.name}</span>
                   <div>
-                    ${y==null?f:l`<strong>${O(y)}°</strong>`}${this.hvac(x)?l`<ha-icon class="hv ${this.hvac(x)[0]}" .icon=${this.hvac(x)[1]} role="img" aria-label=${this.hvac(x)[2]}></ha-icon>`:f}${b==null?f:l`<em class=${k?"high":""}>${this.ic(k?"mdi:water-alert":"mdi:water-percent")}${O(b,0)}${rt()}${k?i(" high"):""}</em>`}
+                    ${y==null?f:l`<strong>${O(y)}°</strong>`}${this.hvac(k)?l`<ha-icon class="hv ${this.hvac(k)[0]}" .icon=${this.hvac(k)[1]} role="img" aria-label=${this.hvac(k)[2]}></ha-icon>`:f}${b==null?f:l`<em class=${x?"high":""}>${this.ic(x?"mdi:water-alert":"mdi:water-percent")}${O(b,0)}${rt()}${x?i(" high"):""}</em>`}
                   </div>
-                  ${this.spark2(x)}
+                  ${this.spark2(k)}
                 </button>`})}
             </div>`,()=>l`<p class="hint lead">${i("The same order is used on Home and Lights.")}</p>
-            ${this.sorter("room-climate",m.map(x=>({id:x.name,name:x.name})),x=>this._saveRooms(x))}`],r.length&&["shades",i("Shades"),()=>g?l`${d(p)}${this.blinds(this._ord("outdoor_covers",o),this._ord("blinds",n),h,u.length>1&&u[0][0]==="outdoor_covers"&&!!this._pref?.lister?.["shade-groups"])}${c(p)}`:l`<div class="narrow">
-                ${p.map(([x,y,b,k,A])=>A?this.ownSection(A):l`${this.head(y,void 0,b)}${x==="blinds"&&k.length>1?l`<div class="card grp">
+            ${this.sorter("room-climate",m.map(k=>({id:k.name,name:k.name})),k=>this._saveRooms(k))}`],r.length&&["shades",i("Shades"),()=>g?l`${d(p)}${this.blinds(this._ord("outdoor_covers",n),this._ord("blinds",o),h,u.length>1&&u[0][0]==="outdoor_covers"&&!!this._pref?.lister?.["shade-groups"])}${c(p)}`:l`<div class="narrow">
+                ${p.map(([k,y,b,x,A])=>A?this.ownSection(A):l`${this.head(y,void 0,b)}${k==="blinds"&&x.length>1?l`<div class="card grp">
                                 <div class="both">
                                   <button
                                     class="pill"
                                     aria-label="${i("Open all blinds to {0} percent. Tap three times to open fully.",t.blind_partial??75)}"
-                                    @click=${()=>this._openAll(n)}
+                                    @click=${()=>this._openAll(o)}
                                   >
                                     ${this.ic("mdi:chevron-double-up")}${i("Open all")}</button
                                   ><button
                                     class="pill"
                                     aria-label="${i("Close all blinds")}"
-                                    @click=${()=>{this._taps=0,this.call("cover","close_cover",{},n),this._toast(i("Closing the blinds"))}}
+                                    @click=${()=>{this._taps=0,this.call("cover","close_cover",{},o),this._toast(i("Closing the blinds"))}}
                                   >
                                     ${this.ic("mdi:chevron-double-down")}${i("Close all")}
                                   </button>
                                 </div>
                                 <p>${i("One tap opens to {0}%, three taps open fully.",t.blind_partial??75)}</p>
                               </div>`:f}
-                        <div class="card list">${k.map(C=>this.cover(C,void 0,!0))}</div>`)}
-              </div>`,()=>l`${this.groupEdit("shade-groups",p)}${this.choices(i("Outdoors"),"mdi:weather-sunny",i("Outdoor shades are a group of their own, and are not part of “Open all” and “Close all”."),r,x=>this._outdoor(x),"outdoor")}`]])}pEnergy(){let t=this.mine("raw_tomorrow",1),e=this._c.price_override,s=this._energyDevices().filter(b=>this.ok(b.switch??b.power)).map(b=>{let k=this.st(b.switch??b.power),A=b.switch?.startsWith("climate."),C=A?k.attributes.hvac_action==="heating":
-k.state==="on",z=b.power?this._w(b.power):void 0;return{...b,s:k,on:!b.switch||k.state!=="off",known:z!=null||!!b.watt,w:z??(b.watt&&C?b.watt:0)}}),a=this._ui("usage","usage"),r=[...s].sort((b,k)=>k.w-b.w||k.on-b.on),o=a==="name"?[...s].sort((b,k)=>b.name.localeCompare(k.name,V())):a==="custom"?this._ord("usage",s,b=>b.id):r,n=this._w(this._c.power),h=s.reduce((b,k)=>b+k.w,0),d=Math.max(...s.map(b=>b.w),1),c=this._c.meter,p=b=>c?this.val(`${c}_${b}`):void 0,u=[[i("Today"),"dayuse","kWh",1],[i("C\
-ost today"),"daycost",vt(),2],[i("This month"),"monthuse","kWh",0],[i("Cost this month"),"monthcost",vt(),0]].map(([b,k,A,C])=>[b,p(k),A,C,`${c}_${k}`]),m=["peaks0","peaks1","peaks2"].map(p).filter(b=>b>0),v=p("threshold"),g=this._size==="l",S=this._canEdit?l`<button class="pill add wide" @click=${()=>this._addUsage()}>${this.ic("mdi:plus")}${i("Add device")}</button>`:f,x=()=>l`<div class="narrow live">
-          ${n!=null?l`<div class="card meterbox">
+                        <div class="card list">${x.map(C=>this.cover(C,void 0,!0))}</div>`)}
+              </div>`,()=>l`${this.groupEdit("shade-groups",p)}${this.choices(i("Outdoors"),"mdi:weather-sunny",i("Outdoor shades are a group of their own, and are not part of “Open all” and “Close all”."),r,k=>this._outdoor(k),"outdoor")}`]])}pEnergy(){let t=this.mine("raw_tomorrow",1),e=this._c.price_override,s=this._energyDevices().filter(b=>this.ok(b.switch??b.power)).map(b=>{let x=this.st(b.switch??b.power),A=b.switch?.startsWith("climate."),C=A?x.attributes.hvac_action==="heating":
+x.state==="on",z=b.power?this._w(b.power):void 0;return{...b,s:x,on:!b.switch||x.state!=="off",known:z!=null||!!b.watt,w:z??(b.watt&&C?b.watt:0)}}),a=this._ui("usage","usage"),r=[...s].sort((b,x)=>x.w-b.w||x.on-b.on),n=a==="name"?[...s].sort((b,x)=>b.name.localeCompare(x.name,V())):a==="custom"?this._ord("usage",s,b=>b.id):r,o=this._w(this._c.power),h=s.reduce((b,x)=>b+x.w,0),d=Math.max(...s.map(b=>b.w),1),c=this._c.meter,p=b=>c?this.val(`${c}_${b}`):void 0,u=[[i("Today"),"dayuse","kWh",1],[i("C\
+ost today"),"daycost",vt(),2],[i("This month"),"monthuse","kWh",0],[i("Cost this month"),"monthcost",vt(),0]].map(([b,x,A,C])=>[b,p(x),A,C,`${c}_${x}`]),m=["peaks0","peaks1","peaks2"].map(p).filter(b=>b>0),v=p("threshold"),g=this._size==="l",S=this._canEdit?l`<button class="pill add wide" @click=${()=>this._addUsage()}>${this.ic("mdi:plus")}${i("Add device")}</button>`:f,k=()=>l`<div class="narrow live">
+          ${o!=null?l`<div class="card meterbox">
                   <div class="facts three">
-                    <button @click=${()=>this.info(this._c.power)}><span>${i("Whole house")}</span><b>${O(n,0)} W</b></button>
+                    <button @click=${()=>this.info(this._c.power)}><span>${i("Whole house")}</span><b>${O(o,0)} W</b></button>
                     <div><span>${i("Devices")}</span><b>${O(h,0)} W</b></div>
-                    <div><span>${i("Everything else")}</span><b>${O(Math.max(0,n-h),0)} W</b></div>
+                    <div><span>${i("Everything else")}</span><b>${O(Math.max(0,o-h),0)} W</b></div>
                   </div>
                 </div>`:f}
-          ${this.head(n!=null?i("Devices ({0})",s.length):i("Devices, {0} W",O(h,0)),this.sortBy("usage",a,[["usage",i("Usage")],["name",i("Name")],["custom",i("Custom order")]]),"mdi:flash")}
+          ${this.head(o!=null?i("Devices ({0})",s.length):i("Devices, {0} W",O(h,0)),this.sortBy("usage",a,[["usage",i("Usage")],["name",i("Name")],["custom",i("Custom order")]]),"mdi:flash")}
           <div class="card list">
-            ${o.map(k=>l`<div class="row use" style="--w:${k.w/d*100}%">
-                  <span class="ri ${k.on&&k.w>=5?"hot":""}">${this.ic(k.icon??"mdi:power-plug")}</span
-                  ><button class="grow" @click=${()=>this.info(k.switch??k.power)}>
-                    <b>${k.name}</b
+            ${n.map(x=>l`<div class="row use" style="--w:${x.w/d*100}%">
+                  <span class="ri ${x.on&&x.w>=5?"hot":""}">${this.ic(x.icon??"mdi:power-plug")}</span
+                  ><button class="grow" @click=${()=>this.info(x.switch??x.power)}>
+                    <b>${x.name}</b
                     ><span
-                      >${[this.areaName(k.id),k.on?k.w>=.5?O(k.w,0)+" W":k.known?i("Inactive"):i("On"):i("Off")].filter(Boolean).join(", ")}</span
+                      >${[this.areaName(x.id),x.on?x.w>=.5?O(x.w,0)+" W":x.known?i("Inactive"):i("On"):i("Off")].filter(Boolean).join(", ")}</span
                     ><i class="meter"></i>
                   </button>
-                  ${k.switch?l`<button
+                  ${x.switch?l`<button
                           class="tog"
                           role="switch"
-                          aria-checked=${k.on}
-                          aria-label=${[k.name,this.areaName(k.id)].filter(Boolean).join(", ")}
-                          @click=${()=>{let A=()=>this.call(k.switch.split(".")[0],k.on?"turn_off":"turn_on",{},k.switch);k.on&&k.confirm?this.ask(i("Turn off {0}?",k.name.toLowerCase()),i("Turn off"),A):A()}}
+                          aria-checked=${x.on}
+                          aria-label=${[x.name,this.areaName(x.id)].filter(Boolean).join(", ")}
+                          @click=${()=>{let A=()=>this.call(x.switch.split(".")[0],x.on?"turn_off":"turn_on",{},x.switch);x.on&&x.confirm?this.ask(i("Turn off {0}?",x.name.toLowerCase()),i("Turn off"),A):A()}}
                         >
                           ${Q}
                         </button>`:f}
@@ -7206,17 +7291,17 @@ ost today"),"daycost",vt(),2],[i("This month"),"monthuse","kWh",0],[i("Cost this
               <div class="grow">
                 <b>${i("Whole house")}</b
                 ><span
-                  >${this._c.power?[this.name(this._c.power),n==null?null:`${O(n,0)} W`].filter(Boolean).join(", "):i("Not chosen")}</span
+                  >${this._c.power?[this.name(this._c.power),o==null?null:`${O(o,0)} W`].filter(Boolean).join(", "):i("Not chosen")}</span
                 >
               </div>
               <button class="pill" @click=${()=>this._pickSource("power")}>${this._c.power?i("Change"):i("Choose")}</button>
             </div>
           </div>
           <p class="hint">${i("The order is used when you sort by “Custom order”.")}</p>
-          ${this.sorter("usage",this._ord("usage",s,b=>b.id).map(b=>({id:b.id,name:b.name,sub:this.areaName(b.id)})),b=>{this._setUi("usage","custom"),this._saveList("usage",b)},b=>s.find(k=>k.id===b)?.own?l`<button
+          ${this.sorter("usage",this._ord("usage",s,b=>b.id).map(b=>({id:b.id,name:b.name,sub:this.areaName(b.id)})),b=>{this._setUi("usage","custom"),this._saveList("usage",b)},b=>s.find(x=>x.id===b)?.own?l`<button
                     class="rnd"
-                    aria-label="${i("Remove {0}",s.find(k=>k.id===b).name)}"
-                    @click=${()=>this._saveList("usage-own",$(this._pref?.lister?.["usage-own"]).filter(k=>k!==b))}
+                    aria-label="${i("Remove {0}",s.find(x=>x.id===b).name)}"
+                    @click=${()=>this._saveList("usage-own",$(this._pref?.lister?.["usage-own"]).filter(x=>x!==b))}
                   >
                     ${this.ic("mdi:close")}
                   </button>`:f)}${S}`;return this.subs(i("Energy"),[["price",g&&s.length?i("Price and usage"):i("Price"),()=>{let b=l`${t.length?l`${this.head(i("Tomorrow"))}
@@ -7238,31 +7323,31 @@ ost today"),"daycost",vt(),2],[i("This month"),"monthuse","kWh",0],[i("Cost this
                   </div>
                 </div>`:f}`;return g&&s.length?l`<div class="duo">
                 <div>${this.power(!1)}${b}</div>
-                ${x()}
+                ${k()}
               </div>`:l`<div class="duo">
                 <div>${this.power(!1)}</div>
                 <div>${b}</div>
-              </div>`},g&&y],(u.some(([,b])=>b!=null)||this._usageStat)&&["meter",i("Meter"),()=>{let b=this._monthKey(),k=this._month??b,A=k!==b;this._loadMonth(k),this._loadYears();let C=this._months?.get(k),z=$(C?.t),[I,U]=k.split("-").map(Number),K=new Date(I,U,0).getDate(),D=W(new Date),E=A?`${k}-${String(K).padStart(2,"0")}`:D,w=this.scheme(E),H=this.contractAt(E),L=this.bill(void 0,void 0,k),G=A?null:this.bill(void 0,D),J=A||!m.length?this._peaksOf(k):m.map(P=>[null,P]),et=J.map(P=>P[1]).
-filter(P=>P>0),{n:tt,average:dt,ti:N,T:M,N:j}=this._tier(E,et),B=M?.[1]??0,st=H?.fixed??0,T=L&&L.sum+B+st,F=w==="norgespris"?"support":"norgespris",R=this._norway&&w!=="none"&&!!this.rate(E).norgespris,q=L&&R&&this.bill(F,void 0,k),$t=q&&q.sum+B+st,X=P=>i("{0}{1} {cur}",P<0?"−":"",O(Math.abs(P),0)),ae=M?tt.tiers[N-1]?.[0]??0:0,ni=[...et].sort((P,Y)=>Y-P).slice(0,2),li=!A&&et.length===3&&M?3*M[0]-ni[0]-ni[1]:null,Ne=z.reduce((P,Y)=>P+Y.q,0),hs=P=>z.filter(Y=>W(Y.d)===P).reduce((Y,ct)=>Y+ct.q,0),
-Oe=(P,Y)=>new Date(+P.slice(0,4),+P.slice(5)-1,1).toLocaleDateString(V(),Y).replace(/^./,ct=>ct.toUpperCase()),ci=Oe(k,{month:"long",year:"numeric"}),Mt=this._years?.m??new Map,ds=[...Mt.keys()][0]??b,hi=P=>this._openMonth(W(new Date(I,U-1+P,1)).slice(0,7)),di=`${I-1}-${k.slice(5)}`,pi=P=>Mt.get(P)?.n>=new Date(+P.slice(0,4),+P.slice(5),0).getDate(),ps=A&&pi(k)&&pi(di)?(Mt.get(k).q/Mt.get(di).q-1)*100:null,Ce=(A?[[i("Usage"),z.length?Ne:null,"kWh",0],[i("Cost"),T,vt(),0],[i("Per day"),z.length?Ne/
-Math.max(1,new Set(z.map(P=>W(P.d))).size):null,"kWh",0],[i("Compared with {0}",new Date(I-1,U-1,1).toLocaleDateString(V(),{month:"short",year:"numeric"})),ps,"%",0]]:[[i("Today"),p("dayuse")??(z.length?hs(D):null),"kWh",1],[i("Cost today"),G?G.sum:null,vt(),G?.sum<100?2:0],[i("This month"),p("monthuse")??(z.length?Ne:null),"kWh",0],[i("Cost so far"),T,vt(),0]]).filter(([,P])=>P!=null),Bt=(P,Y,ct)=>l`<div class="row">
-                <div class="grow"><b>${P}</b>${ct?l`<span>${ct}</span>`:f}</div>
+              </div>`},g&&y],(u.some(([,b])=>b!=null)||this._usageStat)&&["meter",i("Meter"),()=>{let b=this._monthKey(),x=this._month??b,A=x!==b;this._loadMonth(x),this._loadYears();let C=this._months?.get(x),z=$(C?.t),[I,U]=x.split("-").map(Number),G=new Date(I,U,0).getDate(),D=W(new Date),T=A?`${x}-${String(G).padStart(2,"0")}`:D,w=this.scheme(T),H=this.contractAt(T),L=this.bill(void 0,void 0,x),K=A?null:this.bill(void 0,D),J=A||!m.length?this._peaksOf(x):m.map(j=>[null,j]),et=J.map(j=>j[1]).
+filter(j=>j>0),{n:tt,average:dt,ti:N,T:M,N:P}=this._tier(T,et),B=M?.[1]??0,st=H?.fixed??0,E=L&&L.sum+B+st,F=w==="norgespris"?"support":"norgespris",R=this._norway&&w!=="none"&&!!this.rate(T).norgespris,q=L&&R&&this.bill(F,void 0,x),$t=q&&q.sum+B+st,X=j=>i("{0}{1} {cur}",j<0?"−":"",O(Math.abs(j),0)),ne=M?tt.tiers[N-1]?.[0]??0:0,oi=[...et].sort((j,Y)=>Y-j).slice(0,2),li=!A&&et.length===3&&M?3*M[0]-oi[0]-oi[1]:null,Ne=z.reduce((j,Y)=>j+Y.q,0),hs=j=>z.filter(Y=>W(Y.d)===j).reduce((Y,ct)=>Y+ct.q,0),
+Oe=(j,Y)=>new Date(+j.slice(0,4),+j.slice(5)-1,1).toLocaleDateString(V(),Y).replace(/^./,ct=>ct.toUpperCase()),ci=Oe(x,{month:"long",year:"numeric"}),Mt=this._years?.m??new Map,ds=[...Mt.keys()][0]??b,hi=j=>this._openMonth(W(new Date(I,U-1+j,1)).slice(0,7)),di=`${I-1}-${x.slice(5)}`,pi=j=>Mt.get(j)?.n>=new Date(+j.slice(0,4),+j.slice(5),0).getDate(),ps=A&&pi(x)&&pi(di)?(Mt.get(x).q/Mt.get(di).q-1)*100:null,Ce=(A?[[i("Usage"),z.length?Ne:null,"kWh",0],[i("Cost"),E,vt(),0],[i("Per day"),z.length?Ne/
+Math.max(1,new Set(z.map(j=>W(j.d))).size):null,"kWh",0],[i("Compared with {0}",new Date(I-1,U-1,1).toLocaleDateString(V(),{month:"short",year:"numeric"})),ps,"%",0]]:[[i("Today"),p("dayuse")??(z.length?hs(D):null),"kWh",1],[i("Cost today"),K?K.sum:null,vt(),K?.sum<100?2:0],[i("This month"),p("monthuse")??(z.length?Ne:null),"kWh",0],[i("Cost so far"),E,vt(),0]]).filter(([,j])=>j!=null),Gt=(j,Y,ct)=>l`<div class="row">
+                <div class="grow"><b>${j}</b>${ct?l`<span>${ct}</span>`:f}</div>
                 <span class="tag ${Y<0?"minus":""}">${X(Y)}</span>
-              </div>`,Te=Array.from({length:K},(P,Y)=>{let ct=`${k}-${String(Y+1).padStart(2,"0")}`,Lt=z.filter(ze=>W(ze.d)===ct);return{k:ct,v:Lt.length?Lt.reduce((ze,gs)=>ze+gs.q,0):null,l:Y%7===0?Y+1:"",t:new Date(I,U-1,Y+1).toLocaleDateString(V(),{weekday:"short",day:"numeric",month:"long"})}}),Ht=Te.find(P=>P.k===this._daySel)??Te.findLast(P=>P.v!=null),Ee=Ht&&this.bill(void 0,Ht.k,k),ms=P=>(+b.slice(0,4)-+P.slice(0,4))*12+(+b.slice(5)-+P.slice(5)),us=Math.max(0,ms(k)-11),De=Array.from({length:12},
-(P,Y)=>this._monthKey(us+11-Y)).map(P=>({k:P,v:Mt.get(P)?.q,l:Oe(P,{month:"short"}).slice(0,3),t:Oe(P,{month:"long",year:"numeric"})})),mt=De.find(P=>P.k===this._monthSel)??De.find(P=>P.k===k);mt.k!==k&&this._loadMonth(mt.k);let mi=mt.k===k?T:this._monthSum(mt.k),ui=C?.t?Math.max(0,C.hours-z.length-(A?0:1)):0,gi=L&&A?z.filter(P=>P.p==null).length:0,fi=[ui>2&&i("{0} of {1} hours are missing in the history.",ui,C.hours),gi>2&&i("The price is missing for {0} hours, which are not part of the cost.",
+              </div>`,Ee=Array.from({length:G},(j,Y)=>{let ct=`${x}-${String(Y+1).padStart(2,"0")}`,Lt=z.filter(ze=>W(ze.d)===ct);return{k:ct,v:Lt.length?Lt.reduce((ze,gs)=>ze+gs.q,0):null,l:Y%7===0?Y+1:"",t:new Date(I,U-1,Y+1).toLocaleDateString(V(),{weekday:"short",day:"numeric",month:"long"})}}),Ht=Ee.find(j=>j.k===this._daySel)??Ee.findLast(j=>j.v!=null),Te=Ht&&this.bill(void 0,Ht.k,x),ms=j=>(+b.slice(0,4)-+j.slice(0,4))*12+(+b.slice(5)-+j.slice(5)),us=Math.max(0,ms(x)-11),De=Array.from({length:12},
+(j,Y)=>this._monthKey(us+11-Y)).map(j=>({k:j,v:Mt.get(j)?.q,l:Oe(j,{month:"short"}).slice(0,3),t:Oe(j,{month:"long",year:"numeric"})})),mt=De.find(j=>j.k===this._monthSel)??De.find(j=>j.k===x);mt.k!==x&&this._loadMonth(mt.k);let mi=mt.k===x?E:this._monthSum(mt.k),ui=C?.t?Math.max(0,C.hours-z.length-(A?0:1)):0,gi=L&&A?z.filter(j=>j.p==null).length:0,fi=[ui>2&&i("{0} of {1} hours are missing in the history.",ui,C.hours),gi>2&&i("The price is missing for {0} hours, which are not part of the cost.",
 gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._norway&&!H&&i("No contract has been added for this month, so electricity support is used.")].filter(Boolean);return l`<div class="narrow mal">
             <div class="mnav">
-              <button class="rnd" aria-label="${i("Previous month")}" ?disabled=${k<=ds} @click=${()=>hi(-1)}>
+              <button class="rnd" aria-label="${i("Previous month")}" ?disabled=${x<=ds} @click=${()=>hi(-1)}>
                 ${this.ic("mdi:chevron-left")}
               </button>
-              <button class="mname" aria-haspopup="dialog" aria-label="${i("Choose month, {0}",ci)}" @click=${()=>this._yearPick=k.slice(0,4)}>
+              <button class="mname" aria-haspopup="dialog" aria-label="${i("Choose month, {0}",ci)}" @click=${()=>this._yearPick=x.slice(0,4)}>
                 ${ci}${this._turn(!1)}
               </button>
               <button class="rnd" aria-label="${i("Next month")}" ?disabled=${!A} @click=${()=>hi(1)}>${this.ic("mdi:chevron-right")}</button>
             </div>
             ${Ce.length?l`<div class="card meterbox">
                     <div class="facts">
-                      ${Ce.map(([P,Y,ct,Lt])=>l`<div><span>${P}</span><b>${ct===vt()?_t(O(Y,Lt)):ct==="%"?`${Y>0?"+":Y<0?"−":""}${O(Math.abs(Y),Lt)} %`:`${O(Y,Lt)} ${ct}`}</b></div>`)}
+                      ${Ce.map(([j,Y,ct,Lt])=>l`<div><span>${j}</span><b>${ct===vt()?_t(O(Y,Lt)):ct==="%"?`${Y>0?"+":Y<0?"−":""}${O(Math.abs(Y),Lt)} %`:`${O(Y,Lt)} ${ct}`}</b></div>`)}
                     </div>
                   </div>`:l`<p class="src">${C?.busy||!C?i("Loading the month."):i("There is no usage in the history for this month.")}</p>`}
             ${fi.length||A&&L&&(!tt||!H)?l`<p class="src">${fi.join(" ")}${A&&L&&!tt&&this.admin?l` <button class="lnk" @click=${()=>this._go("energy/contract")}>${i("Add it")}</button>`:f}</p>`:f}
@@ -7271,9 +7356,9 @@ gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._no
                       ${this.head(i("Day by day"),void 0,"mdi:chart-bar")}
                       <div class="card tm">
                         <div class="read" aria-live="polite">
-                          <span>${Ht.t}</span><b>${Ee?l`<em>${_t(O(Ee.sum,Ee.sum<100?2:0))}</em>`:f}${O(Ht.v??0,1)} kWh</b>
+                          <span>${Ht.t}</span><b>${Te?l`<em>${_t(O(Te.sum,Te.sum<100?2:0))}</em>`:f}${O(Ht.v??0,1)} kWh</b>
                         </div>
-                        ${this.columns(Te,Ht.k,P=>this._daySel=P,i("Usage per day"),!0)}
+                        ${this.columns(Ee,Ht.k,j=>this._daySel=j,i("Usage per day"),!0)}
                       </div>
                     </section>`:f}
               ${Mt.size>1?l`<section class="u">
@@ -7281,24 +7366,24 @@ gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._no
                       <div class="card tm">
                         <div class="read" aria-live="polite">
                           <span
-                            >${mt.t}${mt.k===k?f:l`<button class="lnk" aria-label="${i("Open {0}",mt.t)}" @click=${()=>this._openMonth(mt.k)}>
+                            >${mt.t}${mt.k===x?f:l`<button class="lnk" aria-label="${i("Open {0}",mt.t)}" @click=${()=>this._openMonth(mt.k)}>
                                     ${i("Open|month")}
                                   </button>`}</span
                           ><b>${mi==null?f:l`<em>${_t(O(mi,0))}</em>`}${O(mt.v??0,0)} kWh</b>
                         </div>
-                        ${this.columns(De,mt.k,P=>this._monthSel=P,i("Usage per month"))}
+                        ${this.columns(De,mt.k,j=>this._monthSel=j,i("Usage per month"))}
                       </div>
                     </section>`:f}
               <section class="u">
                 ${L?l`${this.head(A?i("The bill"):i("Your bill so far"),void 0,"mdi:receipt-text-outline")}
                         <div class="card list bill">
-                          ${Bt(i("Electricity at spot price"),L.spot,i("{0} kWh, {1} {sub} on average",O(L.kwh,0),O(L.kwh?L.spot/L.kwh*100:0,0)))}${Object.entries(L.by).map(([P,Y])=>P==="none"?f:Bt(Ut[P],Y))}${L.markup+st?Bt(i("Markup and fixed fee"),L.markup+st):l`<div class="row">
+                          ${Gt(i("Electricity at spot price"),L.spot,i("{0} kWh, {1} {sub} on average",O(L.kwh,0),O(L.kwh?L.spot/L.kwh*100:0,0)))}${Object.entries(L.by).map(([j,Y])=>j==="none"?f:Gt(Ut[j],Y))}${L.markup+st?Gt(i("Markup and fixed fee"),L.markup+st):l`<div class="row">
                                   <div class="grow"><b>${i("Supplier markup")}</b><span>${i("Not set")}</span></div>
                                   <button class="pill" @click=${()=>this._go("energy/contract")}>${i("Set")}</button>
-                                </div>`}${tt?Bt(i("Grid tariff, energy"),L.grid,i("{0}, {1} {sub}/kWh including taxes",tt.name,O(this.kwh(0,E).gridCost*100,2))):f}${M?Bt(i("Grid tariff, capacity"),B,i("Tier {0} to {1} kW",ae,M[0])):f}
+                                </div>`}${tt?Gt(i("Grid tariff, energy"),L.grid,i("{0}, {1} {sub}/kWh including taxes",tt.name,O(this.kwh(0,T).gridCost*100,2))):f}${M?Gt(i("Grid tariff, capacity"),B,i("Tier {0} to {1} kW",ne,M[0])):f}
                           <div class="row tot">
                             <div class="grow"><b>${i("Total")}</b></div>
-                            <b>${X(T)}</b>
+                            <b>${X(E)}</b>
                           </div>
                         </div>
                         <p class="src">
@@ -7308,10 +7393,10 @@ gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._no
               ${et.length?l`<section class="u">
                       ${this.head(i("Power peaks"),void 0,"mdi:chart-bell-curve")}
                       <div class="card list">
-                        ${J.filter(P=>P[1]>0).map(([P,Y])=>l`<div class="row use" style="--w:${Y/Math.max(...et)*100}%">
+                        ${J.filter(j=>j[1]>0).map(([j,Y])=>l`<div class="row use" style="--w:${Y/Math.max(...et)*100}%">
                                 <div class="grow">
                                   <b>${O(Y,2)} kWh/h</b
-                                  >${P?l`<span>${new Date(P+"T12:00").toLocaleDateString(V(),{weekday:"long",day:"numeric",month:"long"})}</span>`:f}<i
+                                  >${j?l`<span>${new Date(j+"T12:00").toLocaleDateString(V(),{weekday:"long",day:"numeric",month:"long"})}</span>`:f}<i
                                     class="meter"
                                   ></i>
                                 </div>
@@ -7319,15 +7404,15 @@ gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._no
                         ${M?l`<div class="row">
                                   <div class="grow">
                                     <b>${i("Average of the three peaks")}</b
-                                    ><span>${i("Tier {0} to {1} kW, {2} {cur}/month",ae,M[0],O(B,0))}</span>
+                                    ><span>${i("Tier {0} to {1} kW, {2} {cur}/month",ne,M[0],O(B,0))}</span>
                                   </div>
                                   <span class="tag">${O(dt,2)} kW</span>
                                 </div>
-                                ${j&&li!=null?l`<div class="row cap ${M[0]-dt<.5?"near":""}">
+                                ${P&&li!=null?l`<div class="row cap ${M[0]-dt<.5?"near":""}">
                                         ${this.ic("mdi:arrow-up-bold-circle-outline")}
                                         <div class="grow">
                                           <b>${M[0]-dt<.5?i("Close to the next tier"):i("To the next tier")}</b
-                                          ><span>${i("A new daily peak of {0} kWh/h adds {1} {cur}",O(li,2),O(j[1]-B,0))}</span>
+                                          ><span>${i("A new daily peak of {0} kWh/h adds {1} {cur}",O(li,2),O(P[1]-B,0))}</span>
                                         </div>
                                       </div>`:f}`:v==null||A?f:l`<div class="row">
                                   <div class="grow"><b>${i("Capacity tier limit")}</b></div>
@@ -7336,31 +7421,31 @@ gi),A&&L&&!tt&&i("No grid tariff has been added for this month."),A&&L&&this._no
                       </div>
                     </section>`:f}
             </div>
-          </div>`}],!g&&(s.length||this._canEdit)&&["usage",i("Usage"),x,y],this.ok(this._c.electricity_price)&&["contract",i("Contract"),()=>l`<div class="narrow">${this.contract()}</div>`]])}changedAt(t){let e=this.st(t),s=Date.parse(e?.last_changed??"");if(!s||(this._rs??=new Map,this._rs.has(s)||this._rs.set(s,Object.values(this._hass.states).filter(o=>Math.abs(Date.parse(o.last_changed)-s)<15e3).length>100),this._rs.get(s)))return null;let a=new Date(s),r=Math.round((new Date(W(new Date)+"T\
-12:00")-new Date(W(a)+"T12:00"))/864e5);return i("{0} {1}",r===0?i("today"):r===1?i("yesterday"):a.toLocaleDateString(V(),{day:"numeric",month:"long"}),Et(a.getHours(),a.getMinutes()))}securityTile(t){if(!/^(lock|cover|alarm_control_panel)\./.test(t))return l`<section class="card list">${this.anyRow(t)}</section>`;let e=this.ok(t);if(!e)return f;let s=e.attributes,a=t.split(".")[0],r=this._hass,o=r.entities?.[t]?.device_id,n=o?Object.keys(r.entities).filter(x=>x!==t&&r.entities[x].device_id===o&&
-this.ok(x)):[],h=s.battery_level??this.val(n.find(x=>this.st(x).attributes.device_class==="battery"&&x.startsWith("sensor."))),d=this.name(t),c=this.changedAt(t),p=s.changed_by&&a!=="cover"?String(s.changed_by).split(" ")[0]:null,u=[];c?u.push(["mdi:clock-outline",i("Since {0}{1}",c,p?`, ${p}`:"")]):p&&u.push(["mdi:account-outline",i("Last changed by {0}",p)]);let m,v,g=!0,S;if(a==="lock"){let x=e.state==="locked",y=n.find(b=>b.startsWith("binary_sensor.")&&ut.includes(this.st(b).attributes.device_class));
-g=x,m=x?"mdi:lock":"mdi:lock-open-variant",v=se[e.state]??e.state,y&&u.unshift([this.st(y).state==="on"?"mdi:door-open":"mdi:door-closed",this.st(y).state==="on"?i("The door is open"):i("The door is closed"),this.st(y).state==="on"]),S=l`<button
-        class="pill ${x?"":"pri"}"
-        @click=${()=>x?this.ask(i("Unlock {0}?",d.toLowerCase()),i("Unlock"),()=>this.call("lock","unlock",{},t)):this.call("lock","lock",{},t)}
+          </div>`}],!g&&(s.length||this._canEdit)&&["usage",i("Usage"),k,y],this.ok(this._c.electricity_price)&&["contract",i("Contract"),()=>l`<div class="narrow">${this.contract()}</div>`]])}changedAt(t){let e=this.st(t),s=Date.parse(e?.last_changed??"");if(!s||(this._rs??=new Map,this._rs.has(s)||this._rs.set(s,Object.values(this._hass.states).filter(n=>Math.abs(Date.parse(n.last_changed)-s)<15e3).length>100),this._rs.get(s)))return null;let a=new Date(s),r=Math.round((new Date(W(new Date)+"T\
+12:00")-new Date(W(a)+"T12:00"))/864e5);return i("{0} {1}",r===0?i("today"):r===1?i("yesterday"):a.toLocaleDateString(V(),{day:"numeric",month:"long"}),Tt(a.getHours(),a.getMinutes()))}securityTile(t){if(!/^(lock|cover|alarm_control_panel)\./.test(t))return l`<section class="card list">${this.anyRow(t)}</section>`;let e=this.ok(t);if(!e)return f;let s=e.attributes,a=t.split(".")[0],r=this._hass,n=r.entities?.[t]?.device_id,o=n?Object.keys(r.entities).filter(k=>k!==t&&r.entities[k].device_id===n&&
+this.ok(k)):[],h=s.battery_level??this.val(o.find(k=>this.st(k).attributes.device_class==="battery"&&k.startsWith("sensor."))),d=this.name(t),c=this.changedAt(t),p=s.changed_by&&a!=="cover"?String(s.changed_by).split(" ")[0]:null,u=[];c?u.push(["mdi:clock-outline",i("Since {0}{1}",c,p?`, ${p}`:"")]):p&&u.push(["mdi:account-outline",i("Last changed by {0}",p)]);let m,v,g=!0,S;if(a==="lock"){let k=e.state==="locked",y=o.find(b=>b.startsWith("binary_sensor.")&&ut.includes(this.st(b).attributes.device_class));
+g=k,m=k?"mdi:lock":"mdi:lock-open-variant",v=re[e.state]??e.state,y&&u.unshift([this.st(y).state==="on"?"mdi:door-open":"mdi:door-closed",this.st(y).state==="on"?i("The door is open"):i("The door is closed"),this.st(y).state==="on"]),S=l`<button
+        class="pill ${k?"":"pri"}"
+        @click=${()=>k?this.ask(i("Unlock {0}?",d.toLowerCase()),i("Unlock"),()=>this.call("lock","unlock",{},t)):this.call("lock","lock",{},t)}
       >
-        ${this.ic(x?"mdi:lock-open-variant":"mdi:lock")}${x?i("Unlock"):i("Lock")}
-      </button>`}else if(a==="cover"){let x=e.state==="closed";g=x,m=x?"mdi:garage-variant":"mdi:garage-open-variant",v=zt[e.state]??e.state,S=l`<button
-        class="pill ${x?"":"pri"}"
-        @click=${()=>this.ask(x?i("Open the garage door?"):i("Close the garage door?"),x?i("Open|verb"):i("Close"),()=>this.call("cover",x?"open_cover":"close_cover",{},t))}
+        ${this.ic(k?"mdi:lock-open-variant":"mdi:lock")}${k?i("Unlock"):i("Lock")}
+      </button>`}else if(a==="cover"){let k=e.state==="closed";g=k,m=k?"mdi:garage-variant":"mdi:garage-open-variant",v=zt[e.state]??e.state,S=l`<button
+        class="pill ${k?"":"pri"}"
+        @click=${()=>this.ask(k?i("Open the garage door?"):i("Close the garage door?"),k?i("Open|verb"):i("Close"),()=>this.call("cover",k?"open_cover":"close_cover",{},t))}
       >
-        ${this.ic(x?"mdi:garage-open-variant":"mdi:garage-variant")}${x?i("Open|verb"):i("Close")}
-      </button>`}else{let x=s.supported_features??0,y=[["disarmed",i("Off"),"mdi:shield-off-outline","alarm_disarm",i("Disarm the alarm?"),0],["armed_home",i("Home|alarm"),"mdi:shield-home","alarm_arm_home",i("Arm home?"),1],["armed_away",i("Away"),"mdi:shield-lock","alarm_arm_away",i("Arm the whole house?"),2],["armed_night",i("Night"),"mdi:shield-moon","alarm_arm_night",i("Arm for the night?"),4]].filter(A=>!A[5]||x&A[5]),b=A=>s.code_format&&(A==="disarmed"||s.code_arm_required!==!1);g=e.state!==
-"triggered",m=e.state==="triggered"?"mdi:alarm-light":e.state==="disarmed"?"mdi:shield-off-outline":"mdi:shield-check",v=ie[e.state]??e.state;let k=$(s.open_sensors&&Object.keys(s.open_sensors));k.length&&u.unshift(["mdi:alert-outline",i("Open: {0}",k.map(A=>this.name(A)).join(", ")),!0]),S=l`<div class="opts am" role="group" aria-label=${d}>
+        ${this.ic(k?"mdi:garage-open-variant":"mdi:garage-variant")}${k?i("Open|verb"):i("Close")}
+      </button>`}else{let k=s.supported_features??0,y=[["disarmed",i("Off"),"mdi:shield-off-outline","alarm_disarm",i("Disarm the alarm?"),0],["armed_home",i("Home|alarm"),"mdi:shield-home","alarm_arm_home",i("Arm home?"),1],["armed_away",i("Away"),"mdi:shield-lock","alarm_arm_away",i("Arm the whole house?"),2],["armed_night",i("Night"),"mdi:shield-moon","alarm_arm_night",i("Arm for the night?"),4]].filter(A=>!A[5]||k&A[5]),b=A=>s.code_format&&(A==="disarmed"||s.code_arm_required!==!1);g=e.state!==
+"triggered",m=e.state==="triggered"?"mdi:alarm-light":e.state==="disarmed"?"mdi:shield-off-outline":"mdi:shield-check",v=ae[e.state]??e.state;let x=$(s.open_sensors&&Object.keys(s.open_sensors));x.length&&u.unshift(["mdi:alert-outline",i("Open: {0}",x.map(A=>this.name(A)).join(", ")),!0]),S=l`<div class="opts am" role="group" aria-label=${d}>
         ${y.map(([A,C,z,I,U])=>l`<button aria-pressed=${e.state===A} @click=${()=>e.state!==A&&(b(A)?this.info(t):this.ask(U,A==="disarmed"?i("Turn off"):i("Turn on"),()=>this.call("alarm_control_panel",I,{},t)))}>${this.ic(z)}${C}</button>`)}
       </div>`}return l`<section class="card ff ${g?"":"bad"}">
       <button class="ft" aria-label="${i("{0}, {1}. Show details",d,v)}" @click=${()=>this.info(t)}>
         <span class="ri">${this.ic(m)}</span><span class="fn"><span>${d}</span><strong>${v}</strong></span
-        >${h==null||Number.isNaN(Number(h))?f:l`<em class=${this.batt(Number(h))}>${this.ic(ke(Number(h)))}${O(Number(h),0)}${rt()}</em>`}
+        >${h==null||Number.isNaN(Number(h))?f:l`<em class=${this.batt(Number(h))}>${this.ic(Se(Number(h)))}${O(Number(h),0)}${rt()}</em>`}
       </button>
-      <div class="fl">${u.map(([x,y,b])=>l`<span class=${b?"bad":""}>${this.ic(x)}${y}</span>`)}</div>
+      <div class="fl">${u.map(([k,y,b])=>l`<span class=${b?"bad":""}>${this.ic(k)}${y}</span>`)}</div>
       ${S}
-    </section>`}pSecurity(){let t=this._c,e=this.openings(),s=this.doors(),a=this.dangers(),r=[...$(t.alarm),...$(t.locks),...this._guards(),...$(t.garage_door)].filter(m=>this.ok(m)),o=this.byDomain("camera",void 0,t.cameras),n=this._ord("doors",s),h=()=>l`<div class="card list">
-        ${[...n.filter(m=>e.includes(m)),...n.filter(m=>!e.includes(m))].map(m=>l`<div class="row ${e.includes(m)?"isopen":""}">
+    </section>`}pSecurity(){let t=this._c,e=this.openings(),s=this.doors(),a=this.dangers(),r=[...$(t.alarm),...$(t.locks),...this._guards(),...$(t.garage_door)].filter(m=>this.ok(m)),n=this.byDomain("camera",void 0,t.cameras),o=this._ord("doors",s),h=()=>l`<div class="card list">
+        ${[...o.filter(m=>e.includes(m)),...o.filter(m=>!e.includes(m))].map(m=>l`<div class="row ${e.includes(m)?"isopen":""}">
               <span class="ri">${this.ic(e.includes(m)?"mdi:door-open":this.ok(m)?"mdi:door-closed":"mdi:help-circle-outline")}</span
               ><button class="grow" @click=${()=>this.info(m)}>
                 <b>${this.short(m)}</b>${this.areaName(m)?l`<span>${this.areaName(m)}</span>`:f}</button
@@ -7369,7 +7454,7 @@ g=x,m=x?"mdi:lock":"mdi:lock-open-variant",v=se[e.state]??e.state,y&&u.unshift([
               >
             </div>`)}
       </div>`,d=()=>l`<div class="card list">
-          ${this._ord("detectors",a).map(m=>{let v=this.ok(m),g=nt[this.st(m).attributes.device_class],S=v?.state==="on";return l`<div class="row ${S?"isopen":""}">
+          ${this._ord("detectors",a).map(m=>{let v=this.ok(m),g=ot[this.st(m).attributes.device_class],S=v?.state==="on";return l`<div class="row ${S?"isopen":""}">
               <span class="ri">${this.ic(g[2])}</span
               ><button class="grow" @click=${()=>this.info(m)}>
                 <b>${this.short(m)}</b>${this.areaName(m)?l`<span>${this.areaName(m)}</span>`:f}</button
@@ -7379,22 +7464,22 @@ g=x,m=x?"mdi:lock":"mdi:lock-open-variant",v=se[e.state]??e.state,y&&u.unshift([
                         ${this._securityGroups().flatMap(m=>m[3]).map(m=>this.securityTile(m))}
                       </div>`:f}
                 <div class="tre s3">
-                  ${s.length?l`<div>${this.head(i("Doors"),void 0,"mdi:door")}${h()}</div>`:f}${a.length?l`<div>${this.head(i("Detectors"),void 0,"mdi:smoke-detector-outline")}${d()}</div>`:f}${o.length?l`<div>${this.cameras()}</div>`:f}
+                  ${s.length?l`<div>${this.head(i("Doors"),void 0,"mdi:door")}${h()}</div>`:f}${a.length?l`<div>${this.head(i("Detectors"),void 0,"mdi:smoke-detector-outline")}${d()}</div>`:f}${n.length?l`<div>${this.cameras()}</div>`:f}
                 </div>
                 ${u(this._securityGroups(!0))}`:l`<div class="stack narrow">
-                ${this._securityGroups(!0).map(([m,v,g,S,x])=>x?this.ownSection(x):l`<section>${this.head(v,void 0,g)}${m==="alarm"?l`<div class="stack">${S.map(y=>this.alarmCard(y))}</div>`:l`<div class="card list">${S.map(y=>this.safetyRow({},y))}</div>`}</section>`)}
+                ${this._securityGroups(!0).map(([m,v,g,S,k])=>k?this.ownSection(k):l`<section>${this.head(v,void 0,g)}${m==="alarm"?l`<div class="stack">${S.map(y=>this.alarmCard(y))}</div>`:l`<div class="card list">${S.map(y=>this.safetyRow({},y))}</div>`}</section>`)}
               </div>`,(r.length>0||c||this._canEdit)&&(()=>c?l`${this.securityEdit()}${this.doorsNotShown()}${[["doors",i("Doors"),s],["detectors",i("Detectors"),a]].filter(m=>m[2].length).map(([m,v,g])=>l`${this.head(v)}${this.sortEnt(m,g,S=>this.short(S))}`)}`:this.securityEdit())],!c&&(s.length||$(t.doors).length||this._omittedDoors?.length)&&["doors",i("Doors"),()=>l`<div class="narrow">${s.length?h():this.empty(i("No doors or windows are shown."))}</div>`,()=>l`<p class="hint lead">${i("Ope\
 n doors are always shown first.")}</p>
-              ${s.length?this.sortEnt("doors",s,m=>this.short(m)):f}${this.doorsNotShown()}`],!c&&a.length&&["detectors",i("Detectors"),()=>l`<div class="narrow">${d()}</div>`,a.length>0&&(()=>this.sortEnt("detectors",a,m=>this.short(m)))],o.length&&["cameras",i("Cameras"),()=>this.cameras(!1),o.length>0&&(()=>this.sortEnt("cameras",o))]])}taskRow(t){let e=o=>{let n=Date.parse(o.state.replace(" ","T"));return Number.isNaN(n)?null:Math.max(0,Math.floor((Date.now()-n)/864e5))},s=()=>{let o=new Date;
-return`${o.getFullYear()}-${String(o.getMonth()+1).padStart(2,"0")}-${String(o.getDate()).padStart(2,"0")}`},a=o=>{let n=this.st(o).state,h=()=>this.call("input_datetime","set_datetime",d.has_date===!1?{time:n}:d.has_time?{datetime:n}:{date:n},o),d=this.st(o).attributes,c=new Date().toTimeString().slice(0,8);this.call("input_datetime","set_datetime",d.has_date===!1?{time:c}:d.has_time?{datetime:`${s()} ${c}`}:{date:s()},o),this._toast(i("{0}: set to today",this.name(o)),null,/^\d/.test(n)?h:null)},
+              ${s.length?this.sortEnt("doors",s,m=>this.short(m)):f}${this.doorsNotShown()}`],!c&&a.length&&["detectors",i("Detectors"),()=>l`<div class="narrow">${d()}</div>`,a.length>0&&(()=>this.sortEnt("detectors",a,m=>this.short(m)))],n.length&&["cameras",i("Cameras"),()=>this.cameras(!1),n.length>0&&(()=>this.sortEnt("cameras",n))]])}taskRow(t){let e=n=>{let o=Date.parse(n.state.replace(" ","T"));return Number.isNaN(o)?null:Math.max(0,Math.floor((Date.now()-o)/864e5))},s=()=>{let n=new Date;
+return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`},a=n=>{let o=this.st(n).state,h=()=>this.call("input_datetime","set_datetime",d.has_date===!1?{time:o}:d.has_time?{datetime:o}:{date:o},n),d=this.st(n).attributes,c=new Date().toTimeString().slice(0,8);this.call("input_datetime","set_datetime",d.has_date===!1?{time:c}:d.has_time?{datetime:`${s()} ${c}`}:{date:s()},n),this._toast(i("{0}: set to today",this.name(n)),null,/^\d/.test(o)?h:null)},
 r=e(this.st(t));return l`<div class="row">
       <span class="ri">${this.ic(this._ownIcon(t)??this.st(t).attributes.icon??"mdi:calendar-check-outline")}</span
       ><button class="grow" @click=${()=>this.info(t)}>
         <b>${this.name(t)}</b
         ><span>${r==null?i("Not recorded"):r===0?i("Today"):r===1?i("Yesterday"):i("{0} days ago",r)}</span></button
       ><button class="pill" @click=${()=>a(t)}>${this.ic("mdi:check")}${i("Done|task")}</button>
-    </div>`}pMore(){let t=this._c,e=this.dead(),s=this.byDomain("sensor",g=>g.attributes.device_class==="battery"&&g.attributes.unit_of_measurement==="%"&&!Number.isNaN(parseFloat(g.state)),t.batteries).sort((g,S)=>this.val(g)-this.val(S)),a=Object.keys(this._hass.states).filter(g=>g.startsWith("sensor.")&&!Z(g,t.hide)&&(!t.batteries||Z(g,t.batteries))&&!this._hass.entities?.[g]?.hidden&&this.st(g).attributes.device_class==="battery"&&this.st(g).state==="unavailable"),r=g=>this.taskRow(g),o=$(t.
-other).map(g=>({...g,entities:$(g.entities).filter(S=>this.ok(S))})).filter(g=>g.entities.length),n=this._tagged(this._lb("other")).filter(g=>this.ok(g)),h=this.modes(),d=this.admin,c=[...new Set([...$(t.quick_actions).map(g=>g.entity),...Object.keys(this._hass.states).filter(g=>g.startsWith("scene.")&&!Z(g,t.hide))])].filter(g=>this.st(g)&&this.st(g).state!=="unavailable"),p=g=>$(t.quick_actions).find(S=>S.entity===g),u=(g,S)=>d?l`<button class="pill add" @click=${()=>this._pick={label:g,title:S}}>${this.
+    </div>`}pMore(){let t=this._c,e=this.dead(),s=this.byDomain("sensor",g=>g.attributes.device_class==="battery"&&g.attributes.unit_of_measurement==="%"&&!Number.isNaN(parseFloat(g.state)),t.batteries).sort((g,S)=>this.val(g)-this.val(S)),a=Object.keys(this._hass.states).filter(g=>g.startsWith("sensor.")&&!Z(g,t.hide)&&(!t.batteries||Z(g,t.batteries))&&!this._hass.entities?.[g]?.hidden&&this.st(g).attributes.device_class==="battery"&&this.st(g).state==="unavailable"),r=g=>this.taskRow(g),n=$(t.
+other).map(g=>({...g,entities:$(g.entities).filter(S=>this.ok(S))})).filter(g=>g.entities.length),o=this._tagged(this._lb("other")).filter(g=>this.ok(g)),h=this.modes(),d=this.admin,c=[...new Set([...$(t.quick_actions).map(g=>g.entity),...Object.keys(this._hass.states).filter(g=>g.startsWith("scene.")&&!Z(g,t.hide))])].filter(g=>this.st(g)&&this.st(g).state!=="unavailable"),p=g=>$(t.quick_actions).find(S=>S.entity===g),u=(g,S)=>d?l`<button class="pill add" @click=${()=>this._pick={label:g,title:S}}>${this.
 ic("mdi:plus")}${i("Add")}</button>`:f,m=[...new Set([...$(t.admin),...this._tagged(this._lb("admin"))])].filter(g=>this.ok(g)),v=this._hiddenList().devices;return this.subs(i("More"),[(h.length||c.length||d)&&["mode",i("Mode"),()=>l`<div class="narrow mas">
             <section class="u">
               ${this.head(i("Modes"),u(this._lb("mode"),i("Add mode")),"mdi:tune-variant")}${h.length?l`<div class="stack">${this._ord("modes",h).map(g=>this.mode(g))}</div>`:this.empty(i("No modes added."))}
@@ -7413,31 +7498,31 @@ ic("mdi:plus")}${i("Add")}</button>`:f,m=[...new Set([...$(t.admin),...this._tag
             <div class="card list" ?hidden=${!$(t.maintenance).some(g=>this.st(g))}>
               ${this._ord("maintenance",$(t.maintenance).filter(g=>this.st(g))).map(r)}
             </div>
-          </div>`,()=>l`${this.vacs().length?l`${this.head(i("Vacuum"))}${this.sorter("vacuums",this.vacs().map(g=>({id:g,name:this.name(g),sub:this.areaName(g)})))}`:f}${$(t.maintenance).some(g=>this.st(g))?l`${this.head(i("Tasks"),void 0,"mdi:calendar-check-outline")}${this.sortEnt("maintenance",$(t.maintenance).filter(g=>this.st(g)))}`:f}`],s.length+a.length&&["batteries",i("Batteries"),()=>{let g=this._ui("batt","all"),S=this._ui("battsort","level"),x=D=>a.includes(D)?"gone":this.batt(this.val(
-D)),y=[...s,...a],b=D=>y.filter(E=>D==="all"||x(E)===D).length,k=t.rooms.map(D=>D.name),A=D=>{let E=k.indexOf(D);return E<0?99:E},C=D=>this.areaName(D)??i("No area"),z=(D,E)=>this.short(D).localeCompare(this.short(E),V()),I=(D,E)=>(this.val(D)??-1)-(this.val(E)??-1)||z(D,E),U=y.filter(D=>g==="all"||x(D)===g).sort(S==="name"?z:S==="rom"?(D,E)=>A(C(D))-A(C(E))||C(D).localeCompare(C(E),V())||I(D,E):S==="high"?(D,E)=>I(E,D):I),K=(D,E)=>{let w=this.val(D),H=x(D);return l`<div class="row use ${H}" style="--w:${w??
+          </div>`,()=>l`${this.vacs().length?l`${this.head(i("Vacuum"))}${this.sorter("vacuums",this.vacs().map(g=>({id:g,name:this.name(g),sub:this.areaName(g)})))}`:f}${$(t.maintenance).some(g=>this.st(g))?l`${this.head(i("Tasks"),void 0,"mdi:calendar-check-outline")}${this.sortEnt("maintenance",$(t.maintenance).filter(g=>this.st(g)))}`:f}`],s.length+a.length&&["batteries",i("Batteries"),()=>{let g=this._ui("batt","all"),S=this._ui("battsort","level"),k=D=>a.includes(D)?"gone":this.batt(this.val(
+D)),y=[...s,...a],b=D=>y.filter(T=>D==="all"||k(T)===D).length,x=t.rooms.map(D=>D.name),A=D=>{let T=x.indexOf(D);return T<0?99:T},C=D=>this.areaName(D)??i("No area"),z=(D,T)=>this.short(D).localeCompare(this.short(T),V()),I=(D,T)=>(this.val(D)??-1)-(this.val(T)??-1)||z(D,T),U=y.filter(D=>g==="all"||k(D)===g).sort(S==="name"?z:S==="rom"?(D,T)=>A(C(D))-A(C(T))||C(D).localeCompare(C(T),V())||I(D,T):S==="high"?(D,T)=>I(T,D):I),G=(D,T)=>{let w=this.val(D),H=k(D);return l`<div class="row use ${H}" style="--w:${w??
 0}%">
-              <span class="ri">${this.ic(H==="gone"?"mdi:battery-unknown":ke(w))}</span
+              <span class="ri">${this.ic(H==="gone"?"mdi:battery-unknown":Se(w))}</span
               ><button class="grow" @click=${()=>this.info(D)}>
-                <b>${this.short(D)}</b>${E?l`<span>${C(D)}</span>`:f}<i class="meter"></i></button
+                <b>${this.short(D)}</b>${T?l`<span>${C(D)}</span>`:f}<i class="meter"></i></button
               ><span class="tag">${H==="gone"?i("Offline"):O(w,0)+rt()}</span>
             </div>`};return l`<div class="narrow bt">
             <div class="filter stat" role="group" aria-label="${i("Filter by status")}">
-              ${[["all",i("All")],["crit",i("Critical")],["warn",i("Low|battery")],["good",i("OK")],["gone",i("Offline")]].map(([D,E])=>l`<button class=${D} aria-pressed=${g===D} @click=${()=>this._setUi("batt",D)}><em>${b(D)}</em>${E}</button>`)}
+              ${[["all",i("All")],["crit",i("Critical")],["warn",i("Low|battery")],["good",i("OK")],["gone",i("Offline")]].map(([D,T])=>l`<button class=${D} aria-pressed=${g===D} @click=${()=>this._setUi("batt",D)}><em>${b(D)}</em>${T}</button>`)}
             </div>
             ${this.head(`${U.length} ${U.length===1?i("battery"):i("batteries")}`,this.sortBy("battsort",S,[["level",i("Lowest level")],["high",i("Highest level")],["rom",i("Rooms")],["name",i("Name")]]),"mdi:battery-outline")}
             ${U.length?S==="rom"?[...new Set(U.map(C))].map(D=>l`<h3 class="lbl">${D}</h3>
-                          <div class="card list">${U.filter(E=>C(E)===D).map(E=>K(E))}</div>`):l`<div class="card list">
-                      ${it(U,D=>D,D=>K(D,!0))}
+                          <div class="card list">${U.filter(T=>C(T)===D).map(T=>G(T))}</div>`):l`<div class="card list">
+                      ${it(U,D=>D,D=>G(D,!0))}
                     </div>`:this.empty(i("No batteries with this status."))}
-          </div>`},()=>this.sorter("batteries",[...s,...a].map(g=>({id:g,name:this.short(g),sub:this.areaName(g)})))],(o.length||n.length||d)&&["other",i("Other"),()=>l`<div class="narrow mas">
-            ${this._ord("other",o,g=>g.name).map(g=>l`<section class="u">
+          </div>`},()=>this.sorter("batteries",[...s,...a].map(g=>({id:g,name:this.short(g),sub:this.areaName(g)})))],(n.length||o.length||d)&&["other",i("Other"),()=>l`<div class="narrow mas">
+            ${this._ord("other",n,g=>g.name).map(g=>l`<section class="u">
                   ${this.head(g.name,void 0,g.icon)}
                   <div class="card list">${this._ord("other-"+g.name,g.entities).map(S=>this.item(S))}</div>
                 </section>`)}
             <section class="u">
-              ${n.length||d?this.head(i("Added"),u(this._lb("other"),i("Add to Other")),"mdi:playlist-plus"):f}${n.length?l`<div class="card list">${this._ord("other-own",n).map(g=>this.item(g))}</div>`:d?l`<p class="hint">${i("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>`:f}
+              ${o.length||d?this.head(i("Added"),u(this._lb("other"),i("Add to Other")),"mdi:playlist-plus"):f}${o.length?l`<div class="card list">${this._ord("other-own",o).map(g=>this.item(g))}</div>`:d?l`<p class="hint">${i("Nothing added yet. Use Add to show any entity from Home Assistant here.")}</p>`:f}
             </section>
-          </div>`,()=>l`${o.length>0?l`${this.head(i("Groups"),void 0,"mdi:format-list-group")}${this.sorter("other",this._ord("other",o,g=>g.name).map(g=>({id:g.name,name:g.name})),g=>this._saveList("other",g))}`:f}${this._ord("other",o,g=>g.name).filter(g=>g.entities.length>0).map(g=>l`${this.head(g.name,void 0,g.icon)}${this.sortEnt("other-"+g.name,g.entities)}`)}${n.length?l`${this.head(i("Added"),void 0,"mdi:playlist-plus")}${this.sortEnt("other-own",n,void 0,g=>d?l`<button class="rnd" aria-label="${i(
+          </div>`,()=>l`${n.length>0?l`${this.head(i("Groups"),void 0,"mdi:format-list-group")}${this.sorter("other",this._ord("other",n,g=>g.name).map(g=>({id:g.name,name:g.name})),g=>this._saveList("other",g))}`:f}${this._ord("other",n,g=>g.name).filter(g=>g.entities.length>0).map(g=>l`${this.head(g.name,void 0,g.icon)}${this.sortEnt("other-"+g.name,g.entities)}`)}${o.length?l`${this.head(i("Added"),void 0,"mdi:playlist-plus")}${this.sortEnt("other-own",o,void 0,g=>d?l`<button class="rnd" aria-label="${i(
 "Remove {0}",this.name(g))}" @click=${()=>this._label(g,this._lb("other"),!1)}>${this.ic("mdi:close")}</button>`:f)}`:f}`],d&&["admin",i("Admin"),()=>l`<div class="narrow mas">
             <section class="u">
               <p class="hint lead">${i("Only shown to administrators.")}</p>
@@ -7458,8 +7543,8 @@ D)),y=[...s,...a],b=D=>y.filter(E=>D==="all"||x(E)===D).length,k=t.rooms.map(D=>
             </section>
           </div>`,()=>m.length?l`${this.head(i("Tools"),void 0,"mdi:tools")}${this.sortEnt("admin",m,void 0,g=>this._tagged(this._lb("admin")).includes(g)?l`<button class="rnd" aria-label="${i("Remove {0}",this.name(g))}" @click=${()=>this._label(g,this._lb("admin"),!1)}>
                       ${this.ic("mdi:close")}
-                    </button>`:f)}`:f]])}pRoom(t){let e=w=>this._sorted(t,$(w).filter(H=>this.ok(H))),s=e(t.lights),a=e(t.blinds),r=t.auto??{},o=this.ok(this._c.main_climate)&&$(t.areaIds).some(w=>this._hass.areas?.[w]?.name===this.areaName(this._c.main_climate))?this._c.main_climate:null,n=e(t.climate),h=e(t.devices),d=this.val(t.temperature),c=this.val(t.humidity),p=this.val(t.lux),u=this._edit,m=(w,H)=>l`<div class="card list">${it(w,L=>L,H)}</div>`,v=this._sorted(t,r.security),g=e(r.appliances),
-S=this._sorted(t,r.sensors),x=e(r.media),y=e(r.cameras),b=this._size==="l",k={lights:s.length&&[i("Lights"),s,()=>l`<div class="lights ${b?"rl":""}">
+                    </button>`:f)}`:f]])}pRoom(t){let e=w=>this._sorted(t,$(w).filter(H=>this.ok(H))),s=e(t.lights),a=e(t.blinds),r=t.auto??{},n=this.ok(this._c.main_climate)&&$(t.areaIds).some(w=>this._hass.areas?.[w]?.name===this.areaName(this._c.main_climate))?this._c.main_climate:null,o=e(t.climate),h=e(t.devices),d=this.val(t.temperature),c=this.val(t.humidity),p=this.val(t.lux),u=this._edit,m=(w,H)=>l`<div class="card list">${it(w,L=>L,H)}</div>`,v=this._sorted(t,r.security),g=e(r.appliances),
+S=this._sorted(t,r.sensors),k=e(r.media),y=e(r.cameras),b=this._size==="l",x={lights:s.length&&[i("Lights"),s,()=>l`<div class="lights ${b?"rl":""}">
             ${it(s,w=>w,w=>this.light(w))}
           </div>`,()=>l`<button
             class="tog"
@@ -7469,20 +7554,20 @@ S=this._sorted(t,r.sensors),x=e(r.media),y=e(r.cameras),b=this._size==="l",k={li
             @click=${()=>this.toggleLights(s)}
           >
             ${Q}
-          </button>`],heating:(n.length||o)&&[i("Heating"),n,()=>this._size==="l"?(this._loadHeat([o,...n].filter(Boolean)),l`<div class="vk en">
-                  ${[o,...n].filter(Boolean).map(w=>this.heatCard(w,this._ownName(w),w===o?i("Main heating"):t.name))}
+          </button>`],heating:(o.length||n)&&[i("Heating"),o,()=>this._size==="l"?(this._loadHeat([n,...o].filter(Boolean)),l`<div class="vk en">
+                  ${[n,...o].filter(Boolean).map(w=>this.heatCard(w,this._ownName(w),w===n?i("Main heating"):t.name))}
                 </div>
                 ${this.heatLegend()}`):l`<div class="stack">
-                ${o?this.dial(o):f}${n.length?m(n,w=>this.heater(w,/varmekab|gulvvarme|floor heating|heating cable/i.test(this._ownName(w)),this._ownName(w))):f}
+                ${n?this.dial(n):f}${o.length?m(o,w=>this.heater(w,/varmekab|gulvvarme|floor heating|heating cable/i.test(this._ownName(w)),this._ownName(w))):f}
               </div>`],shades:a.length&&[i("Shades"),a,()=>b?l`<div class="gg rg">${a.map(w=>this.blindTile(w,this._ownName(w)))}</div>`:m(a,w=>this.cover(w))],security:v.length&&[i("Doors and security"),v,()=>b?this.tiles(v,w=>this.safetyTile(t,w)):m(v,w=>this.safetyRow(t,w))],appliances:g.length&&[i("Appliances"),g,()=>this._size==="l"?this.applianceTiles(t,g):m(g,w=>this.appliance(t,w))],sensors:S.length&&[i("Sensors"),S,()=>b?this.tiles(S,w=>this.sensorTile(t,w)):m(S,w=>this.sensorRow(t,w))],
-media:x.length&&[i("Audio and video"),x,()=>b?this.tiles(x,w=>this.playerTile(t,w)):(()=>{let w=x.filter(L=>["playing","paused"].includes(this.st(L).state)),H=x.filter(L=>!w.includes(L));return l`${w.length?l`<div class="fg compact">${w.map(L=>this.playerTile(t,L))}</div>`:f}${H.length?m(H,L=>this.player(t,L)):f}`})()],cameras:y.length&&[i("Camera"),y,()=>l`<div class="cams">
+media:k.length&&[i("Audio and video"),k,()=>b?this.tiles(k,w=>this.playerTile(t,w)):(()=>{let w=k.filter(L=>["playing","paused"].includes(this.st(L).state)),H=k.filter(L=>!w.includes(L));return l`${w.length?l`<div class="fg compact">${w.map(L=>this.playerTile(t,L))}</div>`:f}${H.length?m(H,L=>this.player(t,L)):f}`})()],cameras:y.length&&[i("Camera"),y,()=>l`<div class="cams">
             ${y.map(w=>l`<button class="cam" @click=${()=>this.info(w)}><img src=${this.st(w).attributes.entity_picture??""} alt="" loading="lazy" /><span>${this.name(w)}</span></button>`)}
           </div>`],devices:h.length&&[i("Devices"),h,()=>m(h,w=>/^(input_)?select\./.test(w)?this.choice(w):this.item(w))],trend:(d!=null||c!=null)&&[i("Trend"),[],()=>this.climate(t),()=>l`<div class="filter mini" role="group" aria-label="${i("Period")}">
             ${[["d",i("24 h")],["u",i("7 d")]].map(([w,H])=>l`<button aria-pressed=${this._range===w} @click=${()=>this._setRange(w,[t.temperature,t.humidity])}>${H}</button>`)}
-          </div>`]},A=this._withOwnGroups("","room-"+t.name,[["main"]]).map(w=>w[4]??w[0]);for(let w of A)w!=="main"&&(k[w.id]=[w.name||i("Section"),[],()=>f,null,w]);let C=A.flatMap(w=>w==="main"?Object.keys(k).filter(H=>!k[H]?.[4]):[w.id]),z=$(this._pref?.roomPrefs?.[t.name]?.sections).filter(w=>C.includes(w)),I=[...z];C.forEach((w,H)=>{I.includes(w)||I.splice(H?I.indexOf(C[H-1])+1:0,0,w)});let U=$(this._pref?.roomPrefs?.[t.name]?.off),K=I.filter(w=>k[w]&&(u||!U.includes(w))),D=(w,H,L,G)=>l`<div class="seg">
-        <button aria-label="${i("Move {0} up",w)}" ?disabled=${H===0} @click=${()=>G(-1)}>${this.ic("mdi:chevron-up")}</button
-        ><button aria-label="${i("Move {0} down",w)}" ?disabled=${H===L-1} @click=${()=>G(1)}>${this.ic("mdi:chevron-down")}</button>
-      </div>`,E=[[t.temperature,d,"mdi:thermometer",w=>O(w)+"°",i("Temperature")],[t.humidity,c,"mdi:water-percent",w=>O(w,0)+rt(),i("Humidity")],[t.lux,p,"mdi:brightness-5",w=>O(w,0)+" lux",i("Brightness outside")]].filter(w=>w[1]!=null);return l`<header class="rh">
+          </div>`]},A=this._withOwnGroups("","room-"+t.name,[["main"]]).map(w=>w[4]??w[0]);for(let w of A)w!=="main"&&(x[w.id]=[w.name||i("Section"),[],()=>f,null,w]);let C=A.flatMap(w=>w==="main"?Object.keys(x).filter(H=>!x[H]?.[4]):[w.id]),z=$(this._pref?.roomPrefs?.[t.name]?.sections).filter(w=>C.includes(w)),I=[...z];C.forEach((w,H)=>{I.includes(w)||I.splice(H?I.indexOf(C[H-1])+1:0,0,w)});let U=$(this._pref?.roomPrefs?.[t.name]?.off),G=I.filter(w=>x[w]&&(u||!U.includes(w))),D=(w,H,L,K)=>l`<div class="seg">
+        <button aria-label="${i("Move {0} up",w)}" ?disabled=${H===0} @click=${()=>K(-1)}>${this.ic("mdi:chevron-up")}</button
+        ><button aria-label="${i("Move {0} down",w)}" ?disabled=${H===L-1} @click=${()=>K(1)}>${this.ic("mdi:chevron-down")}</button>
+      </div>`,T=[[t.temperature,d,"mdi:thermometer",w=>O(w)+"°",i("Temperature")],[t.humidity,c,"mdi:water-percent",w=>O(w,0)+rt(),i("Humidity")],[t.lux,p,"mdi:brightness-5",w=>O(w,0)+" lux",i("Brightness outside")]].filter(w=>w[1]!=null);return l`<header class="rh">
         <button
           class="rnd"
           aria-label="${i("Back")}"
@@ -7492,13 +7577,13 @@ media:x.length&&[i("Audio and video"),x,()=>b?this.tiles(x,w=>this.playerTile(t,
         </button>
         <div class="grow">
           <h1>${t.name}</h1>
-          ${E.length?l`<div class="sum">${E.map(([w,H,L,G,J])=>l`<button aria-label="${J} ${G(H)}" @click=${()=>this.info(w)}>${this.ic(L)}${G(H)}</button>`)}</div>`:f}
+          ${T.length?l`<div class="sum">${T.map(([w,H,L,K,J])=>l`<button aria-label="${J} ${K(H)}" @click=${()=>this.info(w)}>${this.ic(L)}${K(H)}</button>`)}</div>`:f}
         </div>
         ${this.corner()}
       </header>
       ${this.withOwn("room-"+t.name,l`<div class=${u?"":"mas"}>
-            ${it(K,w=>w,(w,H)=>{let[L,G,J,et,tt]=k[w];if(tt&&!u)return this.ownSection(tt);let dt=u&&l`<div class="tools">
-                    ${D(L,H,K.length,N=>this._roomPref(t,{sections:this._move(K,H,N)}))}<button
+            ${it(G,w=>w,(w,H)=>{let[L,K,J,et,tt]=x[w];if(tt&&!u)return this.ownSection(tt);let dt=u&&l`<div class="tools">
+                    ${D(L,H,G.length,N=>this._roomPref(t,{sections:this._move(G,H,N)}))}<button
                       class="tog"
                       role="switch"
                       aria-checked=${!U.includes(w)}
@@ -7507,7 +7592,7 @@ media:x.length&&[i("Audio and video"),x,()=>b?this.tiles(x,w=>this.playerTile(t,
                     >
                       ${Q}
                     </button>
-                  </div>`;return tt?this.ownBlock(tt,dt):u?l`${this.head(L,dt)}${G.length?this.sorter("room-"+t.name+w,G.map(N=>({id:N,name:this._roomName(t,N)})),N=>this._saveIn(t,N),N=>w==="devices"&&(this._pref?.shown?.[N]||this.admin&&this._tagged(this._lb("show")).includes(N))?l`<button
+                  </div>`;return tt?this.ownBlock(tt,dt):u?l`${this.head(L,dt)}${K.length?this.sorter("room-"+t.name+w,K.map(N=>({id:N,name:this._roomName(t,N)})),N=>this._saveIn(t,N),N=>w==="devices"&&(this._pref?.shown?.[N]||this.admin&&this._tagged(this._lb("show")).includes(N))?l`<button
                                     class="rnd"
                                     aria-label="${i("Remove")} ${this.name(N)}"
                                     @click=${()=>this._pref?.shown?.[N]?this._show(N,!1):this._label(N,this._lb("show"),!1)}
@@ -7518,11 +7603,11 @@ media:x.length&&[i("Audio and video"),x,()=>b?this.tiles(x,w=>this.playerTile(t,
           ${u&&$(t.areaIds).length?l`${this.notShown(t)}<button class="pill add wide" @click=${()=>this._pick={rooms:t}}>${this.ic("mdi:plus")}${i("Add device")}</button>`:f}`)}`}render(){if(!this._hass||!this._c)return f;this._seen=new Set,this._c=this._full??this._c;let t=this._tabs();this._c=this._scope();let e=this._room&&this._c.rooms.find(a=>a.name===this._room);this._pick?.rooms&&e&&(this._pick.rooms=e);let s=e?this.pRoom(e):{weather:()=>this.pWeather(),robot:()=>this.pRobot(),home:()=>this.
 pHome(),lights:()=>this.pLights(),climate:()=>this.pClimate(),energy:()=>this.pEnergy(),security:()=>this.pSecurity(),more:()=>this.pMore()}[this._tab]();return l`<div class="app">
         <nav aria-label="${i("Main menu")}">
-          ${t.map(([a,r,o])=>l`<button aria-current=${!e&&(["weather","robot"].includes(this._tab)?"home":this._tab)===a?"page":f} @click=${()=>this._go(a)}>${this.ic(o)}<span>${r}</span></button>`)}
+          ${t.map(([a,r,n])=>l`<button aria-current=${!e&&(["weather","robot"].includes(this._tab)?"home":this._tab)===a?"page":f} @click=${()=>this._go(a)}>${this.ic(n)}<span>${r}</span></button>`)}
         </nav>
         <main>${s}</main>
       </div>
-      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}${this.hiddenDialog()}${this.placesDialog()}
+      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}${this.hiddenDialog()}${this.linkDialog()}${this.placesDialog()}
       ${this._ask?l`<div class="scrim" @click=${()=>this._ask=null}>
               <div class="dlg" role="alertdialog" aria-modal="true" aria-label=${this._ask.text} @click=${a=>a.stopPropagation()}>
                 <p>${this._ask.text}</p>
@@ -7546,7 +7631,7 @@ pHome(),lights:()=>this.pLights(),climate:()=>this.pClimate(),energy:()=>this.pE
                     >
                       ${i("Undo")}
                     </button>`:f}
-            </div>`:f}`}static styles=qi};customElements.get("husly-dashboard")||customElements.define("husly-dashboard",oi);window.customCards=window.customCards||[];window.customCards.push({type:"husly-dashboard",name:"Husly",description:"A complete home dashboard that builds itself from your areas",documentationURL:"https://github.com/OnlyDrey/husly"})});export default Hs();
+            </div>`:f}`}static styles=qi};customElements.get("husly-dashboard")||customElements.define("husly-dashboard",ni);window.customCards=window.customCards||[];window.customCards.push({type:"husly-dashboard",name:"Husly",description:"A complete home dashboard that builds itself from your areas",documentationURL:"https://github.com/OnlyDrey/husly"})});export default Hs();
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

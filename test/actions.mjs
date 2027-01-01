@@ -558,14 +558,51 @@ for (const width of [393, 1440]) {
   );
   await go("more/admin");
   await page.locator("summary", { hasText: "Shortcuts in the menu" }).click();
+  const group = (name) => page.locator("details.links > summary", { hasText: name }).click();
+  check(
+    "the groups of pages",
+    (await page.locator("details.links > summary span").allInnerTexts()).join(),
+    ["Dashboards", "Apps and integrations", "Other pages in the sidebar", "Devices and automations", "System", "Developer tools", "Connections"].join(),
+  );
+  await group("Apps and integrations");
   await page.getByRole("switch", { name: "HACS" }).click();
   check("a shortcut is stored", (await stored()).shortcuts, ["hacs"]);
+  await group("Devices and automations");
+  await page.getByRole("switch", { name: "Helpers" }).click();
+  await button("Add your own shortcut").click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Router");
+  await page.getByRole("textbox", { name: "Address" }).fill("javascript:alert(1)");
+  check("only pages can be shortcuts", await page.getByRole("button", { name: "Save" }).isDisabled(), true);
+  await page.getByRole("textbox", { name: "Address" }).fill("192.0.2.1:8080");
+  await button("Save").click();
+  const own = (await stored()).shortcuts.at(-1);
+  check("an own shortcut gets a complete address", [own.name, own.url], ["Router", "http://192.0.2.1:8080/"]);
+  await button("Move Helpers up").click();
+  check(
+    "shortcuts can be moved",
+    (await stored()).shortcuts.map((x) => x.name ?? x),
+    ["config/helpers", "hacs", "Router"],
+  );
   await page.locator(".ava").click();
   check(
     "the menu",
     (await page.locator(".menu button").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").trim()),
-    ["A Alex Profile settings", "Notifications", "Sidebar", "Settings", "Updates 2", "HACS", "Edit YAML"],
+    ["A Alex Profile settings", "Notifications", "Sidebar", "Settings", "Updates 2", "Helpers", "HACS", "Router ↗", "Change shortcuts", "Edit YAML"],
   );
+  await page.locator(".menu button", { hasText: "Helpers" }).click();
+  check("a shortcut opens the page", new URL(page.url()).pathname, "/config/helpers");
+  const links = encodeURIComponent('{"shortcuts":["hacs","config/logs","gone",{"id":"own-1","name":"Areas","icon":"","url":"/config/areas"}]}');
+  await restart(`guest=1&system=${links}`, "home");
+  await page.locator(".ava").click();
+  check(
+    "others only see pages they have access to",
+    (await page.locator(".menu button").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").trim()),
+    ["A Alex Profile settings", "Notifications", "Sidebar", "HACS"],
+  );
+  await restart(`version=2025.12.1&system=${encodeURIComponent('{"shortcuts":["config/tools/state"]}')}`, "home");
+  await page.locator(".ava").click();
+  await page.locator(".menu button", { hasText: "States" }).click();
+  check("older versions have the developer tools elsewhere", new URL(page.url()).pathname, "/developer-tools/state");
   await restart(`guest=1&config=${encodeURIComponent('{"edit":"admin"}')}`, "home");
   check("edit: admin removes Edit for others", await page.getByRole("button", { name: "Edit page" }).count(), 0);
   await page.close();
