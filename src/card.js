@@ -101,6 +101,7 @@ class HuslyDashboard extends LitElement {
     _alertOpen: { state: true },
     _look: { state: true },
     _hiddenOpen: { state: true },
+    _linkEdit: { state: true },
     _nt: { state: true },
     _wasteOpen: { state: true },
     _pick: { state: true },
@@ -6078,11 +6079,9 @@ class HuslyDashboard extends LitElement {
           (this.admin || !this._lovelace?.config?.kiosk_mode?.non_admin_settings?.kiosk) && ["mdi:menu", msg("Sidebar"), () => this._fire("hass-toggle-menu")],
           this.admin && ["mdi:cog-outline", msg("Settings"), () => this._nav("/config")],
           updates && ["mdi:update", msg("Updates"), () => this._nav("/config/updates"), updates, "quiet"],
-          ...this._panels()
-            .filter((x) => arr(this._pref?.shortcuts).includes(x.path))
-            .map((x) => [x.icon, x.name, () => this._nav("/" + x.path)]),
         ],
       ],
+      [msg("Shortcuts"), this._shortcuts().map((x) => x.url && [x.icon, x.name, () => this._openLink(x.url), this._isExternal(x.url) && "↗", "quiet"])],
       [
         "Husly",
         [
@@ -6097,6 +6096,7 @@ class HuslyDashboard extends LitElement {
               hidden,
               "quiet",
             ],
+          this.admin && ["mdi:link-variant", msg("Change shortcuts"), () => this._editShortcuts()],
           this.admin && ["mdi:code-braces", msg("Edit YAML"), () => this._editYaml()],
         ],
       ],
@@ -6336,9 +6336,9 @@ class HuslyDashboard extends LitElement {
   }
   // Everything hidden in Edit or with a label, with a way back
   // A section that starts closed
-  fold(title, icon, body) {
+  fold(title, icon, body, cls) {
     return html`<section class="u">
-      <details class="card fold">
+      <details class="card fold ${cls ?? ""}">
         <summary>
           ${this.ic(icon)}
           <h2>${title}</h2>
@@ -6484,38 +6484,286 @@ class HuslyDashboard extends LitElement {
       run: (e) => this._setPref({ sources: { ...this._pref?.sources, [k]: e } }),
     };
   }
-  // Everything in the sidebar of Home Assistant that is not already in the menu
+  // The version of Home Assistant is at least this one. Unknown versions count as new.
+  _since(year, month) {
+    const [y, m] = String(this._hass.config?.version ?? "")
+      .split(".")
+      .map(Number);
+    return !y || y > year || (y === year && m >= month);
+  }
+  // The pages in the sidebar of Home Assistant. Their names follow the language of Husly, also when Home Assistant uses another one.
   _panels() {
+    const own = {
+      calendar: msg("Calendar"),
+      climate: msg("Climate"),
+      energy: msg("Energy"),
+      history: msg("History"),
+      home: msg("Overview"),
+      light: msg("Lights"),
+      logbook: msg("Activity"),
+      maintenance: msg("Maintenance"),
+      map: msg("Map"),
+      marketplace: "Marketplace",
+      "media-browser": msg("Media"),
+      security: msg("Security"),
+      todo: msg("To-do lists"),
+    };
     return Object.values(this._hass.panels ?? {})
       .filter((x) => x.title && !["config", "profile"].includes(x.url_path) && !location.pathname.startsWith(`/${x.url_path}/`))
-      .map((x) => ({ path: x.url_path, name: this._hass.localize?.(`panel.${x.title}`) || x.title, icon: x.icon || "mdi:view-dashboard-outline" }))
+      .map((x) => ({
+        id: x.url_path,
+        url: "/" + x.url_path,
+        name: (!isLang("en") && own[x.url_path]) || this._hass.localize?.(`panel.${x.title}`) || own[x.url_path] || x.title,
+        icon: x.icon || "mdi:view-dashboard-outline",
+        kind: ["lovelace", "home", "energy", "light", "climate", "security", "maintenance"].includes(x.component_name)
+          ? "dashboards"
+          : ["app", "custom", "hassio", "iframe", "marketplace"].includes(x.component_name)
+            ? "apps"
+            : "pages",
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, locale()));
   }
-  shortcutsList() {
+  // Everything that can be a shortcut, in groups. Home Assistant does not tell the card which pages its settings have,
+  // so they are listed here. The id is what is stored, and stays the same when Home Assistant moves a page.
+  _linkGroups() {
     const P = this._panels(),
-      on = arr(this._pref?.shortcuts);
-    if (!P.length) return nothing;
+      has = (c) => arr(this._hass.config?.components).includes(c),
+      tools = this._since(2026, 8) ? "config/tools" : this._since(2026, 2) ? "config/developer-tools" : "developer-tools",
+      of = (l) => l.filter(Boolean).map(([id, name, icon, path]) => ({ id, name, icon, url: "/" + (path ?? id) }));
+    return [
+      [msg("Dashboards"), "mdi:view-dashboard-outline", P.filter((x) => x.kind === "dashboards")],
+      [msg("Apps and integrations"), "mdi:puzzle-outline", P.filter((x) => x.kind === "apps")],
+      [msg("Other pages in the sidebar"), "mdi:dock-left", P.filter((x) => x.kind === "pages")],
+      ...(this.admin
+        ? [
+            [
+              msg("Devices and automations"),
+              "mdi:devices",
+              of([
+                ["config/devices", msg("Devices"), "mdi:devices"],
+                ["config/entities", msg("Entities"), "mdi:shape"],
+                ["config/helpers", msg("Helpers"), "mdi:tools"],
+                ["config/integrations", msg("Integrations"), "mdi:puzzle"],
+                ["config/automation", msg("Automations"), "mdi:robot"],
+                ["config/scene", msg("Scenes"), "mdi:palette"],
+                ["config/script", msg("Scripts"), "mdi:script-text"],
+                ["config/blueprint", msg("Blueprints"), "mdi:palette-swatch"],
+                ["config/areas", msg("Areas"), "mdi:sofa"],
+                ["config/labels", msg("Labels"), "mdi:label"],
+              ]),
+            ],
+            [
+              msg("System"),
+              "mdi:cog-outline",
+              of([
+                ["config/logs", msg("Logs"), "mdi:text-box-outline"],
+                ["config/repairs", msg("Repairs"), "mdi:screwdriver"],
+                ["config/updates", msg("Updates"), "mdi:update"],
+                ["config/backup", msg("Backups"), "mdi:backup-restore"],
+                has("hassio") && ["config/apps", msg("Apps"), "mdi:puzzle", this._since(2026, 2) ? undefined : "hassio/dashboard"],
+                ["config/lovelace/dashboards", msg("Dashboards"), "mdi:view-dashboard"],
+                ["config/person", msg("People"), "mdi:account"],
+                ["config/network", msg("Network"), "mdi:network"],
+                ["config/storage", msg("Storage"), "mdi:database"],
+                ["config/hardware", msg("Hardware"), "mdi:memory"],
+                ["config/system", msg("System"), "mdi:cog"],
+                ["config/info", msg("About"), "mdi:information-outline"],
+              ]),
+            ],
+            [
+              msg("Developer tools"),
+              "mdi:hammer",
+              of([
+                ["config/tools", msg("Developer tools"), "mdi:hammer", tools],
+                ["config/tools/yaml", "YAML", "mdi:code-braces", tools + "/yaml"],
+                ["config/tools/state", msg("States"), "mdi:format-list-bulleted", tools + "/state"],
+                ["config/tools/action", msg("Actions"), "mdi:play-circle-outline", tools + "/action"],
+                ["config/tools/template", msg("Templates"), "mdi:code-tags", tools + "/template"],
+                ["config/tools/event", msg("Events"), "mdi:broadcast", tools + "/event"],
+                ["config/tools/statistics", msg("Statistics"), "mdi:chart-line", tools + "/statistics"],
+              ]),
+            ],
+            [
+              msg("Connections"),
+              "mdi:access-point-network",
+              of([
+                has("bluetooth") && ["config/bluetooth", "Bluetooth", "mdi:bluetooth"],
+                has("matter") && ["config/matter", "Matter", "mdi:hexagon-multiple-outline"],
+                has("mqtt") && ["config/mqtt", "MQTT", "mdi:transit-connection-variant"],
+                has("thread") && ["config/thread", "Thread", "mdi:access-point-network"],
+                has("zha") && ["config/zha", "Zigbee", "mdi:zigbee"],
+                has("zwave_js") && ["config/zwave_js", "Z-Wave", "mdi:z-wave"],
+              ]),
+            ],
+          ]
+        : []),
+    ].filter((x) => x[2].length);
+  }
+  // The chosen shortcuts in order. A stored shortcut is the id of a page, or {id, name, icon, url} for one you have made.
+  // Without a url the page does not exist, or this user has no access to it.
+  _shortcuts() {
+    const all = new Map(this._linkGroups().flatMap(([, , l]) => l.map((x) => [x.id, x])));
+    return arr(this._pref?.shortcuts).map((x) => {
+      if (!isMap(x)) return all.get(x) ?? { id: x, name: x, icon: "mdi:link-off" };
+      const first = x.url.split(/[/?#]/)[1],
+        open = this._isExternal(x.url) || first === "profile" || (first === "config" ? this.admin : !this._hass.panels || first in this._hass.panels);
+      return { ...x, icon: x.icon || (this._isExternal(x.url) ? "mdi:open-in-new" : "mdi:link-variant"), url: open ? x.url : undefined, own: x };
+    });
+  }
+  _isExternal(url) {
+    return !url.startsWith("/");
+  }
+  _openLink(url) {
+    if (this._isExternal(url)) window.open(url, "_blank", "noopener");
+    else this._nav(url);
+  }
+  // Makes an address complete, or returns null when it is not a page that can be opened
+  _address(text) {
+    const t = text.trim();
+    if (!t || /\s/.test(t)) return null;
+    try {
+      if (t.startsWith("/")) {
+        const u = new URL(t, location.origin);
+        return u.origin === location.origin ? u.pathname + u.search + u.hash : null;
+      }
+      // "nas:8080" is a host with a port, and "mailto:me" is not a page
+      if (/^[a-z][a-z\d+.-]*:(?!\d)/i.test(t) && !/^https?:\/\//i.test(t)) return null;
+      const host = t.split(/[/:?#]/)[0],
+        local = !host.includes(".") || /^[\d.]+$/.test(host) || /\.(local|lan|home|internal)$/i.test(host);
+      return new URL(/^https?:/i.test(t) ? t : `${local ? "http" : "https"}://${t}`).href;
+    } catch {
+      return null;
+    }
+  }
+  async _editShortcuts() {
+    this._go("more/admin");
+    await this.updateComplete;
+    const d = this.renderRoot.querySelector("details.shortcuts");
+    if (!d) return;
+    d.open = true;
+    d.scrollIntoView({ block: "start" });
+    d.querySelector("summary").focus({ preventScroll: true });
+  }
+  shortcutsList() {
+    const G = this._linkGroups(),
+      raw = arr(this._pref?.shortcuts),
+      idOf = (x) => (isMap(x) ? x.id : x),
+      on = raw.map(idOf),
+      save = (l) => this._setPref({ shortcuts: l }),
+      names = G.flatMap((g) => g[2].map((x) => x.name)),
+      chosen = this._shortcuts().map((x) => ({
+        id: x.id,
+        name: x.name,
+        sub: x.own ? x.own.url : x.url ? G.find((g) => g[2].some((y) => y.id === x.id))[0] : msg("Does not exist in Home Assistant"),
+        edit: x.own && (() => (this._linkEdit = { ...x.own })),
+      }));
     return this.fold(
       msg("Shortcuts in the menu"),
       "mdi:link-variant",
-      html`<p class="hint">${msg("Pages from the sidebar of Home Assistant that are shown in the menu under your picture.")}</p>
-        ${P.map(
-          (x) =>
-            html`<div class="row">
-              <span class="ri">${this.ic(x.icon)}</span>
-              <div class="grow"><b>${x.name}</b></div>
-              <button
-                class="tog"
-                role="switch"
-                aria-checked=${on.includes(x.path)}
-                aria-label=${x.name}
-                @click=${() => this._setPref({ shortcuts: on.includes(x.path) ? on.filter((q) => q !== x.path) : [...on, x.path] })}
-              >
-                ${KNOB}
-              </button>
-            </div>`,
-        )}`,
+      html`<p class="hint">${msg("Choose what is shown in the menu under your picture. Each user only sees the pages they have access to.")}</p>
+        ${
+          chosen.length
+            ? this.sorter(
+                "shortcuts",
+                chosen,
+                (ids) => save(ids.map((i) => raw[on.indexOf(i)])),
+                (id) =>
+                  html`<button
+                    class="rnd"
+                    aria-label="${msg("Remove {0}", chosen.find((x) => x.id === id).name)}"
+                    @click=${() => {
+                      save(raw.filter((x) => idOf(x) !== id));
+                      this._toast(msg("The shortcut was removed"), undefined, () => save(raw));
+                    }}
+                  >
+                    ${this.ic("mdi:close")}
+                  </button>`,
+              )
+            : nothing
+        }
+        <button class="pill add wide" @click=${() => (this._linkEdit = { fresh: true, name: "", icon: "", url: "" })}>
+          ${this.ic("mdi:plus")}${msg("Add your own shortcut")}
+        </button>
+        ${G.map(([title, icon, l]) => {
+          const n = l.filter((x) => on.includes(x.id)).length;
+          return html`<details class="sub links">
+            <summary>${this.ic(icon)}<span>${title}</span><em>${n ? msg("{0} of {1}", n, l.length) : l.length}</em></summary>
+            ${l.map(
+              (x) =>
+                html`<div class="row">
+                  <span class="ri">${this.ic(x.icon)}</span>
+                  <div class="grow"><b>${x.name}</b>${names.filter((y) => y === x.name).length > 1 ? html`<span>${x.url}</span>` : nothing}</div>
+                  <button
+                    class="tog"
+                    role="switch"
+                    aria-checked=${on.includes(x.id)}
+                    aria-label=${x.name}
+                    @click=${() => save(on.includes(x.id) ? raw.filter((q) => idOf(q) !== x.id) : [...raw, x.id])}
+                  >
+                    ${KNOB}
+                  </button>
+                </div>`,
+            )}
+          </details>`;
+        })}`,
+      "shortcuts",
     );
+  }
+  // A shortcut to any page, in Home Assistant or elsewhere
+  linkDialog() {
+    const o = this._linkEdit;
+    if (!o) return nothing;
+    const shut = () => (this._linkEdit = null),
+      set = (v) => (this._linkEdit = { ...this._linkEdit, ...v }),
+      url = this._address(o.url),
+      ready = !!o.name.trim() && !!url,
+      save = () => {
+        if (!ready) return;
+        const x = { id: o.id ?? "own-" + Date.now().toString(36), name: o.name.trim(), icon: (this._linkEdit.icon ?? "").trim(), url },
+          l = arr(this._pref?.shortcuts);
+        this._setPref({ shortcuts: o.fresh ? [...l, x] : l.map((y) => (y?.id === x.id ? x : y)) });
+        shut();
+      },
+      title = o.fresh ? msg("New shortcut") : msg("Change shortcut"),
+      field = (label, k, more) =>
+        html`<label class="fe"
+          ><span>${label}</span
+          ><input
+            type="text"
+            autocomplete="off"
+            enterkeyhint="done"
+            autocapitalize=${k === "url" ? "off" : "sentences"}
+            inputmode=${k === "url" ? "url" : "text"}
+            placeholder=${more}
+            .value=${o[k]}
+            @input=${(e) => set({ [k]: e.target.value })}
+            @keydown=${(e) => e.key === "Enter" && save()}
+        /></label>`;
+    return html`<div class="scrim top" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <section class="sheet appv" role="dialog" aria-modal="true" aria-label=${title} @click=${(k) => k.stopPropagation()}>
+        <header>
+          <span class="an"><b>${title}</b></span
+          ><button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <section class="ar">
+          ${field(msg("Name"), "name", msg("For example Router"))} ${field(msg("Address"), "url", "/config/devices")}
+          <p class="ak">
+            ${
+              o.url.trim() && !url
+                ? msg("This address can not be opened. Use a web address, or a page in Home Assistant that starts with /.")
+                : url && url !== o.url.trim()
+                  ? msg("Opens {0}", url)
+                  : msg("A web address, or a page in Home Assistant that starts with /. Web addresses open in a new tab.")
+            }
+          </p>
+          ${this.iconField(o.icon, url && this._isExternal(url) ? "mdi:open-in-new" : "mdi:link-variant", (v) => set({ icon: v }))}
+          <span class="kn2"
+            ><button class="pill" @click=${shut}>${msg("Cancel")}</button
+            ><button class="pill pri" ?disabled=${!ready} @click=${save}>${msg("Save")}</button></span
+          >
+        </section>
+      </section>
+    </div>`;
   }
   sourcesList() {
     const S = this._pref?.sources ?? {};
@@ -8169,7 +8417,7 @@ class HuslyDashboard extends LitElement {
         </nav>
         <main>${page}</main>
       </div>
-      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}${this.hiddenDialog()}${this.placesDialog()}
+      ${this.applianceDialog()}${this.climateDialog()}${this.overrideDialog()}${this.hiddenDialog()}${this.linkDialog()}${this.placesDialog()}
       ${
         this._ask
           ? html`<div class="scrim" @click=${() => (this._ask = null)}>

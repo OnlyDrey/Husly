@@ -3502,6 +3502,35 @@ export const styles = css`
   .sub > .row {
     padding-left: 12px;
   }
+  /* Groups of pages that can be shortcuts */
+  .links > summary {
+    gap: 12px;
+    min-height: 52px;
+  }
+  .links > summary ha-icon {
+    color: var(--mut);
+  }
+  .links > summary span {
+    flex: 1;
+  }
+  .links > summary em {
+    font-style: normal;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--mut);
+  }
+  .links > .row {
+    padding-left: 0;
+  }
+  .shortcuts {
+    scroll-margin-top: 12px;
+  }
+  .shortcuts .sorter {
+    margin: 10px 0 0;
+  }
+  .shortcuts .add.wide {
+    margin: 10px 0 12px;
+  }
   .chc {
     border-top: 1px solid var(--line);
     padding-bottom: 12px;

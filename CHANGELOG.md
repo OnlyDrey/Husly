@@ -9,7 +9,8 @@
 - Security is divided into alarm, locks and garage door, and each group can be moved.
 - Blinds and outdoor shades are groups that can be moved, and show which room they are in.
 - Contact sensors in locks are included among the doors, and doors and locks show which room they are in.
-- Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu starts with your profile, followed by Home Assistant and Husly. Administrators see how many updates are waiting, and can add any page from the sidebar under **More > Admin > Shortcuts in the menu**.
+- Your picture with the menu is in the same place on every page. The pencil next to it edits the page. The menu starts with your profile, followed by Home Assistant and Husly. Administrators see how many updates are waiting.
+- Shortcuts in the menu under your picture, chosen under **More > Admin > Shortcuts in the menu** or with **Change shortcuts** in the menu. Pages are grouped by dashboards, apps, settings, system, developer tools and connections, so devices, helpers, automations and logs are one tap away. Add any address yourself, and choose the order.
 - Titles start at the same height on every page, centred on your picture, and there is less empty space above them on phones.
 - Admin is divided into Tools, with what you have added, and Overview.
 - Unavailable and hidden devices under Admin are closed until you press them.

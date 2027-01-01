@@ -91,7 +91,7 @@ Everything done in Edit is stored in Home Assistant with `frontend/set_system_da
 | `numbers` | `{entity: "field" or "step"}` |
 | `belongs` | `{plug: {to: entity, control: bool}}` for a plug that measures another device. Read it with `_link(e)` and `_isLinked(e)` |
 | `sources` | `{key: entity}` for weather, temperature, price, usage, main heating and mail |
-| `shortcuts` | Paths of sidebar pages that are shown in the menu |
+| `shortcuts` | What is shown in the menu, in order: the id of a page in `_linkGroups()`, or `{id, name, icon, url}` for an own shortcut. Read them with `_shortcuts()` |
 
 People have these stored. Never change the meaning of a key without reading the old form too.
 
