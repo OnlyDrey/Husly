@@ -86,7 +86,9 @@ export const styles = css`
     margin: 0 auto;
   }
   main {
-    padding: var(--husly-top, 18px) 14px calc(92px + env(safe-area-inset-bottom));
+    --pt: var(--husly-top, 18px);
+    --px: 14px;
+    padding: var(--pt) var(--px) calc(92px + env(safe-area-inset-bottom));
   }
   header {
     display: flex;
@@ -1354,7 +1356,9 @@ export const styles = css`
   }
   :host([size="m"]) main,
   :host([size="l"]) main {
-    padding: 22px 24px 36px;
+    --pt: 22px;
+    --px: 24px;
+    padding: var(--pt) var(--px) 36px;
   }
   :host([size="m"]) .app,
   :host([size="l"]) .app {
@@ -1459,7 +1463,9 @@ export const styles = css`
   }
   /* Large screens only */
   :host([size="l"]) main {
-    padding: 24px 32px 40px;
+    --pt: 24px;
+    --px: 32px;
+    padding: var(--pt) var(--px) 40px;
   }
   :host([size="l"]) .mas {
     max-width: none;
@@ -3523,7 +3529,7 @@ export const styles = css`
     padding-left: 0;
   }
   .shortcuts {
-    scroll-margin-top: 12px;
+    scroll-margin-top: calc(var(--top, 0px) + 88px);
   }
   .shortcuts .sorter {
     margin: 10px 0 0;
@@ -4547,6 +4553,29 @@ export const styles = css`
   main > header {
     min-height: 48px;
     align-items: flex-start;
+  }
+  /* The title, the pencil and the picture stay in place. The background fades into the page */
+  main > header {
+    position: sticky;
+    z-index: 3;
+    top: var(--top, var(--header-height, 0px));
+    margin: calc(-1 * var(--pt)) calc(-1 * var(--px)) 8px;
+    padding: var(--pt) var(--px) 6px;
+    background: var(--bg);
+  }
+  main > header::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 10px;
+    background: linear-gradient(var(--bg), transparent);
+    pointer-events: none;
+  }
+  main > header:has(.menu) {
+    z-index: 6;
+  }
+  main :focus-visible {
+    scroll-margin-top: calc(var(--top, 0px) + 88px);
   }
   /* The picture and the pencil are centred on the title */
   main > header > .crn {

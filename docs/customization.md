@@ -44,6 +44,8 @@ Husly suggests, and you decide. Nothing else is left out without being visible i
 
 Press the pencil next to your picture at the top right. It is on every page that can be edited. Nothing you do in Edit changes your devices or their names in Home Assistant.
 
+You can leave Husly while you edit, for example to copy an address. What you have typed is kept on your device for 30 minutes.
+
 ![Editing a room](images/edit.png)
 
 | You want to | Do this |

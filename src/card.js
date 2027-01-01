@@ -50,6 +50,7 @@ import {
   buildTables,
   SUGGESTED_ICONS,
 } from "./tables.js";
+import { Draft } from "./draft.js";
 
 buildTables();
 
@@ -131,6 +132,7 @@ class HuslyDashboard extends LitElement {
     this._week = {};
     this._histErr = false;
     this._size = "s";
+    this._draft = new Draft(this, "husly", ["_edit", "_look", "_override", "_linkEdit", "_contractDraft", "_rateDraft"]);
     this._seen = new Set();
     this._timers = {};
     this._onHash = () => this._readHash();
@@ -204,6 +206,7 @@ class HuslyDashboard extends LitElement {
       set = (t, v) => {
         this[t === "system" ? "_shared" : "_own"] = v ?? {};
         this._mergePref();
+        if (this._shared && this._own) this._draft.restore();
       };
     if (this._prefSub) return;
     const subs = (this._prefSub = ["system", "user"].map(async (t) => {
@@ -1273,7 +1276,7 @@ class HuslyDashboard extends LitElement {
   };
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
   _measure() {
-    if (this._size === "s" || !this.isConnected) return;
+    if (!this.isConnected) return;
     const t = Math.max(0, Math.round(this.getBoundingClientRect().top + window.scrollY));
     if (t !== this._topOffset && t < 200) {
       this._topOffset = t;
@@ -1286,6 +1289,7 @@ class HuslyDashboard extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    this._draft.listen();
     this._resizeObserver = new ResizeObserver(([e]) => {
       const w = e.contentRect.width;
       this._size = w >= 1080 ? "l" : w >= 680 ? "m" : "s";
@@ -1313,6 +1317,7 @@ class HuslyDashboard extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._draft.stop();
     this._applyKiosk(false);
     window.removeEventListener("resize", this._onSize);
     this._unWx();

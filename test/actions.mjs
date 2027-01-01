@@ -12,6 +12,10 @@ const check = (name, got, want) => {
 };
 for (const width of [393, 1440]) {
   const page = await browser.newPage({ viewport: { width, height: 950 }, reducedMotion: "reduce" });
+  // What is being edited is kept between pages, so each test starts without it unless it says otherwise
+  await page.addInitScript(() => {
+    if (location.protocol !== "about:" && !sessionStorage.keep) Object.keys(localStorage).forEach((k) => k.includes("-draft:") && localStorage.removeItem(k));
+  });
   page.on("pageerror", (e) => check("error " + e.message, 1, 0));
   const go = async (h) => {
     await page.goto("about:blank");
@@ -31,6 +35,33 @@ for (const width of [393, 1440]) {
   check("arming asks first", await calls(), []);
   await page.getByRole("button", { name: "Turn on", exact: true }).last().click();
   check("arm away", await calls(), [["alarm_control_panel.alarm_arm_away", {}, "alarm_control_panel.home"]]);
+  await go("lights");
+  await button("Edit page").click();
+  await button("Add section").click();
+  await page.getByRole("textbox").first().fill("Garden");
+  await page.evaluate(() => (sessionStorage.keep = 1));
+  await page.reload();
+  await page.waitForTimeout(400);
+  check("an unfinished change is still there when the page is loaded again", await page.getByRole("textbox").first().inputValue(), "Garden");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  check("and so is Edit", await button("Done").isVisible(), true);
+  await button("Done").click();
+  await page.reload();
+  await page.waitForTimeout(400);
+  check("but not when it is finished", await button("Edit page").isVisible(), true);
+  await page.evaluate(() => sessionStorage.clear());
+  await page.setViewportSize({ width, height: 400 });
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.waitForTimeout(100);
+  check(
+    "the title and the picture stay in place",
+    await page.evaluate(() => [
+      window.scrollY > 100,
+      document.querySelector("husly-dashboard").shadowRoot.querySelector("main > header").getBoundingClientRect().top,
+    ]),
+    [true, 0],
+  );
+  await page.setViewportSize({ width, height: 950 });
   await go("climate/shades");
   await button(/^Close all/).click();
   await page.waitForTimeout(900);

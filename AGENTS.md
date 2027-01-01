@@ -51,6 +51,7 @@ GitHub Actions runs the HACS validation, lint, build and all tests on every push
 | File | Content |
 | --- | --- |
 | `src/card.js` | The card: finding devices, preferences, pages and dialogs |
+| `src/draft.js` | Keeps what is being edited when the page is loaded again. The same file as in Havn. New dialogs are added to the list of fields in the constructor of the card |
 | `src/tables.js` | Names, icons, device classes, patterns, the `hit` and `arr` helpers, and Norwegian rates |
 | `src/styles.js` | All CSS. Later rules win, so look for an existing rule before you add one |
 | `src/i18n/index.js` | `msg`, language, currency and clock |
