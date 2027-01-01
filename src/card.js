@@ -1285,7 +1285,7 @@ class HuslyDashboard extends LitElement {
       turn = window.orientation ?? screen.orientation?.angle,
       both = l > 0 && l === r,
       // The other side only needs to stay clear of the round corners
-      need = { l: both && (turn === -90 || turn === 270) ? Math.min(l, 12) : l, r: both && turn === 90 ? Math.min(r, 12) : r },
+      need = { l: both && (turn === -90 || turn === 270) ? Math.min(l, 14) : l, r: both && turn === 90 ? Math.min(r, 14) : r },
       gaps = () => {
         const b = this.getBoundingClientRect();
         return { l: Math.max(0, Math.round(b.left)), r: Math.max(0, Math.round(document.documentElement.clientWidth - b.right)) };

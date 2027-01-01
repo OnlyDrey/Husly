@@ -5241,12 +5241,13 @@ export const styles = css`
   @media (max-height: 460px) {
     :host([size="m"]) main,
     :host([size="l"]) main {
-      --pt: 12px;
+      --pt: 14px;
     }
     :host([size="m"]) nav,
     :host([size="l"]) nav {
       gap: 2px;
-      padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+      /* The first button stays inside the round corner of the screen */
+      padding-block: 18px calc(4px + env(safe-area-inset-bottom));
     }
     :host([size="m"]) nav button,
     :host([size="l"]) nav button {

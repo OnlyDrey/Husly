@@ -5404,12 +5404,13 @@ hNU2Ky89KEgluNruC/uFyTmzZh4EDT9PZFZnFBWWLiaupbgpOYnVn8hdP22oPtOJE6qvy5Gva88nFyTQ
   @media (max-height: 460px) {
     :host([size="m"]) main,
     :host([size="l"]) main {
-      --pt: 12px;
+      --pt: 14px;
     }
     :host([size="m"]) nav,
     :host([size="l"]) nav {
       gap: 2px;
-      padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+      /* The first button stays inside the round corner of the screen */
+      padding-block: 18px calc(4px + env(safe-area-inset-bottom));
     }
     :host([size="m"]) nav button,
     :host([size="l"]) nav button {
@@ -5683,7 +5684,7 @@ y.switch&&o.appliances.unshift(o.appliances.pop())});for(let y of $(this._pref?.
 let e=this._hass;this._hass=t,as(t,this._base?.language)&&(ci(),this._reg=null,this.requestUpdate()),this._resolve(t),this._dark=this._c?.theme==="dark"||this._c?.theme!=="light"&&!!t.themes?.darkMode,(!e||Object.keys(e.states).length!==Object.keys(t.states).length||[...this._seen].some(s=>e.states[s]!==t.states[s]))&&this.requestUpdate(),e||(this._loadHist(),this._loadPref()),this._subWx(),this._subNt(),this._applyKiosk()}get hass(){return this._hass}_applyKiosk(t=this.isConnected){let e=this._base?.
 kiosk,s=typeof e=="string"&&e.includes("."),a=t&&!!e&&(!s||this._hass?.states[e]?.state==="on"),r=a&&e!=="sidebar",n=a&&e!=="header";if(r!==!!this._kioskStyle?.isConnected){if(this._kioskStyle?.remove(),this._kioskStyle=null,r){let o=this;for(;o&&o.localName!=="hui-root";)o=o.assignedSlot??o.parentNode??o.host;o?.shadowRoot&&(this._kioskStyle=document.createElement("style"),this._kioskStyle.textContent=Ps,o.shadowRoot.append(this._kioskStyle))}requestAnimationFrame(()=>this._measure())}n!==!!this.
 _kioskSidebar&&(this._kioskSidebar||!this._hass?.kioskMode)&&(this._kioskSidebar=n,window.dispatchEvent(new CustomEvent("hass-kiosk-mode",{detail:{enable:n}})))}_onView=()=>{let t=window.visualViewport;this.style.setProperty("--free",Math.round(t.height)+"px"),this.style.setProperty("--free-top",Math.max(0,Math.round(t.offsetTop))+"px")};_sides(){let t=getComputedStyle(this),e=v=>parseFloat(t.getPropertyValue(`--safe-area-inset-${v}`))||0,s=e("left"),a=e("right"),r=window.orientation??screen.orientation?.
-angle,n=s>0&&s===a,o={l:n&&(r===-90||r===270)?Math.min(s,12):s,r:n&&r===90?Math.min(a,12):a},h=()=>{let v=this.getBoundingClientRect();return{l:Math.max(0,Math.round(v.left)),r:Math.max(0,Math.round(document.documentElement.clientWidth-v.right))}},d=(v,g)=>this.style.getPropertyValue(v)!==g+"px"&&this.style.setProperty(v,g+"px"),c=(v,g)=>g>0&&Math.abs(v-g)<=1;d("--pull-l",0),d("--pull-r",0);let p=h(),u={l:c(p.l,s),r:c(p.r,a)};for(let v of["l","r"])u[v]&&d(`--pull-${v}`,Math.max(0,p[v]-o[v]));let m=h();
+angle,n=s>0&&s===a,o={l:n&&(r===-90||r===270)?Math.min(s,14):s,r:n&&r===90?Math.min(a,14):a},h=()=>{let v=this.getBoundingClientRect();return{l:Math.max(0,Math.round(v.left)),r:Math.max(0,Math.round(document.documentElement.clientWidth-v.right))}},d=(v,g)=>this.style.getPropertyValue(v)!==g+"px"&&this.style.setProperty(v,g+"px"),c=(v,g)=>g>0&&Math.abs(v-g)<=1;d("--pull-l",0),d("--pull-r",0);let p=h(),u={l:c(p.l,s),r:c(p.r,a)};for(let v of["l","r"])u[v]&&d(`--pull-${v}`,Math.max(0,p[v]-o[v]));let m=h();
 for(let v of["l","r"])d(`--s${v}`,Math.max(0,o[v]-m[v])),d(`--strip-${v}`,u[v]?m[v]:0)}_measure(){if(!this.isConnected)return;this._sides();let t=Math.max(0,Math.round(this.getBoundingClientRect().top+window.scrollY));t!==this._topOffset&&t<200&&(this._topOffset=t,this.style.setProperty("--top",t+"px"))}updated(){this._measure()}connectedCallback(){super.connectedCallback(),this._draft.listen(),this._resizeObserver=new ResizeObserver(([t])=>{let e=t.contentRect.width;this._size=e>=1080?"l":e>=680?
 "m":"s"}),this._resizeObserver.observe(this),this._clock=setInterval(()=>{this._subWx(),this.requestUpdate()},6e4),this._hTimer=setInterval(()=>this._loadHist(),6e5),window.visualViewport?.addEventListener("resize",this._onView),window.visualViewport?.addEventListener("scroll",this._onView),window.addEventListener("popstate",this._onHash),window.addEventListener("hashchange",this._onHash),this._readHash(),[100,600,2e3].forEach(t=>setTimeout(()=>this._measure(),t)),this._applyKiosk(),window.addEventListener(
 "resize",this._onSize??=()=>this._measure()),window.addEventListener("orientationchange",this._onSize),this._hass&&(this._loadHist(),this._loadPref(),this._subWx(),this._subNt())}disconnectedCallback(){super.disconnectedCallback(),this._draft.stop(),this._applyKiosk(!1),window.removeEventListener("resize",this._onSize),window.removeEventListener("orientationchange",this._onSize),this._unWx(),this._ntSub?.p?.then(t=>t?.()).catch(()=>{}),this._ntSub=null,this._prefSub?.forEach(t=>t.then(e=>e?.()).

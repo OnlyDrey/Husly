@@ -145,8 +145,8 @@ for (const width of [393, 1440]) {
   );
 
   for (const [side, want] of [
-    ["left", [59, 12]],
-    ["right", [12, 59]],
+    ["left", [59, 14]],
+    ["right", [14, 59]],
   ]) {
     await page.goto("about:blank");
     await page.goto(`${base}?theme=dark&side=${side}#home`);
