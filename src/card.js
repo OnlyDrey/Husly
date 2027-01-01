@@ -85,6 +85,8 @@ class HuslyDashboard extends LitElement {
     _sub: { state: true },
     _sel: { state: true },
     _contractDraft: { state: true },
+    _rateDraft: { state: true },
+    _allRates: { state: true },
     _month: { state: true },
     _daySel: { state: true },
     _monthSel: { state: true },
@@ -2977,7 +2979,22 @@ class HuslyDashboard extends LitElement {
     return this.contracts().find((x) => d >= x.from);
   }
   rate(d) {
-    return RATES.find((x) => d >= x.from) ?? RATES.at(-1);
+    const l = this.rates();
+    return l.find((x) => d >= x.from) ?? l.at(-1);
+  }
+  // Public rates, newest first. Those entered in the dashboard win over the ones in Husly with the same start date,
+  // and take what cannot be entered (share of support, average per month) from the one before.
+  rates() {
+    const own = this._pref?.energy?.rates;
+    if (!arr(own).length) return RATES;
+    if (this._ratesOf !== own) {
+      this._ratesOf = own;
+      this._ratesL = [
+        ...own.map((x) => ({ ...RATES.find((r) => x.from >= r.from), ...x, own: true })),
+        ...RATES.filter((r) => !own.some((x) => x.from === r.from)),
+      ].sort((a, b) => (a.from < b.from ? 1 : -1));
+    }
+    return this._ratesL;
   }
   // The scheme that applied on a date. Norgespris means support before it existed, and support nothing before it existed
   scheme(d = day(new Date())) {
@@ -3020,7 +3037,14 @@ class HuslyDashboard extends LitElement {
     const now = day(new Date()),
       to = this._until(l, x),
       current = now >= x.from && (!to || now <= to),
-      D = current ? [now] : [x.from || to, ...RATES.map((r) => r.from).filter((d) => d > x.from && to && d <= to)],
+      D = current
+        ? [now]
+        : [
+            x.from || to,
+            ...this.rates()
+              .map((r) => r.from)
+              .filter((d) => d > x.from && to && d <= to),
+          ],
       V = D.map((d) => this.kwh(0, d).gridCost * 100),
       a = num(Math.min(...V), 2),
       b = num(Math.max(...V), 2);
@@ -3032,7 +3056,9 @@ class HuslyDashboard extends LitElement {
       from = f.from || now,
       next = l.filter((x) => x.from > from && x.from !== f.was).at(-1)?.from,
       end = next ?? (from > now ? from : now),
-      T = [this.rate(from), ...RATES.filter((r) => r.from > from && (next ? r.from < end : r.from <= end))].map((r) => r.tax * 100),
+      L = [this.rate(from), ...this.rates().filter((r) => r.from > from && (next ? r.from < end : r.from <= end))],
+      T = L.map((r) => r.tax * 100),
+      E = L.map((r) => (r.fee ?? ENOVA) * 100),
       e = this._num2(f.energy),
       range = (V) => {
         const a = num(Math.min(...V), 2),
@@ -3044,8 +3070,8 @@ class HuslyDashboard extends LitElement {
           <span class="grow"><b>${n}</b>${sub ? html`<span>${sub}</span>` : nothing}</span
           ><span class="inn"><output aria-label=${n}>${v}</output><em>${msg("{sub}/kWh")}</em></span>
         </div>`;
-    return html`${row(msg("Electricity tax"), range(T), new Set(T).size > 1 ? msg("Changed during the period") : "")}${row(msg("Energy fund (Enova)"), num(ENOVA * 100, 2))}${
-      e == null || Number.isNaN(e) ? nothing : row(msg("Sum with taxes"), range(T.map((t) => t + ENOVA * 100 + e)))
+    return html`${row(msg("Electricity tax"), range(T), new Set(T).size > 1 ? msg("Changed during the period") : "")}${row(msg("Energy fund (Enova)"), range(E))}${
+      e == null || Number.isNaN(e) ? nothing : row(msg("Sum with taxes"), range(T.map((t, i) => t + E[i] + e)))
     }`;
   }
   _newTariff(old) {
@@ -3105,6 +3131,124 @@ class HuslyDashboard extends LitElement {
     });
     this._contractDraft = null;
     this._toast(msg("Contract saved"));
+  }
+  _editRate(old) {
+    const n = old ?? this.rates()[0],
+      q = (v) => (v ? (v * 100).toFixed(2).replace(".", isLang("nb") ? "," : ".") : "");
+    this._rateDraft = {
+      from: old?.from ?? "",
+      orig: old?.from,
+      was: old?.own ? old.from : undefined,
+      tax: q(n.tax),
+      fee: q(n.fee ?? ENOVA),
+      threshold: q(n.threshold),
+      norgespris: q(n.norgespris),
+    };
+  }
+  _saveRate() {
+    const f = this._rateDraft,
+      v = Object.fromEntries(["tax", "fee", "threshold", "norgespris"].map((k) => [k, this._num2(f[k])]));
+    if (!/^\d{4}-\d\d-\d\d$/.test(f.from)) return this._toast(msg("Choose the date the rates are valid from"));
+    if (Object.values(v).some(Number.isNaN) || v.tax == null || v.fee == null) return this._toast(msg("All prices must be numbers"));
+    const kr = (x) => (x == null ? null : Math.round(x * 100) / 1e4);
+    this._setEnergy({
+      rates: [
+        ...arr(this._pref?.energy?.rates).filter((x) => x.from !== f.from && x.from !== f.was),
+        { from: f.from, tax: kr(v.tax), fee: kr(v.fee), threshold: kr(v.threshold), norgespris: kr(v.norgespris) },
+      ],
+    });
+    this._rateDraft = null;
+    this._toast(msg("Rates saved"));
+  }
+  // Norway: electricity tax, Enova fee, and the terms of support and Norgespris
+  ratesView() {
+    const now = day(new Date()),
+      L = this.rates(),
+      f = this._rateDraft,
+      cur = this.rate(now),
+      shown = L.filter((x) => (this._allRates || x.own || x.from >= cur.from) && (!f?.orig || x.from !== f.orig)),
+      dt = (d) => d.split("-").reverse().join("."),
+      ore = (v) => num(v * 100, 2),
+      old = cur.from.slice(0, 4) < now.slice(0, 4) && !L.some((x) => x.from > now),
+      set = (v) => (this._rateDraft = { ...this._rateDraft, ...v }),
+      field = (k, l, sub) =>
+        html`<label class="row"
+          ><span class="grow"><b>${l}</b>${sub ? html`<span>${sub}</span>` : nothing}</span
+          ><span class="inn"
+            ><input type="text" inputmode="decimal" .value=${f[k]} aria-label=${l} @input=${(e) => set({ [k]: e.target.value })} /><em
+              >${msg("{sub}/kWh")}</em
+            ></span
+          ></label
+        >`;
+    return html`${this.head(
+        msg("Public rates"),
+        this.admin && !f ? html`<button class="pill" @click=${() => this._editRate()}>${this.ic("mdi:plus")}${msg("New rates")}</button>` : undefined,
+        "mdi:bank-outline",
+      )}
+      <div class="card contract">
+        ${old ? html`<p class="hint warnt">${msg("These rates are from {0}. Check if they have changed.", cur.from.slice(0, 4))}</p>` : nothing}
+        <div class="list">
+          ${shown.map(
+            (x) =>
+              html`<div class="row">
+                <span class="grow"
+                  ><b>${this._period(L, x)}</b><span>${msg("Electricity tax {0}, Enova {1}", ore(x.tax), ore(x.fee ?? ENOVA))}</span
+                  ><span
+                    >${[x.threshold && msg("Support above {0}", ore(x.threshold)), x.norgespris && msg("Norgespris {0}", ore(x.norgespris))]
+                      .filter(Boolean)
+                      .join(", ")
+                      .replace(/ (?=\d)/g, "\u00a0")}</span
+                  >${x.own ? html`<span>${msg("Entered by you")}</span>` : nothing}</span
+                >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change rates from {0}", dt(x.from))}" @click=${() => this._editRate(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${
+                  this.admin && !f && x.own
+                    ? html`<button
+                        class="rnd"
+                        aria-label="${msg("Delete rates from {0}", dt(x.from))}"
+                        @click=${() =>
+                          this.ask(msg("Delete the rates valid from {0}?", dt(x.from)), msg("Delete"), () =>
+                            this._setEnergy({ rates: arr(this._pref?.energy?.rates).filter((q) => q.from !== x.from) }),
+                          )}
+                      >
+                        ${this.ic("mdi:trash-can-outline")}
+                      </button>`
+                    : nothing
+                }
+              </div>`,
+          )}
+        </div>
+        ${
+          f
+            ? html`<div class="newtariff">
+                <p class="hint">${msg("Enter the rates including VAT. Some sources show them without, and then you multiply by 1.25.")}</p>
+                <div class="list">
+                  <label class="row"
+                    ><span class="grow"><b>${msg("Valid from")}</b></span
+                    ><span class="inn dw ${f.from ? "" : "blank"}"
+                      ><input
+                        class="dateinput"
+                        type="date"
+                        .value=${f.from}
+                        aria-label="${msg("Valid from")}"
+                        @input=${(e) => set({ from: e.target.value })} /></span></label
+                  >${field("tax", msg("Electricity tax"))}${field("fee", msg("Energy fund (Enova)"))}${field("threshold", msg("Support above"), msg("Covers 90% above this"))}${field("norgespris", msg("Norgespris"))}
+                </div>
+                <div class="both">
+                  <button class="pill" @click=${() => (this._rateDraft = null)}>${msg("Cancel")}</button
+                  ><button class="pill pri" @click=${() => this._saveRate()}>${msg("Save")}</button>
+                </div>
+              </div>`
+            : html`<button class="link" aria-expanded=${!!this._allRates} @click=${() => (this._allRates = !this._allRates)}>
+                ${this._allRates ? msg("Hide earlier rates") : msg("Show earlier rates")}${this._turn(!!this._allRates)}
+              </button>`
+        }
+      </div>
+      <p class="src">
+        ${msg("In øre per kWh including VAT. New rates come with updates of Husly, or you can enter them yourself.")} ${msg("Sources:")}
+        <a class="lnk" href="https://www.skatteetaten.no/satser/elektrisk-kraft/" target="_blank" rel="noopener">Skatteetaten</a>,
+        <a class="lnk" href="https://www.regjeringen.no/no/tema/energi/strom/regjeringens-stromtiltak/id2900232/" target="_blank" rel="noopener"
+          >regjeringen.no</a
+        >
+      </p>`;
   }
   gridTariffView() {
     const now = day(new Date()),
@@ -3170,14 +3314,7 @@ class HuslyDashboard extends LitElement {
                       ),
                   )}
                 </div>
-                ${
-                  this._norway
-                    ? html`<p class="hint">
-                        ${msg("Taxes include VAT and are updated with Husly.")}
-                        <a href="https://www.skatteetaten.no/satser/elektrisk-kraft/" target="_blank" rel="noopener">${msg("Source: {0}", "Skatteetaten")}</a>
-                      </p>`
-                    : nothing
-                }
+                ${this._norway ? html`<p class="hint">${msg("Taxes include VAT and come from Public rates below.")}</p>` : nothing}
                 <div class="both">
                   <button
                     class="pill"
@@ -3204,7 +3341,7 @@ class HuslyDashboard extends LitElement {
           : ord === "norgespris" && t.norgespris
             ? t.norgespris - spot
             : -(t.support ?? 0.9) * Math.max(0, (t.monthly ? average : spot) - t.threshold);
-    const gridCost = n ? n.energy + (this._norway ? t.tax + ENOVA : 0) : 0,
+    const gridCost = n ? n.energy + (this._norway ? t.tax + (t.fee ?? ENOVA) : 0) : 0,
       markup = (this.contractAt(d)?.markup ?? 0) / 100;
     return { spot, adj, gridCost, markup, sum: spot + adj + gridCost + markup };
   }
@@ -3530,7 +3667,7 @@ class HuslyDashboard extends LitElement {
         }
       </div>
       <p class="src">${msg("Contracts and grid tariffs apply from their date until the next one, so earlier months are calculated with what you had then.")}</p>
-      ${this.gridTariffView()}`;
+      ${this.gridTariffView()}${this._norway ? this.ratesView() : nothing}`;
   }
   // The price now against today's average. Within 10% counts as normal.
   priceLevel() {
@@ -7129,7 +7266,7 @@ class HuslyDashboard extends LitElement {
             fixed = C?.fixed ?? 0,
             tot = B && B.sum + kap + fixed;
           const alt = o === "norgespris" ? "support" : "norgespris",
-            hasAlt = this._norway && o !== "none" && at >= "2025-10-01",
+            hasAlt = this._norway && o !== "none" && !!this.rate(at).norgespris,
             A2 = B && hasAlt && this.bill(alt, undefined, key),
             sum2 = A2 && A2.sum + kap + fixed,
             kr = (v) => msg("{0}{1} {cur}", v < 0 ? "−" : "", num(Math.abs(v), 0)),

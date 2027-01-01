@@ -489,16 +489,30 @@ for (const width of [393, 1440]) {
   await restart(`system=${encodeURIComponent(JSON.stringify({ energy: E }))}`, "energy/contract");
   check(
     "grid tariffs show the price entered, the period and the taxes",
-    (await page.locator(".contract").last().locator(".row .grow").allInnerTexts()).map((x) => x.split(/\n+/).slice(0, 3)).slice(1),
+    (await page.locator(".contract").nth(1).locator(".row .grow").allInnerTexts()).map((x) => x.split(/\n+/).slice(0, 3)).slice(1),
     [
       ["30.48 øre/kWh", "01.01.2026 to 30.04.2026", "40.64 øre with taxes"],
       ["30.48 øre/kWh", "01.08.2024 to 31.12.2025", "43.97 to 52.89 øre with taxes"],
     ],
   );
   await button("Change grid tariff from 01.08.2024").click();
-  check("the one being changed is not in the list", await page.locator(".contract").last().getByText("01.08.2024").count(), 0);
+  check("the one being changed is not in the list", await page.locator(".contract").nth(1).getByText("01.08.2024").count(), 0);
   check("the taxes are shown in the form, read-only", await page.locator(".newtariff output").allInnerTexts(), ["12.24–21.16", "1.25", "43.97–52.89"]);
   await button("Cancel").click();
+  await button("New rates").click();
+  await page.getByLabel("Valid from").fill("2028-01-01");
+  await page.getByRole("textbox", { name: "Electricity tax" }).fill("9,50");
+  await button("Save").click();
+  check("rates that are entered are stored", (await stored()).energy.rates, [
+    { from: "2028-01-01", tax: 0.095, fee: 0.0125, threshold: 0.9875, norgespris: 0.5625 },
+  ]);
+  check(
+    "and used from their date",
+    await page.evaluate(() => ["2027-12-31", "2028-01-01"].map((d) => Math.round(document.querySelector("husly-dashboard").kwh(0, d).gridCost * 1e4) / 1e4)),
+    [0.2466, 0.2501],
+  );
+  await button("Show earlier rates").click();
+  check("earlier rates", await page.getByText("01.10.2025 to 31.12.2025").count(), 1);
   check(
     "schemes only apply when they existed",
     await page.evaluate(() => {

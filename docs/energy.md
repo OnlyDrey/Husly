@@ -75,13 +75,13 @@ grid_tariffs:
       - [15, 350]
 ```
 
-In Norway, enter the price from your grid company including VAT but without the electricity tax and the Enova fee. Husly adds them and shows them in the form. The rates come from [Skatteetaten](https://www.skatteetaten.no/satser/elektrisk-kraft/) and are part of Husly, not fetched while it runs.
+In Norway, enter the price from your grid company including VAT but without the electricity tax and the Enova fee. Husly adds them and shows them in the form. The rates come from [Skatteetaten](https://www.skatteetaten.no/satser/elektrisk-kraft/) and are part of Husly, not fetched while it runs. You can change them under **Public rates**.
 
 Leave out `tiers`, or set it to `[]`, if your grid company has no capacity tiers.
 
 ## Norway
 
-When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are in [`src/tables.js`](../src/tables.js) and have to be updated when they change. They go back to December 2021, when electricity support started, and Norgespris to October 2025. A contract with Norgespris counts as electricity support before that. Until September 2023, support is calculated from the average price of the month, as it was then. The figures are estimates, not an invoice.
+When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are listed under **Public rates** on the same page. Husly has the known ones, and you can enter new ones with a start date when they change. The page tells you when the rates are from an earlier year. They go back to December 2021, when electricity support started, and Norgespris to October 2025. A contract with Norgespris counts as electricity support before that. Until September 2023, support is calculated from the average price of the month, as it was then. The figures are estimates, not an invoice.
 
 ## Price automation
 

@@ -33,6 +33,7 @@
 - Press the name of the month to choose year and month. Drag across the charts to see usage and cost for each day or month.
 - Electricity contracts have a start date, like grid tariffs, and earlier ones are kept. Each month is calculated with what applied then. Both can be changed after they are saved. The list shows when each one applies, from and to. Grid tariffs show the price you entered, and below it the price with the taxes of that period.
 - The form for grid tariffs shows the electricity tax, the Enova fee and the sum, with the source.
+- Public rates in Norway are listed under **Energy > Contract**, and new ones can be entered with a start date.
 - Contracts can have the name of the supplier. A month with two contracts shows both schemes on the bill.
 - Norwegian rates from December 2021 onwards, when electricity support started. Fixed: the rates for October to December 2025 were those of 2026.
 - A grid tariff is no longer used before the date it starts.
