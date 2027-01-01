@@ -4271,6 +4271,13 @@ export const styles = css`
     border-top: 1px solid var(--line);
     margin-top: 8px;
   }
+  .newtariff .filter {
+    margin-top: 12px;
+  }
+  .inn.supplier input {
+    width: 158px;
+    text-align: left;
+  }
   .newtariff a {
     color: var(--acc);
     text-decoration: underline;

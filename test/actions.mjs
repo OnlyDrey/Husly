@@ -476,15 +476,47 @@ for (const width of [393, 1440]) {
   await page.waitForTimeout(200);
   await button("Next month").click();
   check("back to this month", await button("Next month").isDisabled(), true);
+  const E = {
+    grid_tariffs: [
+      ["2026-05-01", 0.1426],
+      ["2026-01-01", 0.3048],
+      ["2024-08-01", 0.3048],
+    ].map(([from, energy]) => ({ from, energy, name: "Grid tariff", tiers: [] })),
+  };
+  await restart(`system=${encodeURIComponent(JSON.stringify({ energy: E }))}`, "energy/contract");
+  check(
+    "grid tariffs show the price entered, the period and the taxes",
+    (await page.locator(".contract").last().locator(".row .grow").allInnerTexts()).map((x) => x.split(/\n+/).slice(0, 3)).slice(1),
+    [
+      ["30.48 øre/kWh", "01.01.2026 to 30.04.2026", "40.64 øre with taxes"],
+      ["30.48 øre/kWh", "01.08.2024 to 31.12.2025", "43.97 to 52.89 øre with taxes"],
+    ],
+  );
+  check(
+    "schemes only apply when they existed",
+    await page.evaluate(() => {
+      const c = document.querySelector("husly-dashboard");
+      c.contractAt = () => ({ scheme: "norgespris" });
+      const r = ["2021-11-30", "2021-12-01", "2023-08-31", "2025-09-30", "2025-10-01"].map((d) => c.scheme(d));
+      const monthly = [Math.round(c.kwh(2, "2022-02-01", undefined, 0, 1.875).adj * 100) / 100, Math.round(c.kwh(2, "2023-09-01").adj * 100) / 100];
+      delete c.contractAt;
+      return [r, monthly];
+    }),
+    [
+      ["none", "support", "support", "support", "norgespris"],
+      [-0.8, -1.01],
+    ],
+  );
   await go("energy/contract");
   await button("New contract").click();
   await button("Norgespris").click();
   await page.getByLabel("Valid from").fill("2026-10-01");
+  await page.getByRole("textbox", { name: "Supplier" }).fill("Power Co");
   await page.getByRole("textbox", { name: /^Fixed fee/ }).fill("49,5");
   await button("Save").click();
   check("the old contract is kept", (await stored()).energy.contracts, [
     { from: "", scheme: "support" },
-    { from: "2026-10-01", scheme: "norgespris", markup: null, fixed: 49.5 },
+    { from: "2026-10-01", scheme: "norgespris", supplier: "Power Co", markup: null, fixed: 49.5 },
   ]);
 
   await go("security/status");

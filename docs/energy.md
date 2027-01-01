@@ -58,7 +58,7 @@ Hours without a price count as usage but not as cost, and the page tells you whe
 
 ## Contract
 
-Contracts are added under **Energy > Contract** with the date they start, a markup and a fixed fee. Each one applies until the next, so keep the old one and add a new one when you change. A contract without a date applies from the beginning.
+Contracts are added under **Energy > Contract** with the date they start, a markup, a fixed fee and, if you want, the supplier. Each one applies until the next, so keep the old one and add a new one when you change. A contract without a date applies from the beginning.
 
 ## Grid tariff
 
@@ -81,7 +81,7 @@ Leave out `tiers`, or set it to `[]`, if your grid company has no capacity tiers
 
 ## Norway
 
-When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are in [`src/tables.js`](../src/tables.js) and have to be updated when they change. They go back to 2024, and Norgespris to October 2025. Months before that use the oldest rates. The figures are estimates, not an invoice.
+When the country in Home Assistant is Norway, you can choose between electricity support, Norgespris and neither under **Energy > Contract**. Price, bill and comparison then follow the public rates, which are in [`src/tables.js`](../src/tables.js) and have to be updated when they change. They go back to December 2021, when electricity support started, and Norgespris to October 2025. A contract with Norgespris counts as electricity support before that. Until September 2023, support is calculated from the average price of the month, as it was then. The figures are estimates, not an invoice.
 
 ## Price automation
 

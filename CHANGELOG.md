@@ -31,8 +31,9 @@
 - Changes show up at once on other open screens. Users who are not administrators only store what they have made different, and otherwise follow the shared setup.
 - Browse the months under **Energy > Meter**, as far back as Home Assistant has statistics: usage, bill, power peaks, usage per day and a comparison with the year before.
 - Press the name of the month to choose year and month. Drag across the charts to see usage and cost for each day or month.
-- Electricity contracts have a start date, like grid tariffs, and earlier ones are kept. Each month is calculated with what applied then. Both can be changed after they are saved.
-- Norwegian rates from 2024 onwards. Fixed: the rates for October to December 2025 were those of 2026.
+- Electricity contracts have a start date, like grid tariffs, and earlier ones are kept. Each month is calculated with what applied then. Both can be changed after they are saved. The list shows when each one applies, from and to. Grid tariffs show the price you entered, and below it the price with the taxes of that period.
+- Contracts can have the name of the supplier. A month with two contracts shows both schemes on the bill.
+- Norwegian rates from December 2021 onwards, when electricity support started. Fixed: the rates for October to December 2025 were those of 2026.
 - A grid tariff is no longer used before the date it starts.
 - New option `edit: admin`.
 - Fixed: a stray line under the vacuum, and "Off" in the language of the profile instead of Husly's.

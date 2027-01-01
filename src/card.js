@@ -2975,8 +2975,15 @@ class HuslyDashboard extends LitElement {
   contractAt(d = day(new Date())) {
     return this.contracts().find((x) => d >= x.from);
   }
-  scheme(d) {
-    return this._norway ? (this.contractAt(d)?.scheme ?? "support") : "none";
+  rate(d) {
+    return RATES.find((x) => d >= x.from) ?? RATES.at(-1);
+  }
+  // The scheme that applied on a date. Norgespris means support before it existed, and support nothing before it existed
+  scheme(d = day(new Date())) {
+    if (!this._norway) return "none";
+    const o = this.contractAt(d)?.scheme ?? "support",
+      t = this.rate(d);
+    return o === "none" || (o === "norgespris" && t.norgespris) ? o : t.threshold ? "support" : "none";
   }
   _setEnergy(v) {
     this._setPref({ energy: { ...this._pref?.energy, ...v } });
@@ -2990,6 +2997,33 @@ class HuslyDashboard extends LitElement {
   }
   grid(d) {
     return this.tariffs().find((x) => d >= x.from);
+  }
+  // The last day before the next entry starts, or nothing for the newest one. The list is newest first
+  _until(l, x) {
+    const n = l[l.findIndex((q) => q.from === x.from) - 1];
+    return n ? day(new Date(+n.from.slice(0, 4), +n.from.slice(5, 7) - 1, +n.from.slice(8) - 1)) : null;
+  }
+  // When a contract or grid tariff applies, as text
+  _period(l, x) {
+    const dt = (d) => d.split("-").reverse().join("."),
+      now = day(new Date()),
+      to = this._until(l, x),
+      later = x.from > now;
+    if (!x.from) return to ? msg("Until {0}", dt(to)) : msg("Current");
+    if (later && !to) return msg("From {0}", dt(x.from));
+    return msg("{0} to {1}|dates", dt(x.from), to ? dt(to) : msg("now"));
+  }
+  // The energy charge with taxes. They can change while a grid tariff applies, so it may be a range
+  _withTax(l, x) {
+    if (!this._norway) return "";
+    const now = day(new Date()),
+      to = this._until(l, x),
+      current = now >= x.from && (!to || now <= to),
+      D = current ? [now] : [x.from || to, ...RATES.map((r) => r.from).filter((d) => d > x.from && to && d <= to)],
+      V = D.map((d) => this.kwh(0, d).gridCost * 100),
+      a = num(Math.min(...V), 2),
+      b = num(Math.max(...V), 2);
+    return a === b ? msg("{0} {sub} with taxes", a) : msg("{0} to {1} {sub} with taxes", a, b);
   }
   _newTariff(old) {
     const n = old ?? this.tariffs()[0] ?? { energy: 0, tiers: this._norway ? [5, 10, 15, 20, 25].map((g) => [g, 0]) : [] },
@@ -3032,7 +3066,7 @@ class HuslyDashboard extends LitElement {
   _editContract(old) {
     const q = (v) => (v == null ? "" : String(v).replace(".", isLang("nb") ? "," : ".")),
       n = old ?? this.contracts()[0];
-    this._contractDraft = { was: old?.from, from: old?.from ?? "", scheme: n.scheme, markup: q(n.markup), fixed: q(n.fixed) };
+    this._contractDraft = { was: old?.from, from: old?.from ?? "", scheme: n.scheme, supplier: old?.supplier ?? "", markup: q(n.markup), fixed: q(n.fixed) };
   }
   _saveContract() {
     const f = this._contractDraft,
@@ -3041,7 +3075,10 @@ class HuslyDashboard extends LitElement {
     if (!f.from && f.was !== "") return this._toast(msg("Choose the date the contract is valid from"));
     if (Number.isNaN(markup) || Number.isNaN(fixed)) return this._toast(msg("All prices must be numbers"));
     this._setEnergy({
-      contracts: [...this.contracts().filter((x) => x.from !== f.from && x.from !== f.was), { from: f.from, scheme: f.scheme, markup, fixed }],
+      contracts: [
+        ...this.contracts().filter((x) => x.from !== f.from && x.from !== f.was),
+        { from: f.from, scheme: f.scheme, ...(f.supplier.trim() && { supplier: f.supplier.trim() }), markup, fixed },
+      ],
     });
     this._contractDraft = null;
     this._toast(msg("Contract saved"));
@@ -3051,10 +3088,7 @@ class HuslyDashboard extends LitElement {
       n = this.grid(now),
       f = this._tariffDraft,
       dt = (x) => x.split("-").reverse().join("."),
-      own = arr(this._pref?.energy?.grid_tariffs),
-      next = this.tariffs()
-        .filter((x) => x.from > now)
-        .reverse();
+      own = arr(this._pref?.energy?.grid_tariffs);
     const set = (k, v) => {
         this._tariffDraft = { ...this._tariffDraft, [k]: v };
         this.requestUpdate();
@@ -3066,25 +3100,25 @@ class HuslyDashboard extends LitElement {
             ><input type="text" inputmode="decimal" .value=${v} aria-label="${l}, ${unit}" @input=${(e) => on(e.target.value)} /><em>${unit}</em></span
           ></label
         >`;
-    const line = (x, t) =>
+    const all = this.tariffs();
+    const line = (x) =>
       html`<div class="row">
         <span class="grow"
-          ><b>${num(this.kwh(0, x.from || now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</b
-          ><span>${[t, x.from && msg("from {0}", dt(x.from)), x.name !== msg("Grid tariff") && x.name].filter(Boolean).join(", ")}</span></span
+          ><b>${num(x.energy * 100, 2)} ${msg("{sub}/kWh")}</b
+          ><span>${[this._period(all, x), x.name !== msg("Grid tariff") && x.name].filter(Boolean).join(", ")}</span
+          >${this._norway ? html`<span>${this._withTax(all, x)}</span>` : nothing}</span
         >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change grid tariff from {0}", dt(x.from))}" @click=${() => this._newTariff(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${this.admin && own.some((o) => o.from === x.from) ? html`<button class="rnd" aria-label="${msg("Delete grid tariff from {0}", dt(x.from))}" @click=${() => this.ask(msg("Delete the grid tariff valid from {0}?", dt(x.from)), msg("Delete"), () => this._setEnergy({ grid_tariffs: own.filter((o) => o.from !== x.from) }))}>${this.ic("mdi:trash-can-outline")}</button>` : nothing}
       </div>`;
     return html`${this.head(msg("Grid tariff"), this.admin && !f ? html`<button class="pill" @click=${() => this._newTariff()}>${this.ic("mdi:plus")}${msg("New price")}</button>` : undefined, "mdi:transmission-tower")}
       <div class="card contract">
         <div class="list">
           ${
-            n && n.from <= now
-              ? line(n, msg("Current"))
+            n
+              ? nothing
               : html`<div class="row">
                   <span class="grow"><b>${msg("No grid tariff added")}</b><span>${msg("Prices are shown without grid tariff.")}</span></span>
                 </div>`
-          }${next.map((x) => line(x, msg("Upcoming")))}${this.tariffs()
-            .filter((x) => x.from <= now && x.from !== n?.from)
-            .map((x) => line(x, msg("Earlier")))}
+          }${all.map((x) => line(x))}
         </div>
         ${
           !f
@@ -3128,11 +3162,16 @@ class HuslyDashboard extends LitElement {
       </div>`;
   }
   // What one kWh costs: spot, government scheme, grid tariff and markup. usedKwh is the usage so far this month (capped at 5000).
-  kwh(spot, d = day(new Date()), ord = this.scheme(d), usedKwh = 0) {
-    const t = RATES.find((x) => d >= x.from) ?? RATES.at(-1),
+  kwh(spot, d = day(new Date()), ord = this.scheme(d), usedKwh = 0, average = spot) {
+    const t = this.rate(d),
       n = this.grid(d),
       over = usedKwh >= SUPPORT_CAP,
-      adj = over || ord === "none" ? 0 : ord === "norgespris" && t.norgespris ? t.norgespris - spot : -0.9 * Math.max(0, spot - t.threshold);
+      adj =
+        over || ord === "none" || !t.threshold
+          ? 0
+          : ord === "norgespris" && t.norgespris
+            ? t.norgespris - spot
+            : -(t.support ?? 0.9) * Math.max(0, (t.monthly ? average : spot) - t.threshold);
     const gridCost = n ? n.energy + (this._norway ? t.tax : 0) : 0,
       markup = (this.contractAt(d)?.markup ?? 0) / 100;
     return { spot, adj, gridCost, markup, sum: spot + adj + gridCost + markup };
@@ -3240,9 +3279,13 @@ class HuslyDashboard extends LitElement {
       now = key === this._monthKey(),
       x0 = now && this.priceNow();
     if (!T || (!T.some((x) => x.p != null) && !x0)) return null;
-    const o = { kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0 };
+    const o = { kwh: 0, spot: 0, adj: 0, grid: 0, markup: 0, by: {} };
     let b = 0;
-    const add = (q, k) => {
+    const priced = T.filter((x) => x.p != null),
+      average = priced.length ? priced.reduce((a, x) => a + x.p, 0) / priced.length : undefined;
+    const add = (q, k, d) => {
+      const by = ord ?? this.scheme(d);
+      o.by[by] = (o.by[by] ?? 0) + q * k.adj;
       o.kwh += q;
       o.spot += q * k.spot;
       o.adj += q * k.adj;
@@ -3251,13 +3294,13 @@ class HuslyDashboard extends LitElement {
     };
     for (const x of T) {
       const d = day(x.d);
-      if (x.p != null && (!only || d === only)) add(x.q, this.kwh(x.p, d, ord, b));
+      if (x.p != null && (!only || d === only)) add(x.q, this.kwh(x.p, d, ord, b, average), d);
       b += x.q;
     }
     // The current hour is not in the statistics yet
     const today = day(new Date()),
       ny = Math.max(0, (this.val(`${this._c.meter}_dayuse`) ?? 0) - T.filter((x) => day(x.d) === today).reduce((a, x) => a + x.q, 0));
-    if (x0 && ny < 15 && (!only || only === today)) add(ny, this.kwh(x0.spot, undefined, ord, b));
+    if (x0 && ny < 15 && (!only || only === today)) add(ny, this.kwh(x0.spot, today, ord, b), today);
     o.sum = o.spot + o.adj + o.grid + o.markup;
     return o;
   }
@@ -3363,18 +3406,16 @@ class HuslyDashboard extends LitElement {
   }
   contract() {
     const f = this._contractDraft,
-      now = day(new Date()),
       L = this.contracts(),
-      cur = this.contractAt(now),
-      dt = (x) => x.split("-").reverse().join("."),
       sub = (x) =>
         [
-          x.from ? msg("from {0}", dt(x.from)) : L.length > 1 ? msg("before that") : null,
+          x.supplier && this._norway ? SCHEME[x.scheme] : null,
           x.markup ? msg("markup {0} {sub}/kWh", num(x.markup, 2)) : null,
           x.fixed ? msg("fixed fee {0} {cur}/month", num(x.fixed, 0)) : null,
         ]
           .filter(Boolean)
-          .join(", "),
+          .join(", ")
+          .replace(/^./, (z) => z.toUpperCase()),
       set = (v) => (this._contractDraft = { ...this._contractDraft, ...v }),
       field = (k, l, unit) =>
         html`<label class="row"
@@ -3398,14 +3439,10 @@ class HuslyDashboard extends LitElement {
       <div class="card contract">
         <div class="list">
           ${L.filter((x) => !f || x.from !== f.was).map((x) => {
-            const name = this._norway ? SCHEME[x.scheme] : msg("Contract"),
+            const name = x.supplier || (this._norway ? SCHEME[x.scheme] : msg("Contract")),
               when = x.from || msg("the beginning");
             return html`<div class="row">
-              <span class="grow"
-                ><b>${name}</b
-                ><span
-                  >${[x === L.find((q) => q.from === cur?.from) ? msg("Current") : x.from > now ? msg("Upcoming") : msg("Earlier"), sub(x)].filter(Boolean).join(", ")}</span
-                ></span
+              <span class="grow"><b>${name}</b><span>${this._period(L, x)}</span>${sub(x) ? html`<span>${sub(x)}</span>` : nothing}</span
               >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change contract from {0}", when)}" @click=${() => this._editContract(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${
                 this.admin && !f && L.length > 1
                   ? html`<button
@@ -3441,6 +3478,15 @@ class HuslyDashboard extends LitElement {
                         .value=${f.from}
                         aria-label="${msg("Valid from")}"
                         @input=${(e) => set({ from: e.target.value })} /></span></label
+                  ><label class="row"
+                    ><span class="grow"><b>${msg("Supplier")}</b><span>${msg("Optional")}</span></span
+                    ><span class="inn supplier"
+                      ><input
+                        type="text"
+                        autocomplete="off"
+                        .value=${f.supplier}
+                        aria-label="${msg("Supplier")}"
+                        @input=${(e) => set({ supplier: e.target.value })} /></span></label
                   >${field("markup", msg("Markup"), msg("{sub}/kWh"))}${field("fixed", msg("Fixed fee"), msg("{cur}/month"))}
                 </div>
                 <div class="both">
@@ -7139,7 +7185,7 @@ class HuslyDashboard extends LitElement {
                   B
                     ? html`${this.head(past ? msg("The bill") : msg("Your bill so far"), undefined, "mdi:receipt-text-outline")}
                         <div class="card list bill">
-                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num(B.kwh ? (B.spot / B.kwh) * 100 : 0, 0)))}${o === "none" ? nothing : line(SCHEME[o], B.adj)}${
+                          ${line(msg("Electricity at spot price"), B.spot, msg("{0} kWh, {1} {sub} on average", num(B.kwh, 0), num(B.kwh ? (B.spot / B.kwh) * 100 : 0, 0)))}${Object.entries(B.by).map(([q, v]) => (q === "none" ? nothing : line(SCHEME[q], v)))}${
                             B.markup + fixed
                               ? line(msg("Markup and fixed fee"), B.markup + fixed)
                               : html`<div class="row">
