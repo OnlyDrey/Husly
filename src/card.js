@@ -86,6 +86,8 @@ class HuslyDashboard extends LitElement {
     _contractDraft: { state: true },
     _month: { state: true },
     _daySel: { state: true },
+    _monthSel: { state: true },
+    _yearPick: { state: true },
     _edit: { state: true },
     _dnd: { state: true },
     _undo: { state: true },
@@ -2621,7 +2623,11 @@ class HuslyDashboard extends LitElement {
     </div>`;
   }
   _chevron(k) {
-    return this._size === "l" ? nothing : html`<i class="pil ${this._expanded === k ? "flipped" : ""}">${this.ic("mdi:chevron-down")}</i>`;
+    return this._size === "l" ? nothing : this._turn(this._expanded === k);
+  }
+  // Points down when closed and up when open. Drawn here, since the position inside ha-icon varies
+  _turn(open) {
+    return html`<svg class="pil ${open ? "flipped" : ""}" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>`;
   }
   heatCard(e, name, type) {
     const s = this.ok(e);
@@ -3062,8 +3068,9 @@ class HuslyDashboard extends LitElement {
         >`;
     const line = (x, t) =>
       html`<div class="row">
-        <span class="grow"><b>${t}</b><span>${x.name}${msg(", from")} ${dt(x.from)}</span></span
-        ><span class="tag">${num(this.kwh(0, x.from || now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</span
+        <span class="grow"
+          ><b>${num(this.kwh(0, x.from || now).gridCost * 100, 2)} ${msg("{sub}/kWh")}</b
+          ><span>${[t, x.from && msg("from {0}", dt(x.from)), x.name !== msg("Grid tariff") && x.name].filter(Boolean).join(", ")}</span></span
         >${this.admin && !f ? html`<button class="rnd" aria-label="${msg("Change grid tariff from {0}", dt(x.from))}" @click=${() => this._newTariff(x)}>${this.ic("mdi:pencil-outline")}</button>` : nothing}${this.admin && own.some((o) => o.from === x.from) ? html`<button class="rnd" aria-label="${msg("Delete grid tariff from {0}", dt(x.from))}" @click=${() => this.ask(msg("Delete the grid tariff valid from {0}?", dt(x.from)), msg("Delete"), () => this._setEnergy({ grid_tariffs: own.filter((o) => o.from !== x.from) }))}>${this.ic("mdi:trash-can-outline")}</button>` : nothing}
       </div>`;
     return html`${this.head(msg("Grid tariff"), this.admin && !f ? html`<button class="pill" @click=${() => this._newTariff()}>${this.ic("mdi:plus")}${msg("New price")}</button>` : undefined, "mdi:transmission-tower")}
@@ -3261,29 +3268,98 @@ class HuslyDashboard extends LitElement {
     return [...m].sort((a, b) => b[1] - a[1]).slice(0, 3);
   }
   // Columns that can be tapped: one for each day or month. x = {k, v, l: label below, t: name, off}
-  columns(l, sel, pick, label) {
+  columns(l, sel, pick, label, hover) {
     const top = Math.max(...l.map((x) => x.v ?? 0), 0.1),
       step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((q) => top / q <= 4) ?? 20000,
-      max = Math.ceil(top / step - 1e-9) * step;
-    return html`<div class="plot cols">
+      max = Math.ceil(top / step - 1e-9) * step,
+      at = l.findIndex((x) => x.k === sel),
+      choose = (x) => x?.v != null && x.k !== sel && pick(x.k),
+      point = (ev) => {
+        const b = ev.currentTarget.getBoundingClientRect();
+        choose(l[Math.min(l.length - 1, Math.max(0, Math.floor(((ev.clientX - b.left) / b.width) * l.length)))]);
+      },
+      key = (ev) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (!d) return;
+        ev.preventDefault();
+        choose(d > 0 ? l.find((x, i) => i > at && x.v != null) : l.findLast((x, i) => i < at && x.v != null));
+      };
+    return html`<div class="plot">
         <div class="grid">
           ${Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step).map((t) => html`<span style="bottom:${(t / max) * 100}%"><em>${num(t, 0)}</em></span>`)}
         </div>
-        <div class="bars" role="group" aria-label=${label}>
-          ${l.map(
-            (x) =>
+        <div
+          class="bars"
+          role="slider"
+          tabindex="0"
+          aria-label=${label}
+          aria-valuemin="1"
+          aria-valuemax=${l.length}
+          aria-valuenow=${at + 1}
+          aria-valuetext="${l[at]?.t}, ${num(l[at]?.v ?? 0, 0)} kWh"
+          @keydown=${key}
+          @pointerdown=${point}
+          @pointermove=${(ev) => (ev.buttons || (hover && ev.pointerType === "mouse")) && point(ev)}
+        >
+          ${l.map((x) => html`<i class=${x.k === sel ? "sel" : ""}><u style="height:${x.v == null ? 0 : Math.max(1.5, (x.v / max) * 100)}%"></u></i>`)}
+        </div>
+      </div>
+      <div class="axis">${l.map((x) => html`<span>${x.l}</span>`)}</div>`;
+  }
+  // The capacity tier that applies with these daily peaks
+  _tier(at, peaks) {
+    const n = this.grid(at),
+      P = peaks.filter((v) => v > 0),
+      average = P.length ? P.reduce((a, b) => a + b, 0) / P.length : null,
+      ti = average == null || !n ? -1 : n.tiers.findIndex(([g]) => average < g);
+    return { n, average, ti, T: n?.tiers[ti], N: n?.tiers[ti + 1] };
+  }
+  // The whole bill for a month: usage, capacity and fixed fee
+  _monthSum(key) {
+    const B = this.bill(undefined, undefined, key),
+      at = `${key}-${new Date(+key.slice(0, 4), +key.slice(5), 0).getDate()}`,
+      { T } = this._tier(
+        at,
+        this._peaksOf(key).map((x) => x[1]),
+      );
+    return B && B.sum + (T?.[1] ?? 0) + (this.contractAt(at)?.fixed ?? 0);
+  }
+  _openMonth(k) {
+    this._month = k === this._monthKey() ? null : k;
+    this._daySel = this._monthSel = null;
+  }
+  monthDialog() {
+    if (!this._yearPick) return nothing;
+    const shut = () => (this._yearPick = null),
+      Y = this._years?.m ?? new Map(),
+      cur = this._monthKey(),
+      years = [...new Set([...Y.keys(), cur].map((k) => k.slice(0, 4)))].sort();
+    return html`<div class="scrim" @click=${shut} @keydown=${(k) => k.key === "Escape" && shut()}>
+      <div class="dlg pick" role="dialog" aria-modal="true" aria-label="${msg("Choose month")}" @click=${(e) => e.stopPropagation()}>
+        <header>
+          <p>${msg("Choose month")}</p>
+          <button class="rnd" aria-label="${msg("Close")}" @click=${shut}>${this.ic("mdi:close")}</button>
+        </header>
+        <div class="filter years" role="group" aria-label="${msg("Year")}">
+          ${years.map((y) => html`<button aria-pressed=${y === this._yearPick} @click=${() => (this._yearPick = y)}>${y}</button>`)}
+        </div>
+        <div class="months">
+          ${Array.from({ length: 12 }, (_, i) => `${this._yearPick}-${String(i + 1).padStart(2, "0")}`).map(
+            (k, i) =>
               html`<button
-                aria-pressed=${x.k === sel}
-                ?disabled=${x.v == null}
-                aria-label="${x.t}${x.v == null ? "" : `, ${num(x.v, 0)} kWh`}"
-                @click=${() => pick(x.k)}
+                aria-pressed=${k === (this._month ?? cur)}
+                ?disabled=${!Y.has(k) && k !== cur}
+                @click=${() => {
+                  this._openMonth(k);
+                  shut();
+                }}
               >
-                <u style="height:${x.v == null ? 0 : Math.max(1.5, (x.v / max) * 100)}%"></u>
+                ${new Date(2026, i, 1).toLocaleDateString(locale(), { month: "long" }).replace(/^./, (z) => z.toUpperCase())}
               </button>`,
           )}
         </div>
       </div>
-      <div class="axis">${l.map((x) => html`<span>${x.l}</span>`)}</div>`;
+    </div>`;
   }
   contract() {
     const f = this._contractDraft,
@@ -6418,7 +6494,7 @@ class HuslyDashboard extends LitElement {
               ${
                 many && !off
                   ? html`<button class="grow" aria-expanded=${open} @click=${() => (this._alertOpen = open ? null : k)}>
-                      <b>${n}${this.ic(open ? "mdi:chevron-up" : "mdi:chevron-down")}</b><span>${sub}</span>
+                      <b>${n}${this._turn(open)}</b><span>${sub}</span>
                     </button>`
                   : html`<div class="grow"><b>${n}</b>${sub ? html`<span>${sub}</span>` : nothing}</div>`
               }
@@ -6926,13 +7002,9 @@ class HuslyDashboard extends LitElement {
             C = this.contractAt(at),
             B = this.bill(undefined, undefined, key),
             D = past ? null : this.bill(undefined, today),
-            n = this.grid(at),
             pk2 = past || !pk.length ? this._peaksOf(key) : pk.map((v) => [null, v]),
             pk3 = pk2.map((x) => x[1]).filter((v) => v > 0),
-            average = pk3.length ? pk3.reduce((a, b) => a + b, 0) / pk3.length : null,
-            ti = average == null || !n ? -1 : n.tiers.findIndex(([g]) => average < g),
-            T = n?.tiers[ti],
-            N = n?.tiers[ti + 1],
+            { n, average, ti, T, N } = this._tier(at, pk3),
             kap = T?.[1] ?? 0,
             fixed = C?.fixed ?? 0,
             tot = B && B.sum + kap + fixed;
@@ -6950,15 +7022,7 @@ class HuslyDashboard extends LitElement {
             name = monthName(key, { month: "long", year: "numeric" }),
             Y = this._years?.m ?? new Map(),
             first = [...Y.keys()][0] ?? cur,
-            step = (d) => {
-              const t = day(new Date(yy, mm - 1 + d, 1)).slice(0, 7);
-              this._month = t === cur ? null : t;
-              this._daySel = null;
-            },
-            go = (k) => {
-              this._month = k === cur ? null : k;
-              this._daySel = null;
-            },
+            step = (d) => this._openMonth(day(new Date(yy, mm - 1 + d, 1)).slice(0, 7)),
             lastYear = `${yy - 1}-${key.slice(5)}`,
             full = (k) => Y.get(k)?.n >= new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(),
             diff = past && full(key) && full(lastYear) ? (Y.get(key).q / Y.get(lastYear).q - 1) * 100 : null;
@@ -7004,6 +7068,9 @@ class HuslyDashboard extends LitElement {
               l: monthName(k, { month: "short" }).slice(0, 3),
               t: monthName(k, { month: "long", year: "numeric" }),
             }));
+          const sm = MM.find((x) => x.k === this._monthSel) ?? MM.find((x) => x.k === key);
+          if (sm.k !== key) this._loadMonth(sm.k);
+          const smKr = sm.k === key ? tot : this._monthSum(sm.k);
           const lost = M?.t ? Math.max(0, M.hours - Q.length - (past ? 0 : 1)) : 0,
             unpriced = B && past ? Q.filter((x) => x.p == null).length : 0,
             notes = [
@@ -7017,7 +7084,9 @@ class HuslyDashboard extends LitElement {
               <button class="rnd" aria-label="${msg("Previous month")}" ?disabled=${key <= first} @click=${() => step(-1)}>
                 ${this.ic("mdi:chevron-left")}
               </button>
-              <b aria-live="polite">${name}</b>
+              <button class="mname" aria-haspopup="dialog" aria-label="${msg("Choose month, {0}", name)}" @click=${() => (this._yearPick = key.slice(0, 4))}>
+                ${name}${this._turn(false)}
+              </button>
               <button class="rnd" aria-label="${msg("Next month")}" ?disabled=${!past} @click=${() => step(1)}>${this.ic("mdi:chevron-right")}</button>
             </div>
             ${
@@ -7039,7 +7108,7 @@ class HuslyDashboard extends LitElement {
                         <div class="read" aria-live="polite">
                           <span>${sd.t}</span><b>${sb ? html`<em>${amount(num(sb.sum, sb.sum < 100 ? 2 : 0))}</em>` : nothing}${num(sd.v ?? 0, 1)} kWh</b>
                         </div>
-                        ${this.columns(DD, sd.k, (k) => (this._daySel = k), msg("Usage per day"))}
+                        ${this.columns(DD, sd.k, (k) => (this._daySel = k), msg("Usage per day"), true)}
                       </div>
                     </section>`
                   : nothing
@@ -7048,7 +7117,20 @@ class HuslyDashboard extends LitElement {
                 Y.size > 1
                   ? html`<section class="u">
                       ${this.head(msg("Month by month"), undefined, "mdi:calendar-month-outline")}
-                      <div class="card tm">${this.columns(MM, key, go, msg("Usage per month"))}</div>
+                      <div class="card tm">
+                        <div class="read" aria-live="polite">
+                          <span
+                            >${sm.t}${
+                              sm.k === key
+                                ? nothing
+                                : html`<button class="lnk" aria-label="${msg("Open {0}", sm.t)}" @click=${() => this._openMonth(sm.k)}>
+                                    ${msg("Open|month")}
+                                  </button>`
+                            }</span
+                          ><b>${smKr == null ? nothing : html`<em>${amount(num(smKr, 0))}</em>`}${num(sm.v ?? 0, 0)} kWh</b>
+                        </div>
+                        ${this.columns(MM, sm.k, (k) => (this._monthSel = k), msg("Usage per month"))}
+                      </div>
                     </section>`
                   : nothing
               }
@@ -7852,7 +7934,7 @@ class HuslyDashboard extends LitElement {
               </div>
             </div>`
           : nothing
-      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.alertDialog()}${this.lookDialog()}${
+      }${this.picker()}${this.wasteDialog()}${this.mailDialog()}${this.monthDialog()}${this.alertDialog()}${this.lookDialog()}${
         this._msg
           ? html`<div class="toast" role="status">
               ${this._msg}${

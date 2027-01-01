@@ -52,7 +52,7 @@ devices:
 
 ### Earlier months
 
-Use the arrows on the **Meter** page to browse the months. Husly uses the hourly statistics in Home Assistant for the usage of the whole house (`power`, or the grid in the Energy settings) and for the electricity price, so it goes back as far as they do. No meter reader is needed for this.
+Use the arrows on the **Meter** page to browse the months. Press the name of the month to choose year and month. Press or drag across the charts to see the usage and cost of a day or a month. Husly uses the hourly statistics in Home Assistant for the usage of the whole house (`power`, or the grid in the Energy settings) and for the electricity price, so it goes back as far as they do. No meter reader is needed for this.
 
 Hours without a price count as usage but not as cost, and the page tells you when hours are missing. Power peaks are the highest hour of each of three days, calculated from the average power per hour.
 

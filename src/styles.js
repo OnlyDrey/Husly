@@ -572,17 +572,6 @@ export const styles = css`
     background: var(--ink);
     opacity: 1;
   }
-  .cols .bars button {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    align-items: flex-end;
-    padding: 0 1px;
-  }
-  .cols .bars [aria-pressed="true"] u {
-    background: var(--ink);
-  }
   .contract .list + .newtariff {
     margin-top: 12px;
   }
@@ -592,12 +581,45 @@ export const styles = css`
     justify-content: space-between;
     margin-bottom: 10px;
   }
-  .mnav b {
+  .mname {
+    height: 42px;
+    padding: 0 12px;
     font-size: 17px;
     font-weight: 600;
   }
+  .dlg .years {
+    margin-top: 4px;
+  }
+  .dlg .months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 10px;
+  }
+  .months button {
+    text-align: center;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .months button[aria-pressed="true"] {
+    background: var(--accbg);
+    border-color: transparent;
+    color: var(--acc);
+  }
+  .months button:disabled {
+    opacity: 0.35;
+  }
   .mnav .rnd:disabled {
     opacity: 0.3;
+  }
+  .read .lnk {
+    margin-left: 8px;
+    padding: 8px 4px;
+    margin-block: -8px;
+    font-size: 13px;
   }
   .lnk {
     color: var(--acc);
@@ -2243,19 +2265,17 @@ export const styles = css`
       width: 128px;
     }
   }
-  /* "middle" does not depend on the baseline inside ha-icon, which differs between Home Assistant and the demo */
+  /* The middle of the chevron is at the middle of the letters, in any font size */
   .pil {
     display: inline-block;
-    height: 17px;
-    margin-left: 3px;
-    vertical-align: middle;
+    width: 12px;
+    height: 12px;
+    margin-left: 6px;
+    vertical-align: calc(0.33em - 6px);
+    fill: none;
+    stroke: var(--mut);
+    stroke-width: 1.7;
     transition: transform 0.2s;
-  }
-  .pil ha-icon {
-    --mdc-icon-size: 17px;
-    width: 17px;
-    height: 17px;
-    display: block;
   }
   .ri.safe {
     color: var(--good);
@@ -4467,14 +4487,6 @@ export const styles = css`
   .own > .lights,
   .own > .cams {
     margin-bottom: 10px;
-  }
-  .alst .grow b ha-icon {
-    --mdc-icon-size: 18px;
-    width: 18px;
-    height: 18px;
-    margin-left: 4px;
-    vertical-align: middle;
-    color: var(--mut);
   }
   .avis .avl {
     overflow-y: auto;

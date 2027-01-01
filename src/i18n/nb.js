@@ -36,7 +36,6 @@ export default {
   "Same price all day with Norgespris.": "Samme pris hele døgnet med Norgespris.",
   Details: "Detaljer",
   "Power now": "Strøm nå",
-  ", from": ", fra",
   "{sub}/kWh": "{sub}/kWh",
   "New price": "Ny pris",
   "Valid from": "Gjelder fra",
@@ -784,4 +783,8 @@ export default {
   "The bill": "Regningen",
   "Calculated from hourly usage and price. Your bill may differ slightly.": "Beregnet fra forbruk og pris per time. Regningen din kan avvike litt.",
   "Power peaks": "Effekttopper",
+  "Choose month": "Velg måned",
+  "Choose month, {0}": "Velg måned, {0}",
+  Year: "År",
+  "Open|month": "Åpne",
 };
