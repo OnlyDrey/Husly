@@ -112,6 +112,19 @@ for (const width of [393, 1440]) {
   await page.reload();
   await page.waitForTimeout(400);
   check("an unfinished change is still there when the page is loaded again", await page.getByRole("textbox").first().inputValue(), "Garden");
+  await page.setViewportSize({ width, height: 330 });
+  await page.getByRole("textbox").last().focus();
+  await page.setViewportSize({ width, height: 260 });
+  await page.waitForTimeout(450);
+  check(
+    "the field is visible above the keyboard",
+    await page
+      .getByRole("textbox")
+      .last()
+      .evaluate((x) => x.getBoundingClientRect().top >= 0 && x.getBoundingClientRect().bottom <= innerHeight),
+    true,
+  );
+  await page.setViewportSize({ width, height: 950 });
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   check("and so is Edit", await button("Done").isVisible(), true);
   await button("Done").click();

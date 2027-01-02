@@ -1273,7 +1273,22 @@ class HuslyDashboard extends LitElement {
     const v = window.visualViewport;
     this.style.setProperty("--free", Math.round(v.height) + "px");
     this.style.setProperty("--free-top", Math.max(0, Math.round(v.offsetTop)) + "px");
+    this._reveal();
   };
+  // The keyboard of a phone makes a dialog lower after the browser has scrolled to the field, so the field has to be found again
+  _reveal() {
+    const el = this.shadowRoot?.activeElement;
+    if (!el?.matches("input, textarea, select, ha-icon-picker")) return;
+    let box = el.parentElement;
+    while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+    if (!box) return;
+    const r = el.getBoundingClientRect(),
+      b = box.getBoundingClientRect(),
+      // Room for the label above the field
+      top = b.top + 34;
+    if (r.top < top || r.bottom > Math.min(b.bottom, window.visualViewport.offsetTop + window.visualViewport.height) - 12) box.scrollTop += r.top - top;
+  }
+  _onFocus = this.addEventListener("focusin", () => setTimeout(() => this._reveal(), 350));
   // Kiosk mode can hide the header without resetting --header-height, so the position is measured instead
   // A phone on its side has the camera to the left or right. Home Assistant leaves room for it, but not to the left when its
   // sidebar is hidden. An iPhone also reports the same room on both sides, so the way it is turned tells where the camera is.
